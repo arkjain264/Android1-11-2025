@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.byosync_merchant.models.Address
 import com.example.byosync_merchant.models.Merchant
 import com.example.byosync_merchant.retro.ApiService
+import com.example.byosync_merchant.utility.HmacUtils
+import com.google.gson.Gson
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -113,7 +115,11 @@ class MerchantViewModel @Inject constructor(private val api: ApiService) : ViewM
                         pincode = pincode.value
                     )
                 )
-                val response = api.createMerchant(merchant)
+                val jsonBody = Gson().toJson(merchant)
+                val headers = HmacUtils.generateHeaders(jsonBody)
+
+
+                val response = api.createMerchant(merchant , headers)
                 if (response.isSuccessful && response.body() != null) {
                     _registerState.value = RegisterState.Success(response.body()!!.message)
                 } else {

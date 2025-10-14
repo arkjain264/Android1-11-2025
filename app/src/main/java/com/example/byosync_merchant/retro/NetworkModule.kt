@@ -2,6 +2,7 @@ package com.example.byosync_merchant.retro
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import com.example.byosync_merchant.utility.FileLoggingInterceptor
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -46,14 +47,19 @@ object NetworkModule {
      */
     @Provides
     @Singleton
-    fun provideOkHttpClient(loggingInterceptor: HttpLoggingInterceptor): OkHttpClient {
+    fun provideOkHttpClient(
+        loggingInterceptor: HttpLoggingInterceptor,
+        @ApplicationContext context: Context
+    ): OkHttpClient {
         return OkHttpClient.Builder()
             .addInterceptor(loggingInterceptor)
+            .addInterceptor(FileLoggingInterceptor(context)) // ✅ Add this
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS)
             .build()
     }
+
 
     /**
      * Provides a singleton Retrofit instance.
