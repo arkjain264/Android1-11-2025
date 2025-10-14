@@ -1,5 +1,6 @@
 package com.example.byosync_merchant.retro
 
+import com.example.byosync_merchant.models.DeviceResponse
 import com.example.byosync_merchant.models.Merchant
 import com.example.byosync_merchant.models.MerchantRegisterResponse
 import com.example.byosync_merchant.models.OtpVerify
@@ -7,6 +8,7 @@ import com.example.byosync_merchant.models.Phone
 import com.example.byosync_merchant.models.PhoneResponse
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.HeaderMap
 import retrofit2.http.POST
 
@@ -17,6 +19,11 @@ interface ApiService {
         @Body merchant: Merchant,
         @HeaderMap headers: Map<String, String>
     ): Response<MerchantRegisterResponse>
+
+//    Devices
+    @GET("/api/v1/users/getUserDevices")
+    suspend fun getUserDevices(): Response<DeviceResponse>
+
 
     // Phone OTP
     @POST("api/v1/users/phoneOTP")

@@ -23,14 +23,19 @@ data class Merchant(
     val isMerchant: Boolean,
     val gstNumber: String,
     val address: Address,
-    val deviceId: String = "1234s",   // static for now
-    val deviceName: String = "s25"      // static for now
+    val deviceId: String = "12342737a",   // static for now
+    val deviceName: String = "s28"      // static for now
 )
 
 data class MerchantRegisterResponse(
     val statusCode: Int,
-    val data: MerchantData,
+    val data: MerchantDataWrapper,
     val message: String
+)
+
+data class MerchantDataWrapper(
+    val newMerchant: MerchantData,
+    val newDevice: DeviceData
 )
 
 data class MerchantData(
@@ -51,6 +56,18 @@ data class MerchantData(
     val __v: Int
 )
 
+data class DeviceData(
+    val deviceId: String,
+    val deviceName: String,
+    val user: String,
+    val isPrimary: Boolean,
+    val _id: String,
+    val createdAt: String,
+    val updatedAt: String,
+    val __v: Int,
+    val token: String
+)
+
 data class Address(
     val address1: String,
     val address2: String?,
@@ -58,3 +75,4 @@ data class Address(
     val state: String,
     val pincode: String
 )
+

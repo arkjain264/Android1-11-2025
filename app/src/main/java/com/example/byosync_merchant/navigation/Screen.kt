@@ -13,6 +13,10 @@ sealed class Screen(val route: String) {
     object Transaction : Screen("transaction")
     object Profile : Screen("profile")
 
+    object FaceRegistration : Screen("face_registration") // ✅ New
+
+    object LinkedDevices : Screen("linked_devices")
+
     object Scan : Screen("scan/{amount}") {
         fun createRoute(amount: String) = "scan/$amount"
     }

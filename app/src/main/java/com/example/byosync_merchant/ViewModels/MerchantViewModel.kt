@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.byosync_merchant.models.Address
 import com.example.byosync_merchant.models.Merchant
+import com.example.byosync_merchant.models.MerchantRegisterResponse
 import com.example.byosync_merchant.retro.ApiService
 import com.example.byosync_merchant.utility.HmacUtils
 import com.google.gson.Gson
@@ -52,6 +53,8 @@ class MerchantViewModel @Inject constructor(private val api: ApiService) : ViewM
     val registerState = _registerState.asStateFlow()
 
 
+
+
     // --- USER ACTIONS ---
 
     // Functions to update state from the UI
@@ -80,6 +83,15 @@ class MerchantViewModel @Inject constructor(private val api: ApiService) : ViewM
         gstError.value = if (!gstNumber.value.matches(gstRegex)) "Invalid GST format" else null
     }
 
+    var lastRegisteredDeviceId: String? = null
+        private set
+
+    fun handleRegistrationResponse(responseBody: MerchantRegisterResponse) {
+        lastRegisteredDeviceId = responseBody.data.newDevice._id
+        _registerState.value = RegisterState.Success(responseBody.message)
+    }
+
+
     private fun validateForm(): Boolean {
         // Trigger final validation checks
         onEmailChange(email.value)
@@ -92,9 +104,7 @@ class MerchantViewModel @Inject constructor(private val api: ApiService) : ViewM
     }
 
     fun submitRegistration() {
-        if (!validateForm()) {
-            return // Don't submit if form is invalid
-        }
+        if (!validateForm()) return
 
         viewModelScope.launch {
             _registerState.value = RegisterState.Loading
@@ -115,14 +125,15 @@ class MerchantViewModel @Inject constructor(private val api: ApiService) : ViewM
                         pincode = pincode.value
                     )
                 )
-                val jsonBody = Gson().toJson(merchant)
-                val headers = HmacUtils.generateHeaders(jsonBody)
 
+                val headers = HmacUtils.generateHeaders(Gson().toJson(merchant))
+                val response = api.createMerchant(merchant, headers)
 
-                val response = api.createMerchant(merchant , headers)
                 if (response.isSuccessful && response.body() != null) {
+                    lastRegisteredDeviceId = response.body()!!.data.newDevice._id
                     _registerState.value = RegisterState.Success(response.body()!!.message)
-                } else {
+                }
+                else {
                     val error = response.errorBody()?.string() ?: "Unknown registration error"
                     _registerState.value = RegisterState.Error(error)
                 }
@@ -131,6 +142,7 @@ class MerchantViewModel @Inject constructor(private val api: ApiService) : ViewM
             }
         }
     }
+
 
     fun resetRegisterState() {
         _registerState.value = RegisterState.Idle

@@ -67,7 +67,8 @@ fun AuthScreen(
     // It now receives ViewModels and an action lambda. No NavController!
     phoneOtpViewModel: PhoneOtpViewModel,
     merchantViewModel: MerchantViewModel,
-    onAuthSuccess: () -> Unit
+    onRegisterSuccess: () -> Unit,
+    onLoginSuccess: () -> Unit
 ){
 
     var showLogin by remember { mutableStateOf(false) }
@@ -118,14 +119,14 @@ fun AuthScreen(
             AnimatedVisibility(visible = showLogin) {
                 LoginSection(
                     onBack = { showLogin = false },
-                    onLoginSuccess = onAuthSuccess
+                    onLoginSuccess = onLoginSuccess
                 )
             }
 
             AnimatedVisibility(visible = showRegister) {
                 RegisterFlow(
                     onBack = { showRegister = false },
-                    onRegisterSuccess = onAuthSuccess,
+                    onRegisterSuccess = onRegisterSuccess,
                     phoneOtpViewModel = phoneOtpViewModel,
                     merchantViewModel = merchantViewModel
                 )
@@ -408,7 +409,7 @@ fun RegisterForm(
                 Spacer(modifier = Modifier.height(24.dp))
 
                 Button(
-                    onClick = { merchantViewModel.submitRegistration() }, // The ViewModel now handles validation
+                    onClick = { merchantViewModel.submitRegistration() },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp),
@@ -422,6 +423,7 @@ fun RegisterForm(
                         Text("Register Merchant", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
+
             }
         }
     }

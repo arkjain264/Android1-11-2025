@@ -1,24 +1,32 @@
 package com.example.byosync_merchant.presentation
 
-import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.*
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -29,87 +37,411 @@ import androidx.navigation.NavController
 import com.example.byosync_merchant.navigation.Screen
 import com.example.byosync_merchant.utility.FilterChip
 import com.example.byosync_merchant.utility.SampleLineChart
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(navController: NavController) {
     var amount by remember { mutableStateOf("") }
     var selectedFilter by remember { mutableStateOf("Today") }
+    var drawerOpen by remember { mutableStateOf(false) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        MaterialTheme.colorScheme.primaryContainer,
-                        MaterialTheme.colorScheme.background
-                    )
-                )
-            )
-            .statusBarsPadding()
-    ) {
-        CenterAlignedTopAppBar(
-            title = {
-                Text(
-                    text = "ByoSync",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            },
-            navigationIcon = {
-                IconButton(onClick = { navController.navigate(Screen.Profile.route) }) {
-                    Icon(
-                        imageVector = Icons.Outlined.Person,
-                        contentDescription = "Profile",
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
-            },
-            actions = {
-                IconButton(onClick = { /* Handle notifications */ }) {
-                    Icon(
-                        imageVector = Icons.Default.Notifications,
-                        contentDescription = "Notifications",
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
-            },
-            colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                containerColor = Color.Transparent
-            )
-        )
-
+    Box(modifier = Modifier.fillMaxSize()) {
+        // --- MAIN CONTENT ---
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 16.dp)
-                .verticalScroll(rememberScrollState())
+                .background(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            MaterialTheme.colorScheme.primaryContainer,
+                            MaterialTheme.colorScheme.background
+                        )
+                    )
+                )
+                .statusBarsPadding()
         ) {
-            Spacer(modifier = Modifier.height(16.dp))
+            // Top App Bar
+            CenterAlignedTopAppBar(
+                title = {
+                    Text(
+                        text = "ByoSync",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = { drawerOpen = true }) {
+                        Icon(
+                            imageVector = Icons.Default.Menu,
+                            contentDescription = "Menu",
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { /* Notifications */ }) {
+                        Badge(
+                            containerColor = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.offset(x = (-4).dp, y = 4.dp)
+                        ) {
+                            Text("3", fontSize = 10.sp, color = Color.White)
+                        }
+                        Icon(
+                            imageVector = Icons.Default.Notifications,
+                            contentDescription = "Notifications",
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                    containerColor = Color.Transparent
+                )
+            )
 
-            // Redesigned Payment Card
-            PaymentCard(
-                amount = amount,
-                onAmountChange = { amount = it },
-                onProceed = {
+            // Scrollable Content
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                Spacer(modifier = Modifier.height(16.dp))
+                PaymentCard(amount = amount, onAmountChange = { amount = it }) {
                     val parsedAmount = amount.toDoubleOrNull() ?: 0.0
                     navController.navigate(Screen.Scan.createRoute(parsedAmount.toString()))
                 }
+                Spacer(modifier = Modifier.height(24.dp))
+                AnalyticsCard(
+                    selectedFilter = selectedFilter,
+                    onFilterSelected = { selectedFilter = it }
+                )
+                Spacer(modifier = Modifier.height(24.dp))
+            }
+        }
+
+        // --- MODERN SIDEBAR ---
+
+
+        // --- SCRIM (Dark overlay) ---
+        AnimatedVisibility(
+            visible = drawerOpen,
+            enter = fadeIn(animationSpec = tween(300)),
+            exit = fadeOut(animationSpec = tween(300))
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.5f))
+                    .pointerInput(Unit) {
+                        detectTapGestures { drawerOpen = false }
+                    }
+            )
+        }
+        ModernDrawer(
+            isOpen = drawerOpen,
+            onClose = { drawerOpen = false },
+            navController = navController
+        )
+    }
+}
+
+// ============================================
+// MODERN SIDEBAR WITH BEAUTIFUL UI
+// ============================================
+
+@Composable
+fun ModernDrawer(
+    isOpen: Boolean,
+    onClose: () -> Unit,
+    navController: NavController
+) {
+    val drawerWidth = 300.dp
+    val offsetX by animateDpAsState(
+        targetValue = if (isOpen) 0.dp else -drawerWidth,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "drawer_animation"
+    )
+
+    Box(
+        modifier = Modifier
+            .fillMaxHeight()
+            .width(drawerWidth)
+            .offset(x = offsetX)
+            .shadow(
+                elevation = 16.dp,
+                shape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)
+            )
+            .background(
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFF1E3A8A), // Deep blue
+                        Color(0xFF1E293B)  // Dark slate
+                    )
+                ),
+                shape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)
+            )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp)
+        ) {
+            // --- PROFILE HEADER ---
+            DrawerHeader()
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            // --- MENU ITEMS ---
+            DrawerMenuItem(
+                icon = Icons.Filled.Person,
+                title = "Profile",
+                subtitle = "Manage your account",
+                onClick = {
+                    try {
+                        navController.navigate(Screen.Profile.route)
+                        onClose()
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
+                }
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            // Redesigned Analytics Section
-            AnalyticsCard(
-                selectedFilter = selectedFilter,
-                onFilterSelected = { selectedFilter = it }
+            DrawerMenuItem(
+                icon = Icons.Filled.Devices,
+                title = "Linked Devices",
+                subtitle = "Manage your devices",
+                onClick = {
+                    try {
+                        navController.navigate(Screen.LinkedDevices.route)
+                        onClose()
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
+                }
             )
-            Spacer(modifier = Modifier.height(24.dp))
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            // --- DIVIDER ---
+            Divider(
+                color = Color.White.copy(alpha = 0.1f),
+                modifier = Modifier.padding(vertical = 16.dp)
+            )
+
+            // --- LOGOUT BUTTON ---
+            DrawerMenuItem(
+                icon = Icons.Filled.Logout,
+                title = "Logout",
+                subtitle = "Sign out of account",
+                iconTint = Color(0xFFEF4444),
+                onClick = {
+                    // Handle logout
+                    navController.navigate(Screen.Auth.route) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                }
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // --- APP VERSION ---
+            Text(
+                text = "Version 1.0.0",
+                fontSize = 12.sp,
+                color = Color.White.copy(alpha = 0.4f),
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            )
         }
     }
 }
+
+// ============================================
+// DRAWER HEADER WITH PROFILE
+// ============================================
+
+@Composable
+fun DrawerHeader() {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // Profile Picture with gradient border
+        Box(
+            modifier = Modifier
+                .size(80.dp)
+                .background(
+                    brush = Brush.linearGradient(
+                        colors = listOf(
+                            Color(0xFF3B82F6),
+                            Color(0xFF8B5CF6)
+                        )
+                    ),
+                    shape = CircleShape
+                )
+                .padding(3.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color(0xFF1E293B), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Person,
+                    contentDescription = "Profile",
+                    modifier = Modifier.size(40.dp),
+                    tint = Color.White
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Merchant Name
+        Text(
+            text = "John's Store",
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color.White
+        )
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        // Email
+        Text(
+            text = "john@example.com",
+            fontSize = 14.sp,
+            color = Color.White.copy(alpha = 0.7f)
+        )
+    }
+}
+
+// ============================================
+// MODERN DRAWER MENU ITEM
+// ============================================
+
+@Composable
+fun DrawerMenuItem(
+    icon: ImageVector,
+    title: String,
+    subtitle: String? = null,
+    isSelected: Boolean = false,
+    iconTint: Color = Color.White,
+    onClick: () -> Unit
+) {
+    var isPressed by remember { mutableStateOf(false) }
+
+    LaunchedEffect(isPressed) {
+        if (isPressed) {
+            delay(100)
+            isPressed = false
+        }
+    }
+
+    val backgroundColor by animateColorAsState(
+        targetValue = when {
+            isPressed -> Color.White.copy(alpha = 0.3f)
+            isSelected -> Color.White.copy(alpha = 0.15f)
+            else -> Color.Transparent
+        },
+        animationSpec = tween(200),
+        label = "background_color"
+    )
+
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) 0.95f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+        label = "scale"
+    )
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .background(
+                color = backgroundColor,
+                shape = RoundedCornerShape(16.dp)
+            )
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(
+                onClick = {
+                    isPressed = true
+                    onClick()
+                }
+            )
+            .padding(16.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            // Icon with background
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .background(
+                        color = if (isSelected)
+                            iconTint.copy(alpha = 0.2f)
+                        else
+                            Color.White.copy(alpha = 0.1f),
+                        shape = RoundedCornerShape(12.dp)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = title,
+                    modifier = Modifier.size(24.dp),
+                    tint = iconTint
+                )
+            }
+
+            Spacer(modifier = Modifier.width(16.dp))
+
+            // Text content
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    fontSize = 16.sp,
+                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                    color = Color.White
+                )
+                if (subtitle != null) {
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = subtitle,
+                        fontSize = 12.sp,
+                        color = Color.White.copy(alpha = 0.6f)
+                    )
+                }
+            }
+
+            // Arrow indicator for selected
+            if (isSelected) {
+                Icon(
+                    imageVector = Icons.Default.ChevronRight,
+                    contentDescription = null,
+                    tint = Color.White.copy(alpha = 0.6f),
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+    }
+}
+
+// ============================================
+// EXISTING COMPOSABLES (Keep as is)
+// ============================================
 
 @Composable
 fun PaymentCard(

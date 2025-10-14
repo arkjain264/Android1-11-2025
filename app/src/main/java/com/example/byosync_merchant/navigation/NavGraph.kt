@@ -11,10 +11,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.navArgument
+import com.example.byosync_merchant.ViewModels.LinkedDevicesViewModel
 import com.example.byosync_merchant.ViewModels.MerchantViewModel
 import com.example.byosync_merchant.ViewModels.PhoneOtpViewModel
 import com.example.byosync_merchant.presentation.AuthScreen
+import com.example.byosync_merchant.presentation.FaceRegistrationScreen
 import com.example.byosync_merchant.presentation.HomeScreen
+import com.example.byosync_merchant.presentation.LinkedDevicesScreen
 import com.example.byosync_merchant.presentation.PaymentSuccessScreen
 import com.example.byosync_merchant.presentation.ProfileScreen
 import com.example.byosync_merchant.presentation.ScanScreen
@@ -26,6 +29,11 @@ fun NavGraph(
     navController: NavHostController,
     modifier: Modifier = Modifier
 ) {
+    val linkedDevicesViewModel: LinkedDevicesViewModel = hiltViewModel()
+    val phoneOtpViewModel: PhoneOtpViewModel = hiltViewModel()
+    val merchantViewModel: MerchantViewModel = hiltViewModel()
+
+
     NavHost(
         navController = navController,
         startDestination = Screen.Auth.route, // 👈 Start directly from Auth
@@ -34,17 +42,34 @@ fun NavGraph(
         // ✅ Auth screen (first screen now)
         composable(Screen.Auth.route) {
             // 1. Ask Hilt for the ViewModels right here
-            val phoneOtpViewModel: PhoneOtpViewModel = hiltViewModel()
-            val merchantViewModel: MerchantViewModel = hiltViewModel()
 
             // 2. Pass the ViewModels and navigation ACTIONS to your screen
             AuthScreen(
                 phoneOtpViewModel = phoneOtpViewModel,
                 merchantViewModel = merchantViewModel,
-                onAuthSuccess = {
+                onRegisterSuccess = {
+                    linkedDevicesViewModel.fetchDevices()
                     // Navigate away when auth is done
+//                    navController.navigate(Screen.Main.route) {
+                    navController.navigate(Screen.FaceRegistration.route) {
+                        popUpTo(Screen.Auth.route) { inclusive = true }
+                    }
+                },
+                onLoginSuccess = {
                     navController.navigate(Screen.Main.route) {
                         popUpTo(Screen.Auth.route) { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        composable(Screen.FaceRegistration.route) {
+            FaceRegistrationScreen(
+                navController = navController,
+                onFinish = {
+                    // After face scan, go to Dashboard
+                    navController.navigate(Screen.Main.route) {
+                        popUpTo(Screen.FaceRegistration.route) { inclusive = true }
                     }
                 }
             )
@@ -90,6 +115,17 @@ fun NavGraph(
             composable(Screen.Profile.route) {
                 ProfileScreen(navController = navController)
             }
+
+            composable(Screen.LinkedDevices.route) {
+                // Inject ViewModel here
+
+                // Pass it to the screen
+                LinkedDevicesScreen(
+                    navController = navController,
+                    viewModel = linkedDevicesViewModel
+                )
+            }
+
         }
     }
 }
