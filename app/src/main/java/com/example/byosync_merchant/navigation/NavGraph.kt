@@ -115,7 +115,10 @@ fun NavGraph(
             }
 
             composable(Screen.Profile.route) {
-                ProfileScreen(navController = navController , viewModel = merchantProfileViewModel)
+                ProfileScreen(
+                    navController = navController,
+                    merchantProfileViewModel = merchantProfileViewModel
+                )
             }
 
             composable(Screen.LinkedDevices.route) {
