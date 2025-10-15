@@ -38,7 +38,7 @@ data class MerchantDataWrapper(
     val newDevice: DeviceData
 )
 
-data class MerchantData(
+data class MerchantData(    
     val email: String,
     val firstName: String,
     val lastName: String,

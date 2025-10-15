@@ -48,6 +48,9 @@ android {
 }
 
 dependencies {
+    implementation(libs.coil.compose) // Use the latest version
+
+
     implementation(libs.androidx.compose.material.icons.extended)
 
 

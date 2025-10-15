@@ -14,6 +14,7 @@ import androidx.navigation.navArgument
 import com.example.byosync_merchant.ViewModels.LinkedDevicesViewModel
 import com.example.byosync_merchant.ViewModels.MerchantViewModel
 import com.example.byosync_merchant.ViewModels.PhoneOtpViewModel
+import com.example.byosync_merchant.ViewModels.MerchantProfileViewModel
 import com.example.byosync_merchant.presentation.AuthScreen
 import com.example.byosync_merchant.presentation.FaceRegistrationScreen
 import com.example.byosync_merchant.presentation.HomeScreen
@@ -32,6 +33,7 @@ fun NavGraph(
     val linkedDevicesViewModel: LinkedDevicesViewModel = hiltViewModel()
     val phoneOtpViewModel: PhoneOtpViewModel = hiltViewModel()
     val merchantViewModel: MerchantViewModel = hiltViewModel()
+    val merchantProfileViewModel: MerchantProfileViewModel = hiltViewModel()
 
 
     NavHost(
@@ -113,7 +115,7 @@ fun NavGraph(
             }
 
             composable(Screen.Profile.route) {
-                ProfileScreen(navController = navController)
+                ProfileScreen(navController = navController , viewModel = merchantProfileViewModel)
             }
 
             composable(Screen.LinkedDevices.route) {
