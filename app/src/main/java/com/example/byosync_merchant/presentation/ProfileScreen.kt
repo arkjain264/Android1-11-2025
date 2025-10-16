@@ -201,7 +201,7 @@ fun ProfileScreen(
 
 //        // GST Number - non-editable
         OutlinedTextField(
-            value = (userState as? com.example.byosync_merchant.ViewModels.UserDataState.Success)?.user?.data?.gstNumber
+            value = (userState as? MerchantProfileDataState.Success)?.user?.data?.gstNumber
                 ?: "",
             onValueChange = {},
             label = { Text("GST Number") },

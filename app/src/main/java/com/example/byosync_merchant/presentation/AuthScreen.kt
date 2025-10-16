@@ -1,8 +1,22 @@
 package com.example.byosync_merchant.presentation
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -38,8 +53,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -64,76 +83,237 @@ import kotlinx.coroutines.time.delay
 
 @Composable
 fun AuthScreen(
-    // It now receives ViewModels and an action lambda. No NavController!
     phoneOtpViewModel: PhoneOtpViewModel,
     merchantViewModel: MerchantViewModel,
     onRegisterSuccess: () -> Unit,
     onLoginSuccess: () -> Unit
-){
-
+) {
     var showLogin by remember { mutableStateOf(false) }
     var showRegister by remember { mutableStateOf(false) }
+
+    // Rich vibrant colors
+    val deepPurple = Color(0xFF7C3AED)
+    val vibrantPink = Color(0xFFEC4899)
+    val electricBlue = Color(0xFF3B82F6)
+    val richCyan = Color(0xFF06B6D4)
+    val deepIndigo = Color(0xFF4F46E5)
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(
-                Brush.linearGradient(
-                    listOf(Color(0xFF1A237E), Color(0xFF283593), Color(0xFF3949AB))
+                Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFF0F172A),
+                        Color(0xFF1E1B4B),
+                        Color(0xFF312E81)
+                    )
                 )
             )
     ) {
-        // Background logo (faint, stamped look)
-        Image(
-            painter = painterResource(id = R.drawable.byosync_logo),
-            contentDescription = null,
-            modifier = Modifier
-                .align(Alignment.Center)
-                .fillMaxSize(0.8f)
-                .alpha(0.08f)
-                .blur(16.dp), // Adds soft blur behind the logo
-            contentScale = ContentScale.Fit
-        )
+        // Ambient glow effects
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        deepPurple.copy(alpha = 0.15f),
+                        Color.Transparent
+                    ),
+                    radius = size.width * 0.5f
+                ),
+                center = Offset(size.width * 0.3f, size.height * 0.25f)
+            )
 
-        // Glass effect overlay
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.White.copy(alpha = 0.08f))
-        )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        vibrantPink.copy(alpha = 0.12f),
+                        Color.Transparent
+                    ),
+                    radius = size.width * 0.6f
+                ),
+                center = Offset(size.width * 0.75f, size.height * 0.65f)
+            )
 
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        richCyan.copy(alpha = 0.1f),
+                        Color.Transparent
+                    ),
+                    radius = size.width * 0.45f
+                ),
+                center = Offset(size.width * 0.5f, size.height * 0.85f)
+            )
+        }
+
+        // Main content container
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 24.dp, vertical = 48.dp),
+                .padding(horizontal = 28.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            AnimatedVisibility(visible = !showLogin && !showRegister) {
-                AuthChoiceSection(
-                    onLoginClick = { showLogin = true },
-                    onRegisterClick = { showRegister = true }
-                )
-            }
+            // Content card with seamless design
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(32.dp))
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                Color.White.copy(alpha = 0.08f),
+                                Color.White.copy(alpha = 0.03f)
+                            )
+                        )
+                    )
+                    .padding(32.dp)
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    // Title section
+                    AnimatedVisibility(
+                        visible = !showLogin && !showRegister,
+                        enter = fadeIn(animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy)) +
+                                scaleIn(initialScale = 0.9f, animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy)),
+                        exit = fadeOut(animationSpec = tween(200)) +
+                                scaleOut(targetScale = 0.95f, animationSpec = tween(200))
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.padding(bottom = 40.dp)
+                        ) {
+                            Text(
+                                text = "Welcome to",
+                                color = Color.White.copy(alpha = 0.6f),
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    letterSpacing = 2.sp,
+                                    fontWeight = FontWeight.Light
+                                )
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = "ByoSync",
+                                style = MaterialTheme.typography.displayLarge.copy(
+                                    fontWeight = FontWeight.Black,
+                                    letterSpacing = 1.sp,
+                                    brush = Brush.linearGradient(
+                                        colors = listOf(
+                                            Color.White,
+                                            deepPurple,
+                                            vibrantPink
+                                        )
+                                    )
+                                )
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Box(
+                                modifier = Modifier
+                                    .width(80.dp)
+                                    .height(4.dp)
+                                    .clip(RoundedCornerShape(2.dp))
+                                    .background(
+                                        Brush.horizontalGradient(
+                                            listOf(deepPurple, vibrantPink, richCyan)
+                                        )
+                                    )
+                            )
+                        }
+                    }
 
-            AnimatedVisibility(visible = showLogin) {
-                LoginSection(
-                    onBack = { showLogin = false },
-                    onLoginSuccess = onLoginSuccess
-                )
-            }
+                    // Auth choice buttons
+                    AnimatedVisibility(
+                        visible = !showLogin && !showRegister,
+                        enter = fadeIn(
+                            animationSpec = spring(
+                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                                stiffness = Spring.StiffnessLow
+                            )
+                        ) + expandVertically(animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy)),
+                        exit = fadeOut(animationSpec = tween(150)) +
+                                shrinkVertically(animationSpec = tween(150))
+                    ) {
+                        AuthChoiceSection(
+                            onLoginClick = { showLogin = true },
+                            onRegisterClick = { showRegister = true }
+                        )
+                    }
 
-            AnimatedVisibility(visible = showRegister) {
-                RegisterFlow(
-                    onBack = { showRegister = false },
-                    onRegisterSuccess = onRegisterSuccess,
-                    phoneOtpViewModel = phoneOtpViewModel,
-                    merchantViewModel = merchantViewModel
-                )
+                    // Login section
+                    AnimatedVisibility(
+                        visible = showLogin,
+                        enter = fadeIn(animationSpec = tween(250, easing = FastOutSlowInEasing)) +
+                                slideInVertically(
+                                    initialOffsetY = { it / 4 },
+                                    animationSpec = tween(250, easing = FastOutSlowInEasing)
+                                ),
+                        exit = fadeOut(animationSpec = tween(200)) +
+                                slideOutVertically(
+                                    targetOffsetY = { it / 4 },
+                                    animationSpec = tween(200)
+                                )
+                    ) {
+                        LoginSection(
+                            onBack = { showLogin = false },
+                            onLoginSuccess = onLoginSuccess
+                        )
+                    }
+
+                    // Register section
+                    AnimatedVisibility(
+                        visible = showRegister,
+                        enter = fadeIn(animationSpec = tween(250, easing = FastOutSlowInEasing)) +
+                                slideInVertically(
+                                    initialOffsetY = { it / 4 },
+                                    animationSpec = tween(250, easing = FastOutSlowInEasing)
+                                ),
+                        exit = fadeOut(animationSpec = tween(200)) +
+                                slideOutVertically(
+                                    targetOffsetY = { it / 4 },
+                                    animationSpec = tween(200)
+                                )
+                    ) {
+                        RegisterFlow(
+                            onBack = { showRegister = false },
+                            onRegisterSuccess = onRegisterSuccess,
+                            phoneOtpViewModel = phoneOtpViewModel,
+                            merchantViewModel = merchantViewModel
+                        )
+                    }
+                }
             }
+        }
+
+        // Bottom accent - subtle and clean
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 48.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .width(120.dp)
+                    .height(5.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(
+                                Color.Transparent,
+                                deepPurple.copy(alpha = 0.6f),
+                                vibrantPink.copy(alpha = 0.6f),
+                                richCyan.copy(alpha = 0.6f),
+                                Color.Transparent
+                            )
+                        )
+                    )
+            )
         }
     }
 }
+
 
 
 @Composable

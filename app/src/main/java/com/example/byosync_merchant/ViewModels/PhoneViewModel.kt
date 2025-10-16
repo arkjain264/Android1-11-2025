@@ -11,11 +11,7 @@ import retrofit2.HttpException
 import java.io.IOException
 import javax.inject.Inject
 
-/**
- * Represents all the state for the Phone/OTP screen.
- * Using a single data class prevents impossible states (e.g., being in a loading
- * state and an error state simultaneously).
- */
+
 data class PhoneOtpUiState(
     val isLoading: Boolean = false,
     val error: String? = null,

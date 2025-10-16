@@ -22,7 +22,7 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
-    private const val BASE_URL = "http://192.168.1.5:7000/"
+    private const val BASE_URL = "https://leanne-uncaring-overmasterfully.ngrok-free.dev/"
 
 
     class AppCookieJar : CookieJar {

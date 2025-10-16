@@ -1,6 +1,7 @@
 package com.example.byosync_merchant.models
 
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialInfo
 
 data class MerchantProfileResponse(
     @SerializedName("statusCode") val statusCode: Int,
@@ -23,5 +24,8 @@ data class MerchantProfileData(
     @SerializedName("updatedAt") val updatedAt: String,
     @SerializedName("__v") val v: Int,
     @SerializedName("isMerchant") val isMerchant: Boolean,
-    @SerializedName("emailVerified") val emailVerified: Boolean
+    @SerializedName("emailVerified") val emailVerified: Boolean,
+    @SerializedName("merchantName") val merchantName: String,
+    @SerializedName("gstNumber") val gstNumber : String
+
 )

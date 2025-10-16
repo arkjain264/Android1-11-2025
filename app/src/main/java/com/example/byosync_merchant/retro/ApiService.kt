@@ -15,23 +15,23 @@ import retrofit2.http.POST
 
 interface ApiService {
     // Merchant
-    @POST("api/v1/users/merchantRegister")
+    @POST("api/v1/users/merchant-register")
     suspend fun createMerchant(
         @Body merchant: Merchant,
         @HeaderMap headers: Map<String, String>
     ): Response<MerchantRegisterResponse>
 
 //    Devices
-    @GET("/api/v1/users/getUserDevices")
+    @GET("/api/v1/users/get-user-link-devices")
     suspend fun getUserDevices(): Response<DeviceResponse>
 
-    @GET("/api/v1/users/getUserData")
+    @GET("/api/v1/users/get-user-data ")
     suspend fun getUserData(): Response<MerchantProfileResponse>
 
     // Phone OTP
-    @POST("api/v1/users/phoneOTP")
+    @POST("api/v1/users/phone-otp")
     suspend fun requestOtp(@Body phone: Phone): Response<PhoneResponse>
 
-    @POST("api/v1/users/verifyotp")
+    @POST("api/v1/users/verify-otp")
     suspend fun verifyOtp(@Body otpVerify: OtpVerify): Response<PhoneResponse>
 }
