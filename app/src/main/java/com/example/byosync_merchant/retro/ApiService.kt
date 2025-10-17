@@ -1,37 +1,64 @@
 package com.example.byosync_merchant.retro
 
-import com.example.byosync_merchant.models.DeviceResponse
-import com.example.byosync_merchant.models.Merchant
-import com.example.byosync_merchant.models.MerchantRegisterResponse
-import com.example.byosync_merchant.models.OtpVerify
-import com.example.byosync_merchant.models.Phone
-import com.example.byosync_merchant.models.PhoneResponse
-import com.example.byosync_merchant.models.MerchantProfileResponse
+import com.example.byosync_merchant.models.*
 import retrofit2.Response
-import retrofit2.http.Body
-import retrofit2.http.GET
-import retrofit2.http.HeaderMap
-import retrofit2.http.POST
+import retrofit2.http.*
 
 interface ApiService {
-    // Merchant
+
+    // -------------------------------------
+    // Merchant Registration & Profile APIs
+    // -------------------------------------
+
     @POST("api/v1/users/merchant-register")
     suspend fun createMerchant(
         @Body merchant: Merchant,
         @HeaderMap headers: Map<String, String>
     ): Response<MerchantRegisterResponse>
 
-//    Devices
     @GET("/api/v1/users/get-user-link-devices")
     suspend fun getUserDevices(): Response<DeviceResponse>
 
-    @GET("/api/v1/users/get-user-data ")
+    @GET("/api/v1/users/get-user-data")
     suspend fun getUserData(): Response<MerchantProfileResponse>
 
-    // Phone OTP
+
+    // -------------------------------------
+    // Phone OTP APIs
+    // -------------------------------------
+
     @POST("api/v1/users/phone-otp")
     suspend fun requestOtp(@Body phone: Phone): Response<PhoneResponse>
 
     @POST("api/v1/users/verify-otp")
     suspend fun verifyOtp(@Body otpVerify: OtpVerify): Response<PhoneResponse>
+
+
+    // -------------------------------------
+    // NEW — Profile Management APIs
+    // -------------------------------------
+
+    // 1️⃣ Change Profile Picture
+    @PATCH("/api/v1/users/change-profile-pic")
+    suspend fun changeProfilePic(
+        @Body body: ChangeProfilePicRequest
+    ): Response<MerchantProfileResponse>
+
+    // 2️⃣ Change Merchant Details (first name, last name, email)
+    @PATCH("/api/v1/users/change-details")
+    suspend fun changeMerchantDetails(
+        @Body body: ChangeMerchantDetailsRequest
+    ): Response<MerchantProfileResponse>
+
+    // 3️⃣ Send Email OTP (when email is changed)
+    @POST("/api/v1/users/send-email")
+    suspend fun sendEmailOtp(
+        @Body body: SendEmailOtpRequest
+    ): Response<MessageResponse>
+
+    // 4️⃣ Verify Email OTP
+    @POST("/api/v1/users/email-otp-verification")
+    suspend fun verifyEmailOtp(
+        @Body body: VerifyEmailOtpRequest
+    ): Response<MessageResponse>
 }

@@ -23,8 +23,8 @@ data class Merchant(
     val isMerchant: Boolean,
     val gstNumber: String,
     val address: Address,
-    val deviceId: String = "12342737ds2227a",   // static for now
-    val deviceName: String = "s59"      // static for now
+    val deviceId: String = "1237as366ds2227a",   // static for now
+    val deviceName: String = "s309"      // static for now
 )
 
 data class MerchantRegisterResponse(

@@ -48,6 +48,9 @@ android {
 }
 
 dependencies {
+    implementation(libs.cloudinary.android)
+// ✅ use latest version
+
     implementation(libs.coil.compose) // Use the latest version
 
 

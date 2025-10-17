@@ -1,5 +1,6 @@
 package com.example.byosync_merchant.presentation
 
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
@@ -20,6 +21,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,11 +34,18 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Store
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -59,7 +68,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -382,229 +393,195 @@ fun CameraLoginScreen(
 
 @Composable
 fun RegisterForm(
-    // This signature is now correct: fully decoupled.
+    phoneNumber: String,
     onRegisterSuccess: () -> Unit,
     merchantViewModel: MerchantViewModel
 ) {
-    // --- STEP 1: COLLECT ALL STATE FROM THE VIEWMODEL ---
-    // The UI no longer holds any state. It just observes.
+    // --- Collect State ---
     val merchantName by merchantViewModel.merchantName.collectAsStateWithLifecycle()
     val firstName by merchantViewModel.firstName.collectAsStateWithLifecycle()
     val lastName by merchantViewModel.lastName.collectAsStateWithLifecycle()
     val email by merchantViewModel.email.collectAsStateWithLifecycle()
-    val phoneNumber by merchantViewModel.phoneNumber.collectAsStateWithLifecycle()
     val gstNumber by merchantViewModel.gstNumber.collectAsStateWithLifecycle()
     val address1 by merchantViewModel.address1.collectAsStateWithLifecycle()
     val address2 by merchantViewModel.address2.collectAsStateWithLifecycle()
     val city by merchantViewModel.city.collectAsStateWithLifecycle()
     val state by merchantViewModel.state.collectAsStateWithLifecycle()
     val pincode by merchantViewModel.pincode.collectAsStateWithLifecycle()
-
-    // Collect validation errors
     val emailError by merchantViewModel.emailError.collectAsStateWithLifecycle()
-    val phoneError by merchantViewModel.phoneError.collectAsStateWithLifecycle()
     val gstError by merchantViewModel.gstError.collectAsStateWithLifecycle()
-
-    // Collect the overall registration state (Idle, Loading, Success, Error)
     val registerState by merchantViewModel.registerState.collectAsStateWithLifecycle()
 
-    // --- STEP 2: HANDLE SIDE EFFECTS (like navigation) ---
-    // This block runs when `registerState` changes.
+    val context = LocalContext.current
+
+    // --- Sync verified phone number ---
+    LaunchedEffect(phoneNumber) {
+        merchantViewModel.onPhoneChange(phoneNumber)
+    }
+
+    // --- Navigate on success ---
     LaunchedEffect(registerState) {
         if (registerState is RegisterState.Success) {
-            delay(2000) // Wait for 2 seconds to show the success message
-            onRegisterSuccess() // Event flows up! This triggers navigation.
-            merchantViewModel.resetRegisterState() // Reset for next time
+            Toast.makeText(context, "Merchant registered successfully!", Toast.LENGTH_SHORT).show()
+            onRegisterSuccess()
+            merchantViewModel.resetRegisterState()
         }
     }
 
-    // --- STEP 3: BUILD THE UI ---
-    // The UI is now "dumb." It displays the state and calls ViewModel functions on user interaction.
+    // --- Colors ---
+    val accent = Brush.horizontalGradient(listOf(Color(0xFF6366F1), Color(0xFF3B82F6)))
+
+    // --- UI ---
     Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
+            .fillMaxSize()
+            .padding(horizontal = 20.dp, vertical = 12.dp)
+            .verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Success Message Display
-        if (registerState is RegisterState.Success) {
-            val successMessage = (registerState as RegisterState.Success).message
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E9))
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("✓", fontSize = 24.sp, color = Color(0xFF2E7D32), modifier = Modifier.padding(end = 12.dp))
-                    Text(successMessage, color = Color(0xFF2E7D32), fontSize = 16.sp, fontWeight = FontWeight.Medium)
-                }
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-        }
+        Text(
+            text = "Merchant Registration",
+            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = "Fill in your business and personal details to get started.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
+        )
+        Spacer(modifier = Modifier.height(24.dp))
 
-        // Error Message Display
-        if (registerState is RegisterState.Error) {
-            val errorMessage = (registerState as RegisterState.Error).message
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFEBEE))
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("✕", fontSize = 24.sp, color = Color(0xFFD32F2F), modifier = Modifier.padding(end = 12.dp))
-                    Text(errorMessage, color = Color(0xFFD32F2F), fontSize = 16.sp, fontWeight = FontWeight.Medium)
-                }
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-        }
+        // --- Business Info ---
+        SectionTitle("Business Information")
+        SimpleTextField(
+            value = merchantName,
+            onValueChange = merchantViewModel::onMerchantNameChange,
+            label = "Merchant Name *"
+        )
+        SimpleTextField(
+            value = gstNumber,
+            onValueChange = merchantViewModel::onGstChange,
+            label = "GST Number *",
+            isError = gstError != null,
+            errorMessage = gstError
+        )
 
-        Card(
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // --- Personal Info ---
+        SectionTitle("Personal Information")
+        SimpleTextField(value = firstName, onValueChange = merchantViewModel::onFirstNameChange, label = "First Name *")
+        SimpleTextField(value = lastName, onValueChange = merchantViewModel::onLastNameChange, label = "Last Name *")
+        SimpleTextField(
+            value = email,
+            onValueChange = merchantViewModel::onEmailChange,
+            label = "Email *",
+            isError = emailError != null,
+            errorMessage = emailError
+        )
+
+        OutlinedTextField(
+            value = phoneNumber,
+            onValueChange = {},
+            label = { Text("Phone Number (verified)") },
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.95f))
+            enabled = false,
+            readOnly = true,
+            colors = OutlinedTextFieldDefaults.colors(
+                disabledTextColor = Color(0xFF1E3A8A),
+                disabledBorderColor = Color(0xFF1E3A8A),
+                disabledLabelColor = Color(0xFF1E3A8A)
+            )
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // --- Address ---
+        SectionTitle("Business Address")
+        SimpleTextField(value = address1, onValueChange = merchantViewModel::onAddress1Change, label = "Address Line 1 *")
+        SimpleTextField(value = address2, onValueChange = merchantViewModel::onAddress2Change, label = "Address Line 2 (optional)")
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            SimpleTextField(value = city, onValueChange = merchantViewModel::onCityChange, label = "City *", modifier = Modifier.weight(1f))
+            SimpleTextField(value = state, onValueChange = merchantViewModel::onStateChange, label = "State *", modifier = Modifier.weight(1f))
+        }
+        SimpleTextField(
+            value = pincode,
+            onValueChange = merchantViewModel::onPincodeChange,
+            label = "Pincode *",
+            keyboardType = KeyboardType.Number
+        )
+
+        Spacer(modifier = Modifier.height(28.dp))
+
+        // --- Register Button ---
+        Button(
+            onClick = { merchantViewModel.submitRegistration() },
+            enabled = registerState !is RegisterState.Loading,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(54.dp),
+            shape = RoundedCornerShape(10.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+            contentPadding = PaddingValues()
         ) {
-            Column(modifier = Modifier.padding(20.dp)) {
-                Text("Create Merchant Account", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color(0xFF4A5568))
-                Text("Fill in your details to register", fontSize = 14.sp, color = Color(0xFF64748B))
-                Spacer(modifier = Modifier.height(24.dp))
-
-                // --- Business Details Section ---
-                Text("Business Information", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF5B6BC4))
-                Spacer(modifier = Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = merchantName,
-                    onValueChange = merchantViewModel::onMerchantNameChange, // Call ViewModel
-                    label = { Text("Merchant Name *") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = gstNumber,
-                    onValueChange = merchantViewModel::onGstChange, // Call ViewModel
-                    label = { Text("GST Number *") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    isError = gstError != null,
-                    supportingText = { gstError?.let { Text(it, color = MaterialTheme.colorScheme.error) } }
-                )
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                // --- Personal Details Section ---
-                Text("Personal Information", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF5B6BC4))
-                Spacer(modifier = Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = firstName,
-                    onValueChange = merchantViewModel::onFirstNameChange, // Call ViewModel
-                    label = { Text("First Name *") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = lastName,
-                    onValueChange = merchantViewModel::onLastNameChange, // Call ViewModel
-                    label = { Text("Last Name *") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = email,
-                    onValueChange = merchantViewModel::onEmailChange, // Call ViewModel
-                    label = { Text("Email *") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                    isError = emailError != null,
-                    supportingText = { emailError?.let { Text(it, color = MaterialTheme.colorScheme.error) } }
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = phoneNumber,
-                    onValueChange = merchantViewModel::onPhoneChange, // Call ViewModel
-                    label = { Text("Phone Number *") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                    isError = phoneError != null,
-                    supportingText = { phoneError?.let { Text(it, color = MaterialTheme.colorScheme.error) } }
-                )
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                // --- Address Section ---
-                Text("Address Details", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF5B6BC4))
-                Spacer(modifier = Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = address1,
-                    onValueChange = merchantViewModel::onAddress1Change, // Call ViewModel
-                    label = { Text("Address Line 1 *") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = address2,
-                    onValueChange = merchantViewModel::onAddress2Change, // Call ViewModel
-                    label = { Text("Address Line 2") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    OutlinedTextField(
-                        value = city,
-                        onValueChange = merchantViewModel::onCityChange, // Call ViewModel
-                        label = { Text("City *") },
-                        modifier = Modifier.weight(1f),
-                        singleLine = true
-                    )
-                    OutlinedTextField(
-                        value = state,
-                        onValueChange = merchantViewModel::onStateChange, // Call ViewModel
-                        label = { Text("State *") },
-                        modifier = Modifier.weight(1f),
-                        singleLine = true
-                    )
-                }
-                Spacer(modifier = Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = pincode,
-                    onValueChange = merchantViewModel::onPincodeChange, // Call ViewModel
-                    label = { Text("Pincode *") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-                )
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Button(
-                    onClick = { merchantViewModel.submitRegistration() },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF5B6BC4)),
-                    shape = RoundedCornerShape(12.dp),
-                    enabled = registerState !is RegisterState.Loading
-                ) {
-                    if (registerState is RegisterState.Loading) {
-                        CircularProgressIndicator(modifier = Modifier.size(24.dp), color = Color.White)
-                    } else {
-                        Text("Register Merchant", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                    }
-                }
-
+            Box(
+                modifier = Modifier
+                    .background(accent)
+                    .fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                if (registerState is RegisterState.Loading)
+                    CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp)
+                else
+                    Text("Register", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             }
         }
+
+        Spacer(modifier = Modifier.height(40.dp))
     }
 }
+
+// --- Components ---
+
+@Composable
+fun SectionTitle(title: String) {
+    Text(
+        text = title,
+        fontSize = 16.sp,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp)
+    )
+}
+
+@Composable
+fun SimpleTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier.fillMaxWidth(),
+    keyboardType: KeyboardType = KeyboardType.Text,
+    isError: Boolean = false,
+    errorMessage: String? = null
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        modifier = modifier,
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+        isError = isError,
+        supportingText = {
+            if (isError && errorMessage != null) {
+                Text(errorMessage, color = Color(0xFFD32F2F), fontSize = 12.sp)
+            }
+        }
+    )
+    Spacer(modifier = Modifier.height(12.dp))
+}
+
+
+

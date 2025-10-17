@@ -423,6 +423,7 @@ fun RegisterFlow(
             RegisterForm(
                 // We pass the main onRegisterSuccess lambda here.
                 // When the form is successfully submitted, this will be called.
+                phoneNumber = phoneNumber,
                 onRegisterSuccess = onRegisterSuccess,
                 merchantViewModel = merchantViewModel
             )
