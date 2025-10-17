@@ -31,6 +31,10 @@ import androidx.navigation.NavController
 import coil.compose.rememberAsyncImagePainter
 import com.example.byosync_merchant.R
 import com.example.byosync_merchant.ViewModels.*
+import com.google.accompanist.swiperefresh.SwipeRefresh
+import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun ProfileScreen(
@@ -40,8 +44,8 @@ fun ProfileScreen(
 ) {
     val userState by merchantProfileViewModel.userState.collectAsState()
     val updateState by merchantProfileUpdateViewModel.updateState.collectAsState()
-    val context = LocalContext.current
 
+    val context = LocalContext.current
     var profileUri by remember { mutableStateOf<Uri?>(null) }
     var showOtpDialog by remember { mutableStateOf(false) }
     var otpInput by remember { mutableStateOf("") }
@@ -51,11 +55,12 @@ fun ProfileScreen(
         onResult = { uri -> profileUri = uri }
     )
 
-    // Fetch once
+    // Fetch profile data once
     LaunchedEffect(Unit) {
         merchantProfileViewModel.fetchUserData()
     }
 
+    // Handle profile updates
     LaunchedEffect(updateState) {
         when (val state = updateState) {
             is ProfileUpdateState.Success -> {
@@ -63,12 +68,10 @@ fun ProfileScreen(
                 merchantProfileViewModel.fetchUserData()
                 merchantProfileUpdateViewModel.resetState()
             }
-
             is ProfileUpdateState.Error -> {
                 Toast.makeText(context, state.message, Toast.LENGTH_SHORT).show()
                 merchantProfileUpdateViewModel.resetState()
             }
-
             else -> {}
         }
     }
@@ -94,6 +97,7 @@ fun ProfileScreen(
 
             ProfileContent(
                 navController = navController,
+                merchantProfileViewModel = merchantProfileViewModel,
                 merchantName = user.merchantName,
                 gstNumber = user.gstNumber,
                 address = address,
@@ -121,12 +125,6 @@ fun ProfileScreen(
                 onSendOtp = {
                     merchantProfileUpdateViewModel.sendEmailOtp(email)
                     showOtpDialog = true
-                },
-                onLogout = {
-                    Toast.makeText(context, "Logged out", Toast.LENGTH_SHORT).show()
-                    navController.navigate("auth") {
-                        popUpTo(0)
-                    }
                 }
             )
 
@@ -143,14 +141,16 @@ fun ProfileScreen(
                 )
             }
         }
-
         else -> {}
     }
 }
 
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ProfileContent(
     navController: NavController,
+    merchantProfileViewModel: MerchantProfileViewModel,
     merchantName: String,
     gstNumber: String,
     address: String,
@@ -167,129 +167,133 @@ private fun ProfileContent(
     onEditToggle: () -> Unit,
     onSaveChanges: () -> Unit,
     onCancelEdit: () -> Unit,
-    onSendOtp: () -> Unit,
-    onLogout: () -> Unit
+    onSendOtp: () -> Unit
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color(0xFFF5F7FA))
-            .verticalScroll(rememberScrollState())
+    val scope = rememberCoroutineScope()
+    var isRefreshing by remember { mutableStateOf(false) }
+    val refreshState = rememberSwipeRefreshState(isRefreshing)
+
+    SwipeRefresh(
+        state = refreshState,
+        onRefresh = {
+            isRefreshing = true
+            scope.launch {
+                merchantProfileViewModel.fetchUserData()
+                delay(1000)
+                isRefreshing = false
+            }
+        },
+        modifier = Modifier.fillMaxSize(),
+        indicatorPadding = PaddingValues(top = 8.dp)
     ) {
-        HeaderSection(navController)
-        ProfilePhotoSection(profilePicUrl, onPickImage)
-
-        Card(
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .offset(y = (-20).dp),
-            shape = RoundedCornerShape(16.dp),
-            elevation = CardDefaults.cardElevation(6.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White)
+                .fillMaxSize()
+                .background(Color(0xFFF5F7FA))
+                .verticalScroll(rememberScrollState())
         ) {
-            Column(modifier = Modifier.padding(16.dp)) {
+            HeaderSection(navController)
+            ProfilePhotoSection(profilePicUrl, onPickImage)
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        "Personal Details",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 18.sp,
-                        modifier = Modifier.weight(1f)
-                    )
-                    IconButton(onClick = onEditToggle) {
-                        Icon(Icons.Default.Edit, contentDescription = "Edit")
-                    }
-                }
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .offset(y = (-20).dp),
+                shape = RoundedCornerShape(16.dp),
+                elevation = CardDefaults.cardElevation(6.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
 
-                Spacer(Modifier.height(8.dp))
-
-                // First + Last name in one row
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = firstName,
-                        onValueChange = onFirstNameChange,
-                        label = { Text("First Name") },
-                        modifier = Modifier.weight(1f),
-                        enabled = isEditing
-                    )
-                    OutlinedTextField(
-                        value = lastName,
-                        onValueChange = onLastNameChange,
-                        label = { Text("Last Name") },
-                        modifier = Modifier.weight(1f),
-                        enabled = isEditing
-                    )
-                }
-
-                Spacer(Modifier.height(8.dp))
-
-                OutlinedTextField(
-                    value = email,
-                    onValueChange = onEmailChange,
-                    label = { Text("Email") },
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = isEditing
-                )
-
-                Spacer(Modifier.height(4.dp))
-                VerificationStatus(emailVerified)
-
-                if (isEditing) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
-                    ) {
-                        OutlinedButton(
-                            onClick = onCancelEdit,
-                            modifier = Modifier.weight(1f)
-                        ) { Text("Cancel") }
-
-                        Button(
-                            onClick = onSaveChanges,
-                            modifier = Modifier.weight(1f)
-                        ) { Text("Save Changes") }
-                    }
-                }
-
-                if (!emailVerified) {
-                    Spacer(Modifier.height(8.dp))
-                    Button(
-                        onClick = onSendOtp,
+                        verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Send OTP to Verify Email")
+                        Text(
+                            "Personal Details",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 18.sp,
+                            modifier = Modifier.weight(1f)
+                        )
+                        IconButton(onClick = onEditToggle) {
+                            Icon(Icons.Default.Edit, contentDescription = "Edit")
+                        }
                     }
+
+                    Spacer(Modifier.height(8.dp))
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = firstName,
+                            onValueChange = onFirstNameChange,
+                            label = { Text("First Name") },
+                            modifier = Modifier.weight(1f),
+                            enabled = isEditing
+                        )
+                        OutlinedTextField(
+                            value = lastName,
+                            onValueChange = onLastNameChange,
+                            label = { Text("Last Name") },
+                            modifier = Modifier.weight(1f),
+                            enabled = isEditing
+                        )
+                    }
+
+                    Spacer(Modifier.height(8.dp))
+
+                    OutlinedTextField(
+                        value = email,
+                        onValueChange = onEmailChange,
+                        label = { Text("Email") },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = isEditing
+                    )
+
+                    Spacer(Modifier.height(4.dp))
+                    VerificationStatus(emailVerified)
+
+                    if (isEditing) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 10.dp)
+                        ) {
+                            OutlinedButton(
+                                onClick = onCancelEdit,
+                                modifier = Modifier.weight(1f)
+                            ) { Text("Cancel") }
+
+                            Button(
+                                onClick = onSaveChanges,
+                                modifier = Modifier.weight(1f)
+                            ) { Text("Save Changes") }
+                        }
+                    }
+
+                    if (!emailVerified) {
+                        Spacer(Modifier.height(8.dp))
+                        Button(
+                            onClick = onSendOtp,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Send OTP to Verify Email")
+                        }
+                    }
+
+                    Spacer(Modifier.height(12.dp))
+                    InfoRow("Merchant Name", merchantName)
+                    InfoRow("GST Number", gstNumber)
+                    InfoRow("Address", address)
                 }
-
-                Spacer(Modifier.height(12.dp))
-                InfoRow("Merchant Name", merchantName)
-                InfoRow("GST Number", gstNumber)
-                InfoRow("Address", address)
             }
+
+            Spacer(Modifier.height(32.dp))
         }
-
-        Spacer(Modifier.height(24.dp))
-
-        // Logout Button
-        Button(
-            onClick = onLogout,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .height(50.dp),
-            shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD32F2F))
-        ) {
-            Text("Logout", fontSize = 16.sp, color = Color.White, fontWeight = FontWeight.SemiBold)
-        }
-
-        Spacer(Modifier.height(32.dp))
     }
 }
+
 
 @Composable
 private fun ProfilePhotoSection(profilePicUrl: String?, onPickImage: () -> Unit) {

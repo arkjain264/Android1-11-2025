@@ -42,7 +42,8 @@ interface ApiService {
     @PATCH("/api/v1/users/change-profile-pic")
     suspend fun changeProfilePic(
         @Body body: ChangeProfilePicRequest
-    ): Response<MerchantProfileResponse>
+    ): Response<ChangeProfilePicResponse>
+
 
     // 2️⃣ Change Merchant Details (first name, last name, email)
     @PATCH("/api/v1/users/change-details")
@@ -61,4 +62,19 @@ interface ApiService {
     suspend fun verifyEmailOtp(
         @Body body: VerifyEmailOtpRequest
     ): Response<MessageResponse>
+
+
+//    Login
+    @POST("/api/v1/users/login")
+    suspend fun loginUser(
+        @Body body: LoginRequest
+    ): Response<MerchantRegisterResponse>
+
+
+
+
+    //    Logout
+    @POST("/api/v1/users/logout")
+    suspend fun logoutUser(): Response<GenericMessageResponse>
+
 }

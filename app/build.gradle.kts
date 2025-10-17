@@ -48,6 +48,8 @@ android {
 }
 
 dependencies {
+    implementation(libs.accompanist.swiperefresh)
+
     implementation(libs.cloudinary.android)
 // ✅ use latest version
 

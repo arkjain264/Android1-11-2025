@@ -12,6 +12,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.navArgument
 import com.example.byosync_merchant.ViewModels.LinkedDevicesViewModel
+import com.example.byosync_merchant.ViewModels.LoginViewModel
+import com.example.byosync_merchant.ViewModels.LogoutViewModel
 import com.example.byosync_merchant.ViewModels.MerchantProfileUpdateViewModel
 import com.example.byosync_merchant.ViewModels.MerchantViewModel
 import com.example.byosync_merchant.ViewModels.PhoneOtpViewModel
@@ -24,6 +26,7 @@ import com.example.byosync_merchant.presentation.PaymentSuccessScreen
 import com.example.byosync_merchant.presentation.ProfileScreen
 import com.example.byosync_merchant.presentation.ScanScreen
 import com.example.byosync_merchant.presentation.TransactionHistoryScreen
+import kotlin.math.log
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -36,6 +39,8 @@ fun NavGraph(
     val merchantViewModel: MerchantViewModel = hiltViewModel()
     val merchantProfileViewModel: MerchantProfileViewModel = hiltViewModel()
     val merchantProfileUpdateViewModel : MerchantProfileUpdateViewModel = hiltViewModel()
+    val logoutViewModel : LogoutViewModel = hiltViewModel()
+    val loginViewModel : LoginViewModel = hiltViewModel()
 
 
     NavHost(
@@ -51,6 +56,7 @@ fun NavGraph(
             AuthScreen(
                 phoneOtpViewModel = phoneOtpViewModel,
                 merchantViewModel = merchantViewModel,
+                loginViewModel = loginViewModel,
                 onRegisterSuccess = {
                     linkedDevicesViewModel.fetchDevices()
                     // Navigate away when auth is done
@@ -85,7 +91,9 @@ fun NavGraph(
             route = Screen.Main.route
         ) {
             composable(Screen.Dashboard.route) {
-                HomeScreen(navController = navController)
+                HomeScreen(navController = navController,
+                    logoutViewModel = logoutViewModel
+                    )
             }
 
             composable(
@@ -120,7 +128,7 @@ fun NavGraph(
                 ProfileScreen(
                     navController = navController,
                     merchantProfileViewModel = merchantProfileViewModel,
-                    merchantProfileUpdateViewModel = merchantProfileUpdateViewModel
+                    merchantProfileUpdateViewModel = merchantProfileUpdateViewModel,
                 )
             }
 

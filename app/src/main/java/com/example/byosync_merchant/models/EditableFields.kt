@@ -12,6 +12,13 @@ data class ChangeProfilePicRequest(
     @SerializedName("profilePicUrl") val profilePicUrl: String
 )
 
+data class ChangeProfilePicResponse(
+    @SerializedName("statusCode") val statusCode: Int,
+    @SerializedName("data") val data: Map<String, Any>?, // ✅ empty object or null
+    @SerializedName("message") val message: String
+)
+
+
 // 2️⃣ Change Merchant Details (first name, last name, email)
 data class ChangeMerchantDetailsRequest(
     @SerializedName("firstName") val firstName: String,
