@@ -37,6 +37,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.example.byosync_merchant.ViewModels.LoginViewModel
 import com.example.byosync_merchant.ViewModels.MerchantViewModel
 import com.example.byosync_merchant.ViewModels.PhoneOtpViewModel
 import com.example.byosync_merchant.presentation.CameraLoginScreen
@@ -310,10 +311,11 @@ fun AuthChoiceSection(onLoginClick: () -> Unit, onRegisterClick: () -> Unit) {
 @OptIn(ExperimentalPermissionsApi::class)
 @Composable
 fun LoginSection(
-    // The signature is now correct and decoupled
     onBack: () -> Unit,
-    onLoginSuccess: () -> Unit
-) {
+    onLoginSuccess: () -> Unit,
+    loginViewModel: LoginViewModel
+)
+ {
     // This requires the Accompanist Permissions library
     // implementation "com.google.accompanist:accompanist-permissions:0.31.5-beta"
     val cameraPermissionState = rememberPermissionState(Manifest.permission.CAMERA)
@@ -323,8 +325,10 @@ fun LoginSection(
         // and pass the onLoginSuccess event down to it.
         CameraLoginScreen(
             onBack = onBack,
-            onLoginSuccess = onLoginSuccess
+            onLoginSuccess = onLoginSuccess,
+            loginViewModel = loginViewModel
         )
+
     } else {
         // If permission is not granted, show a rationale and a button
         // to request the permission.

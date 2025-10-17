@@ -12,3 +12,9 @@ data class DeviceItem(
     val isPrimary: Boolean,
     val createdAt: String
 )
+
+data class ChangePrimaryDeviceOrUnlinkDevice(
+    val deviceId : String
+)
+
+

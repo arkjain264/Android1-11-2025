@@ -1,5 +1,6 @@
 package com.example.byosync_merchant.presentation
 
+import android.widget.Toast
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
@@ -27,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -34,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.byosync_merchant.ViewModels.LogoutViewModel
 import com.example.byosync_merchant.navigation.Screen
 import com.example.byosync_merchant.utility.FilterChip
 import com.example.byosync_merchant.utility.SampleLineChart
@@ -41,10 +44,38 @@ import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(navController: NavController) {
+fun HomeScreen(
+    navController: NavController,
+    logoutViewModel: LogoutViewModel
+) {
+    val context = LocalContext.current
+    val logoutMessage by logoutViewModel.logoutMessage.collectAsState()
+    val isLoggedOut by logoutViewModel.isLoggedOut.collectAsState()
+    val isLogoutLoading by logoutViewModel.isLoading.collectAsState()
+
     var amount by remember { mutableStateOf("") }
     var selectedFilter by remember { mutableStateOf("Today") }
     var drawerOpen by remember { mutableStateOf(false) }
+
+    // ✅ Handle logout results
+    LaunchedEffect(logoutMessage) {
+        logoutMessage?.let { msg ->
+            Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+
+            if (isLoggedOut) {
+                // Clear local session
+                context.getSharedPreferences("ByoSyncPrefs", android.content.Context.MODE_PRIVATE)
+                    .edit().clear().apply()
+
+                // Navigate to Auth screen and clear backstack
+                navController.navigate(Screen.Auth.route) {
+                    popUpTo(0) { inclusive = true }
+                }
+            }
+
+            logoutViewModel.clearMessage()
+        }
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         // --- MAIN CONTENT ---
@@ -121,10 +152,7 @@ fun HomeScreen(navController: NavController) {
             }
         }
 
-        // --- MODERN SIDEBAR ---
-
-
-        // --- SCRIM (Dark overlay) ---
+        // --- SCRIM OVERLAY ---
         AnimatedVisibility(
             visible = drawerOpen,
             enter = fadeIn(animationSpec = tween(300)),
@@ -134,15 +162,17 @@ fun HomeScreen(navController: NavController) {
                 modifier = Modifier
                     .fillMaxSize()
                     .background(Color.Black.copy(alpha = 0.5f))
-                    .pointerInput(Unit) {
-                        detectTapGestures { drawerOpen = false }
-                    }
+                    .pointerInput(Unit) { detectTapGestures { drawerOpen = false } }
             )
         }
+
+        // --- UPDATED DRAWER ---
         ModernDrawer(
             isOpen = drawerOpen,
             onClose = { drawerOpen = false },
-            navController = navController
+            navController = navController,
+            onLogout = { logoutViewModel.logout() },
+            isLogoutLoading = isLogoutLoading
         )
     }
 }
@@ -155,7 +185,9 @@ fun HomeScreen(navController: NavController) {
 fun ModernDrawer(
     isOpen: Boolean,
     onClose: () -> Unit,
-    navController: NavController
+    navController: NavController,
+    onLogout: () -> Unit,
+    isLogoutLoading: Boolean
 ) {
     val drawerWidth = 300.dp
     val offsetX by animateDpAsState(
@@ -178,10 +210,7 @@ fun ModernDrawer(
             )
             .background(
                 brush = Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFF1E3A8A), // Deep blue
-                        Color(0xFF1E293B)  // Dark slate
-                    )
+                    colors = listOf(Color(0xFF1E3A8A), Color(0xFF1E293B))
                 ),
                 shape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)
             )
@@ -191,23 +220,16 @@ fun ModernDrawer(
                 .fillMaxSize()
                 .padding(24.dp)
         ) {
-            // --- PROFILE HEADER ---
             DrawerHeader()
-
             Spacer(modifier = Modifier.height(32.dp))
 
-            // --- MENU ITEMS ---
             DrawerMenuItem(
                 icon = Icons.Filled.Person,
                 title = "Profile",
                 subtitle = "Manage your account",
                 onClick = {
-                    try {
-                        navController.navigate(Screen.Profile.route)
-                        onClose()
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                    }
+                    navController.navigate(Screen.Profile.route)
+                    onClose()
                 }
             )
 
@@ -218,40 +240,46 @@ fun ModernDrawer(
                 title = "Linked Devices",
                 subtitle = "Manage your devices",
                 onClick = {
-                    try {
-                        navController.navigate(Screen.LinkedDevices.route)
-                        onClose()
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                    }
+                    navController.navigate(Screen.LinkedDevices.route)
+                    onClose()
                 }
             )
 
             Spacer(modifier = Modifier.weight(1f))
 
-            // --- DIVIDER ---
             Divider(
                 color = Color.White.copy(alpha = 0.1f),
                 modifier = Modifier.padding(vertical = 16.dp)
             )
 
-            // --- LOGOUT BUTTON ---
+            // ✅ Logout button with spinner
             DrawerMenuItem(
                 icon = Icons.Filled.Logout,
-                title = "Logout",
-                subtitle = "Sign out of account",
+                title = if (isLogoutLoading) "Logging out..." else "Logout",
+                subtitle = if (!isLogoutLoading) "Sign out of account" else null,
                 iconTint = Color(0xFFEF4444),
                 onClick = {
-                    // Handle logout
-                    navController.navigate(Screen.Auth.route) {
-                        popUpTo(0) { inclusive = true }
+                    if (!isLogoutLoading) {
+                        onLogout()
                     }
                 }
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            if (isLogoutLoading) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    CircularProgressIndicator(
+                        color = Color.White,
+                        strokeWidth = 2.dp,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+            }
 
-            // --- APP VERSION ---
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "Version 1.0.0",
                 fontSize = 12.sp,

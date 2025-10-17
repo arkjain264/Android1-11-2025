@@ -53,6 +53,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -85,6 +86,8 @@ import com.example.byosync_merchant.utility.AuthChoiceSection
 import com.example.byosync_merchant.utility.LoginSection
 import com.example.byosync_merchant.utility.RegisterFlow
 import com.example.byosync_merchant.R
+import com.example.byosync_merchant.ViewModels.LoginState
+import com.example.byosync_merchant.ViewModels.LoginViewModel
 import com.example.byosync_merchant.ViewModels.RegisterState
 import com.example.byosync_merchant.navigation.Screen
 import com.example.byosync_merchant.utility.CameraXPreview
@@ -96,6 +99,7 @@ import kotlinx.coroutines.time.delay
 fun AuthScreen(
     phoneOtpViewModel: PhoneOtpViewModel,
     merchantViewModel: MerchantViewModel,
+    loginViewModel: LoginViewModel,
     onRegisterSuccess: () -> Unit,
     onLoginSuccess: () -> Unit
 ) {
@@ -269,8 +273,10 @@ fun AuthScreen(
                     ) {
                         LoginSection(
                             onBack = { showLogin = false },
-                            onLoginSuccess = onLoginSuccess
+                            onLoginSuccess = onLoginSuccess,
+                            loginViewModel = loginViewModel
                         )
+
                     }
 
                     // Register section
@@ -329,14 +335,18 @@ fun AuthScreen(
 
 @Composable
 fun CameraLoginScreen(
-    // It is now fully decoupled from navigation!
     onBack: () -> Unit,
-    onLoginSuccess: () -> Unit
+    onLoginSuccess: () -> Unit,
+    loginViewModel: LoginViewModel = androidx.hilt.navigation.compose.hiltViewModel()
 ) {
     var userName by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    val loginState by loginViewModel.loginState.collectAsState()
 
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         TextButton(onClick = onBack, modifier = Modifier.align(Alignment.Start)) {
@@ -378,8 +388,11 @@ fun CameraLoginScreen(
 
         Button(
             onClick = {
-                // TODO: Send name + face data to backend
-                onLoginSuccess()
+                if (userName.isNotBlank()) {
+                    loginViewModel.loginUser(userName)
+                } else {
+                    Toast.makeText(context, "Please enter your name", Toast.LENGTH_SHORT).show()
+                }
             },
             modifier = Modifier
                 .fillMaxWidth(0.9f)
@@ -388,8 +401,25 @@ fun CameraLoginScreen(
         ) {
             Text("Login", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        when (val state = loginState) {
+            is LoginState.Loading -> CircularProgressIndicator(color = Color.White)
+            is LoginState.Success -> {
+                Toast.makeText(context, "Login Successful", Toast.LENGTH_SHORT).show()
+                onLoginSuccess()
+                loginViewModel.resetState()
+            }
+            is LoginState.Error -> {
+                Toast.makeText(context, state.message, Toast.LENGTH_SHORT).show()
+                loginViewModel.resetState()
+            }
+            else -> {}
+        }
     }
 }
+
 
 @Composable
 fun RegisterForm(

@@ -89,22 +89,22 @@ class MerchantProfileUpdateViewModel @Inject constructor(
 
         viewModelScope.launch {
             try {
-                val request = ChangeProfilePicRequest(profilePicUrl = imageUrl)
-                val response = apiService.changeProfilePic(request)
+                val response = apiService.changeProfilePic(ChangeProfilePicRequest(profilePicUrl = imageUrl))
 
                 if (response.isSuccessful && response.body() != null) {
-                    _updateState.value = ProfileUpdateState.Success("Profile picture updated successfully!")
+                    val msg = response.body()?.message ?: "Profile picture updated successfully!"
+                    _updateState.value = ProfileUpdateState.Success(msg)
                 } else {
-                    val msg = response.errorBody()?.string() ?: "Unknown backend error"
-                    Timber.e("Backend error: $msg")
+                    val msg = response.errorBody()?.string() ?: "Unknown error"
                     _updateState.value = ProfileUpdateState.Error("Backend update failed: $msg")
                 }
             } catch (e: Exception) {
                 Timber.e(e, "Network error during backend update")
-                _updateState.value = ProfileUpdateState.Error(e.localizedMessage ?: "Network error")
+                _updateState.value = ProfileUpdateState.Error("Network error: ${e.localizedMessage}")
             }
         }
     }
+
 
     // --------------------------------------------------------------------
     // 3️⃣ Update Merchant Details (firstName, lastName, email)
