@@ -11,6 +11,7 @@ import kotlinx.coroutines.launch
 import retrofit2.Response
 import javax.inject.Inject
 
+// UI State holder for the Profile screen
 sealed class MerchantProfileDataState {
     object Idle : MerchantProfileDataState()
     object Loading : MerchantProfileDataState()
@@ -24,22 +25,29 @@ class MerchantProfileViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _userState = MutableStateFlow<MerchantProfileDataState>(MerchantProfileDataState.Idle)
-    val userState: StateFlow<MerchantProfileDataState> = _userState
+    val userState: StateFlow<MerchantProfileDataState> get() = _userState
 
+    /**
+     * Fetch merchant profile data from the backend
+     */
     fun fetchUserData() {
         viewModelScope.launch {
             _userState.value = MerchantProfileDataState.Loading
             try {
                 val response: Response<MerchantProfileResponse> = apiService.getUserData()
-                if (response.isSuccessful && response.body() != null) {
-                    _userState.value = MerchantProfileDataState.Success(response.body()!!)
-                } else {
-                    _userState.value = MerchantProfileDataState.Error(
-                        response.errorBody()?.string() ?: "Unknown error"
-                    )
+                when {
+                    response.isSuccessful && response.body() != null -> {
+                        _userState.value = MerchantProfileDataState.Success(response.body()!!)
+                    }
+                    else -> {
+                        val errorMsg = response.errorBody()?.string() ?: "Unknown error"
+                        _userState.value = MerchantProfileDataState.Error(errorMsg)
+                    }
                 }
             } catch (e: Exception) {
-                _userState.value = MerchantProfileDataState.Error(e.localizedMessage ?: "Network error")
+                _userState.value = MerchantProfileDataState.Error(
+                    e.localizedMessage ?: "Network error"
+                )
             }
         }
     }
