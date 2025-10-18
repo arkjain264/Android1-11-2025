@@ -36,7 +36,7 @@ interface ApiService {
 
 
     // -------------------------------------
-    // NEW — Profile Management APIs
+    // Profile Management APIs
     // -------------------------------------
 
     // 1️⃣ Change Profile Picture
@@ -44,7 +44,6 @@ interface ApiService {
     suspend fun changeProfilePic(
         @Body body: ChangeProfilePicRequest
     ): Response<ChangeProfilePicResponse>
-
 
     // 2️⃣ Change Merchant Details (first name, last name, email)
     @PATCH("/api/v1/users/change-details")
@@ -65,17 +64,34 @@ interface ApiService {
     ): Response<MessageResponse>
 
 
-//    Login
+    // -------------------------------------
+    // Auth APIs
+    // -------------------------------------
+
+    // 🔐 Login
     @POST("/api/v1/users/login")
     suspend fun loginUser(
         @Body body: LoginRequest
     ): Response<MerchantRegisterResponse>
 
-
-
-
-    //    Logout
+    // 🔒 Logout
     @POST("/api/v1/users/logout")
     suspend fun logoutUser(): Response<GenericMessageResponse>
 
+
+    // -------------------------------------
+    // Device Management APIs
+    // -------------------------------------
+
+    // 🧩 Unlink other devices (only from primary device)
+    @POST("/api/v1/users/unlink-other-devices")
+    suspend fun unlinkOtherDevices(
+        @Body body: ChangePrimaryDeviceOrUnlinkDevice
+    ): Response<ChangePrimaryDeviceOrUnlinkDeviceResponse>
+
+    // 🔁 Change primary device (only from primary device)
+    @POST("/api/v1/users/change-primary-devices")
+    suspend fun changePrimaryDevice(
+        @Body body: ChangePrimaryDeviceOrUnlinkDevice
+    ): Response<ChangePrimaryDeviceOrUnlinkDeviceResponse>
 }

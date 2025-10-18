@@ -17,4 +17,8 @@ data class ChangePrimaryDeviceOrUnlinkDevice(
     val deviceId : String
 )
 
+data class ChangePrimaryDeviceOrUnlinkDeviceResponse(
+    val message : String
+)
+
 

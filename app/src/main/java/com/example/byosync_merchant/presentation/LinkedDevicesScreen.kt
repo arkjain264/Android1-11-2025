@@ -18,14 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.byosync_merchant.ViewModels.LinkedDevicesViewModel
-
-data class Device(
-    val id: String,
-    val name: String,
-    val type: String, // "phone", "tablet", "desktop"
-    val lastActive: String,
-    val isCurrentDevice: Boolean = false
-)
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,53 +29,68 @@ fun LinkedDevicesScreen(
     val devices by viewModel.devices.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
+    val successMessage by viewModel.successMessage.collectAsState()
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
-    // Fetch devices when screen enters
+    // Fetch devices when screen starts
     LaunchedEffect(Unit) {
         viewModel.fetchDevices()
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        MaterialTheme.colorScheme.primaryContainer,
-                        MaterialTheme.colorScheme.background
-                    )
-                )
-            )
-            .statusBarsPadding()
-    ) {
-        // Top App Bar
-        CenterAlignedTopAppBar(
-            title = {
-                Text(
-                    text = "Linked Devices",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            },
-            navigationIcon = {
-                IconButton(onClick = { navController.navigateUp() }) {
-                    Icon(
-                        imageVector = Icons.Default.ArrowBack,
-                        contentDescription = "Back",
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
-            },
-            colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                containerColor = Color.Transparent
-            )
-        )
+    // Handle Snackbar messages
+    LaunchedEffect(successMessage, errorMessage) {
+        successMessage?.let {
+            scope.launch {
+                snackbarHostState.showSnackbar(it)
+                viewModel.clearMessages()
+            }
+        }
+        errorMessage?.let {
+            scope.launch {
+                snackbarHostState.showSnackbar(it)
+                viewModel.clearMessages()
+            }
+        }
+    }
 
+    Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = {
+                    Text(
+                        text = "Linked Devices",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = { navController.navigateUp() }) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowBack,
+                            contentDescription = "Back",
+                            tint = Color.White
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                    containerColor = Color(0xFF1E3A8A)
+                )
+            )
+        }
+    ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .background(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(Color(0xFF1E3A8A), Color(0xFFF8FAFC))
+                    )
+                )
+                .padding(innerPadding)
                 .padding(horizontal = 16.dp)
         ) {
             Spacer(modifier = Modifier.height(16.dp))
@@ -91,9 +99,7 @@ fun LinkedDevicesScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
-                )
+                colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.7f))
             ) {
                 Row(
                     modifier = Modifier.padding(16.dp),
@@ -102,30 +108,19 @@ fun LinkedDevicesScreen(
                     Icon(
                         imageVector = Icons.Default.Info,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = Color(0xFF1E3A8A)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        text = "Manage devices that have access to your account",
+                        text = "Manage and unlink your connected devices.",
                         fontSize = 14.sp,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                        color = Color(0xFF1E3A8A)
                     )
                 }
             }
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Error
-            errorMessage?.let { msg ->
-                Text(
-                    text = msg,
-                    color = MaterialTheme.colorScheme.error,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(8.dp)
-                )
-            }
-
-            // Loading
             if (isLoading) {
                 Box(
                     modifier = Modifier
@@ -133,138 +128,132 @@ fun LinkedDevicesScreen(
                         .padding(vertical = 24.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator()
+                    CircularProgressIndicator(color = Color(0xFF1E3A8A))
                 }
-            }
-
-            // Device List
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(devices) { device ->
-                    DeviceCard(
-                        device = Device(
-                            id = device._id,
-                            name = device.deviceName,
-                            type = "phone", // Could extend type detection later
-                            lastActive = device.createdAt,
-                            isCurrentDevice = device.isPrimary
-                        )
+            } else if (devices.isEmpty()) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "No linked devices found.",
+                        color = Color.Gray,
+                        fontWeight = FontWeight.Medium
                     )
+                }
+            } else {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(devices) { device ->
+                        DeviceCard(
+                            deviceName = device.deviceName,
+                            deviceId = device._id,
+                            isPrimary = device.isPrimary,
+                            isCurrent = device._id == viewModel.newDeviceId,
+                            lastActive = device.createdAt,
+                            onChangePrimary = { viewModel.changePrimaryDevice(device._id) },
+                            onUnlink = { viewModel.unlinkDevice(device._id) }
+                        )
+                    }
                 }
             }
         }
     }
 }
 
-
 @Composable
-fun DeviceCard(device: Device) {
-    val deviceIcon = when (device.type) {
-        "phone" -> Icons.Default.PhoneAndroid
-        "tablet" -> Icons.Default.Tablet
-        "desktop" -> Icons.Default.Computer
-        else -> Icons.Default.Devices
-    }
-
+fun DeviceCard(
+    deviceName: String,
+    deviceId: String,
+    isPrimary: Boolean,
+    isCurrent: Boolean,
+    lastActive: String,
+    onChangePrimary: () -> Unit,
+    onUnlink: () -> Unit
+) {
     Surface(
-        modifier = Modifier
-            .fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
+        color = Color.White,
         tonalElevation = 2.dp
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Device Icon
-            Box(
-                modifier = Modifier
-                    .size(56.dp)
-                    .background(
-                        color = if (device.isCurrentDevice)
-                            MaterialTheme.colorScheme.primaryContainer
-                        else
-                            MaterialTheme.colorScheme.surfaceVariant,
-                        shape = RoundedCornerShape(12.dp)
-                    ),
-                contentAlignment = Alignment.Center
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(
-                    imageVector = deviceIcon,
-                    contentDescription = device.type,
-                    tint = if (device.isCurrentDevice)
-                        MaterialTheme.colorScheme.primary
-                    else
-                        MaterialTheme.colorScheme.onSurfaceVariant,
+                    imageVector = Icons.Default.PhoneAndroid,
+                    contentDescription = "Device Icon",
+                    tint = if (isPrimary) Color(0xFF1E3A8A) else Color.Gray,
                     modifier = Modifier.size(28.dp)
                 )
-            }
-
-            Spacer(modifier = Modifier.width(16.dp))
-
-            // Device Info
-            Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                Spacer(modifier = Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = device.name,
+                        text = deviceName,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = Color(0xFF111827)
                     )
-                    if (device.isCurrentDevice) {
-                        Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Last active: $lastActive",
+                        fontSize = 12.sp,
+                        color = Color.Gray
+                    )
+                }
+
+                IconButton(onClick = onUnlink) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Unlink Device",
+                        tint = Color(0xFFEF4444)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Row(
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row {
+                    if (isPrimary) {
                         Surface(
-                            shape = RoundedCornerShape(4.dp),
-                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+                            color = Color(0xFF10B981).copy(alpha = 0.15f),
+                            shape = RoundedCornerShape(6.dp)
                         ) {
                             Text(
-                                text = "This device",
-                                fontSize = 11.sp,
+                                "Primary Device",
+                                color = Color(0xFF10B981),
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
+                    if (isCurrent) {
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Surface(
+                            color = Color(0xFF2563EB).copy(alpha = 0.15f),
+                            shape = RoundedCornerShape(6.dp)
+                        ) {
+                            Text(
+                                "This Device",
+                                color = Color(0xFF2563EB),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                             )
                         }
                     }
                 }
-                Spacer(modifier = Modifier.height(4.dp))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Circle,
-                        contentDescription = null,
-                        tint = if (device.isCurrentDevice)
-                            Color(0xFF10B981) // Green
-                        else
-                            MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(8.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = device.lastActive,
-                        fontSize = 13.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
 
-            // Remove button (only for non-current devices)
-            if (!device.isCurrentDevice) {
-                IconButton(
-                    onClick = { /* Handle device removal */ }
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Delete,
-                        contentDescription = "Remove device",
-                        tint = MaterialTheme.colorScheme.error
-                    )
+                if (!isPrimary) {
+                    TextButton(onClick = onChangePrimary) {
+                        Text("Make Primary", color = Color(0xFF1E3A8A), fontSize = 13.sp)
+                    }
                 }
             }
         }

@@ -2,8 +2,7 @@ package com.example.byosync_merchant.ViewModels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.byosync_merchant.models.DeviceItem
-import com.example.byosync_merchant.models.DeviceResponse
+import com.example.byosync_merchant.models.*
 import com.example.byosync_merchant.retro.ApiService
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,29 +25,93 @@ class LinkedDevicesViewModel @Inject constructor(
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage: StateFlow<String?> = _errorMessage
 
-    // Store the id of the newly registered device
+    private val _successMessage = MutableStateFlow<String?>(null)
+    val successMessage: StateFlow<String?> = _successMessage
+
+    // Store the id of the newly registered or current device
     var newDeviceId: String? = null
+
+    /**
+     * Fetch all linked devices for the merchant
+     */
     fun fetchDevices() {
         viewModelScope.launch {
             _isLoading.value = true
+            _errorMessage.value = null
             try {
-                val response = apiService.getUserDevices()
+                val response: Response<DeviceResponse> = apiService.getUserDevices()
                 if (response.isSuccessful && response.body() != null) {
                     val allDevices = response.body()!!.data
 
-                    // Move new primary device to top if it matches
-                    val primaryDevice = allDevices.find { it._id == newDeviceId && it.isPrimary }
-                    val otherDevices = allDevices.filter { it._id != newDeviceId || !it.isPrimary }
+                    // Move the current (this device) to top and mark the primary visually
+                    val sortedDevices = allDevices.sortedWith(compareByDescending<DeviceItem> { it.isPrimary }
+                        .thenByDescending { it._id == newDeviceId })
 
-                    _devices.value = listOfNotNull(primaryDevice) + otherDevices
+                    _devices.value = sortedDevices
+                } else {
+                    _errorMessage.value = response.errorBody()?.string() ?: "Unable to fetch devices"
                 }
             } catch (e: Exception) {
-                _errorMessage.value = e.localizedMessage ?: "Unknown error"
+                _errorMessage.value = e.localizedMessage ?: "Network error"
             } finally {
                 _isLoading.value = false
             }
         }
     }
 
-}
+    /**
+     * Change the primary device.
+     * Backend will validate whether this device is allowed to perform the action.
+     */
+    fun changePrimaryDevice(deviceId: String) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            _errorMessage.value = null
+            try {
+                val response = apiService.changePrimaryDevice(ChangePrimaryDeviceOrUnlinkDevice(deviceId))
+                if (response.isSuccessful && response.body() != null) {
+                    _successMessage.value = response.body()!!.message
+                    fetchDevices() // refresh list
+                } else {
+                    _errorMessage.value = response.errorBody()?.string() ?: "Failed to change primary device"
+                }
+            } catch (e: Exception) {
+                _errorMessage.value = e.localizedMessage ?: "Network error"
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
 
+    /**
+     * Unlink a specific device.
+     * Backend handles validation (only allowed from primary).
+     */
+    fun unlinkDevice(deviceId: String) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            _errorMessage.value = null
+            try {
+                val response = apiService.unlinkOtherDevices(ChangePrimaryDeviceOrUnlinkDevice(deviceId))
+                if (response.isSuccessful && response.body() != null) {
+                    _successMessage.value = response.body()!!.message
+                    fetchDevices() // refresh list
+                } else {
+                    _errorMessage.value = response.errorBody()?.string() ?: "Failed to unlink device"
+                }
+            } catch (e: Exception) {
+                _errorMessage.value = e.localizedMessage ?: "Network error"
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
+    /**
+     * Clear messages after showing Toast/Snackbar
+     */
+    fun clearMessages() {
+        _errorMessage.value = null
+        _successMessage.value = null
+    }
+}
