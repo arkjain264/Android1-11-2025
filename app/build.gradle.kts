@@ -48,6 +48,8 @@ android {
 }
 
 dependencies {
+    implementation(libs.androidx.security.crypto)
+
     implementation(libs.accompanist.swiperefresh)
 
     implementation(libs.cloudinary.android)

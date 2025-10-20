@@ -25,6 +25,7 @@ import com.example.byosync_merchant.presentation.LinkedDevicesScreen
 import com.example.byosync_merchant.presentation.PaymentSuccessScreen
 import com.example.byosync_merchant.presentation.ProfileScreen
 import com.example.byosync_merchant.presentation.ScanScreen
+import com.example.byosync_merchant.presentation.SplashScreen
 import com.example.byosync_merchant.presentation.TransactionHistoryScreen
 import kotlin.math.log
 
@@ -45,9 +46,13 @@ fun NavGraph(
 
     NavHost(
         navController = navController,
-        startDestination = Screen.Auth.route, // 👈 Start directly from Auth
+        startDestination = Screen.Splash.route,
         modifier = modifier
     ) {
+        composable(Screen.Splash.route) {
+            SplashScreen(navController = navController)
+        }
+
         // ✅ Auth screen (first screen now)
         composable(Screen.Auth.route) {
             // 1. Ask Hilt for the ViewModels right here

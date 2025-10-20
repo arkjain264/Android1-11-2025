@@ -60,15 +60,20 @@ fun HomeScreen(
     val primaryBlue = Color(0xFF4B548D)
     val skyBlue = Color(0xFF60A5FA)
 
-    // ✅ Handle logout results
+    // ✅ Handle logout results securely
     LaunchedEffect(logoutMessage) {
         logoutMessage?.let { msg ->
             Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
 
             if (isLoggedOut) {
-                context.getSharedPreferences("ByoSyncPrefs", android.content.Context.MODE_PRIVATE)
+                // ✅ Clear all cookies and encrypted session data
+                com.example.byosync_merchant.utility.PersistentCookieJar(context).clearCookies()
+                context.getSharedPreferences("byosync_cookie_store", android.content.Context.MODE_PRIVATE)
                     .edit().clear().apply()
 
+                Toast.makeText(context, "Logged out successfully", Toast.LENGTH_SHORT).show()
+
+                // ✅ Navigate back to Auth and clear back stack
                 navController.navigate(Screen.Auth.route) {
                     popUpTo(0) { inclusive = true }
                 }
@@ -176,11 +181,12 @@ fun HomeScreen(
             isOpen = drawerOpen,
             onClose = { drawerOpen = false },
             navController = navController,
-            onLogout = { logoutViewModel.logout() },
+            onLogout = { logoutViewModel.logout(context) }, // ✅ Pass context to ViewModel
             isLogoutLoading = isLogoutLoading
         )
     }
 }
+
 
 // ============================================
 // MODERN SIDEBAR WITH SKY BLUE THEME

@@ -3,6 +3,7 @@ package com.example.byosync_merchant.retro
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import com.example.byosync_merchant.utility.FileLoggingInterceptor
+import com.example.byosync_merchant.utility.PersistentCookieJar
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -70,13 +71,13 @@ object NetworkModule {
     ): OkHttpClient {
         return OkHttpClient.Builder()
             .addInterceptor(loggingInterceptor)
-            .addInterceptor(FileLoggingInterceptor(context))
-            .cookieJar(AppCookieJar()) // ✅ Add this line
+            .cookieJar(PersistentCookieJar(context))
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS)
             .build()
     }
+
 
 
 

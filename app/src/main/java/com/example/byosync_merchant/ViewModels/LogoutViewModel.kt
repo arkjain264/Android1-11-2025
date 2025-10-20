@@ -1,8 +1,12 @@
 package com.example.byosync_merchant.ViewModels
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.security.crypto.EncryptedSharedPreferences
+import androidx.security.crypto.MasterKey
 import com.example.byosync_merchant.retro.ApiService
+import com.example.byosync_merchant.utility.PersistentCookieJar
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,25 +27,46 @@ class LogoutViewModel @Inject constructor(
     private val _isLoggedOut = MutableStateFlow(false)
     val isLoggedOut: StateFlow<Boolean> = _isLoggedOut
 
-    fun logout() {
+    /**
+     * Logout user: calls backend, clears cookies, and updates state.
+     */
+    fun logout(context: Context) {
         viewModelScope.launch {
             _isLoading.value = true
             try {
                 val response = apiService.logoutUser()
+
                 if (response.isSuccessful) {
-                    val message = response.body()?.message ?: "No message from server"
+                    val message = response.body()?.message ?: "Logged out successfully"
 
                     if (message.contains("primary", ignoreCase = true)) {
-                        // Device is primary; cannot logout
                         _logoutMessage.value = message
                         _isLoggedOut.value = false
                     } else {
-                        // Normal logout success
+                        // ✅ Backend logout success → clear local cookies securely
+                        PersistentCookieJar(context).clearCookies()
+
+                        // Clear EncryptedSharedPreferences store too
+                        val masterKey = MasterKey.Builder(context)
+                            .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+                            .build()
+
+                        val encryptedPrefs = EncryptedSharedPreferences.create(
+                            context,
+                            "byosync_cookie_store",
+                            masterKey,
+                            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+                        )
+
+                        encryptedPrefs.edit().clear().apply()
+
                         _logoutMessage.value = message
                         _isLoggedOut.value = true
                     }
                 } else {
-                    _logoutMessage.value = "Logout failed: ${response.errorBody()?.string() ?: "Unknown error"}"
+                    _logoutMessage.value =
+                        "Logout failed: ${response.errorBody()?.string() ?: "Unknown error"}"
                 }
             } catch (e: Exception) {
                 _logoutMessage.value = e.localizedMessage ?: "Something went wrong"
