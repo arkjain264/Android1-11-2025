@@ -202,12 +202,15 @@ fun DeviceCard(
                     )
                 }
 
-                IconButton(onClick = onUnlink) {
-                    Icon(
-                        imageVector = Icons.Default.Delete,
-                        contentDescription = "Unlink Device",
-                        tint = Color(0xFFEF4444)
-                    )
+                // 🔒 Only show "Delete" if NOT primary
+                if (!isPrimary) {
+                    IconButton(onClick = onUnlink) {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = "Unlink Device",
+                            tint = Color(0xFFEF4444)
+                        )
+                    }
                 }
             }
 
@@ -259,3 +262,4 @@ fun DeviceCard(
         }
     }
 }
+

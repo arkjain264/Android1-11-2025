@@ -57,17 +57,18 @@ fun HomeScreen(
     var selectedFilter by remember { mutableStateOf("Today") }
     var drawerOpen by remember { mutableStateOf(false) }
 
+    val primaryBlue = Color(0xFF4B548D)
+    val skyBlue = Color(0xFF60A5FA)
+
     // ✅ Handle logout results
     LaunchedEffect(logoutMessage) {
         logoutMessage?.let { msg ->
             Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
 
             if (isLoggedOut) {
-                // Clear local session
                 context.getSharedPreferences("ByoSyncPrefs", android.content.Context.MODE_PRIVATE)
                     .edit().clear().apply()
 
-                // Navigate to Auth screen and clear backstack
                 navController.navigate(Screen.Auth.route) {
                     popUpTo(0) { inclusive = true }
                 }
@@ -83,10 +84,10 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
-                    brush = Brush.verticalGradient(
+                    Brush.verticalGradient(
                         colors = listOf(
-                            MaterialTheme.colorScheme.primaryContainer,
-                            MaterialTheme.colorScheme.background
+                            Color(0xFFF0F7FF),
+                            Color.White
                         )
                     )
                 )
@@ -98,8 +99,8 @@ fun HomeScreen(
                     Text(
                         text = "ByoSync",
                         style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                        fontWeight = FontWeight.Bold,
+                        color = primaryBlue
                     )
                 },
                 navigationIcon = {
@@ -107,23 +108,27 @@ fun HomeScreen(
                         Icon(
                             imageVector = Icons.Default.Menu,
                             contentDescription = "Menu",
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer
+                            tint = primaryBlue
                         )
                     }
                 },
                 actions = {
-                    IconButton(onClick = { /* Notifications */ }) {
-                        Badge(
-                            containerColor = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.offset(x = (-4).dp, y = 4.dp)
-                        ) {
-                            Text("3", fontSize = 10.sp, color = Color.White)
+                    Box {
+                        IconButton(onClick = { /* Notifications */ }) {
+                            Icon(
+                                imageVector = Icons.Default.Notifications,
+                                contentDescription = "Notifications",
+                                tint = primaryBlue
+                            )
                         }
-                        Icon(
-                            imageVector = Icons.Default.Notifications,
-                            contentDescription = "Notifications",
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
+                        Badge(
+                            containerColor = Color(0xFFEF4444),
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .offset(x = (-8).dp, y = 8.dp)
+                        ) {
+                            Text("3", fontSize = 9.sp, color = Color.White)
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
@@ -135,7 +140,7 @@ fun HomeScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 16.dp)
+                    .padding(horizontal = 20.dp)
                     .verticalScroll(rememberScrollState())
             ) {
                 Spacer(modifier = Modifier.height(16.dp))
@@ -143,12 +148,12 @@ fun HomeScreen(
                     val parsedAmount = amount.toDoubleOrNull() ?: 0.0
                     navController.navigate(Screen.Scan.createRoute(parsedAmount.toString()))
                 }
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(20.dp))
                 AnalyticsCard(
                     selectedFilter = selectedFilter,
                     onFilterSelected = { selectedFilter = it }
                 )
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(32.dp))
             }
         }
 
@@ -161,7 +166,7 @@ fun HomeScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.5f))
+                    .background(Color.Black.copy(alpha = 0.4f))
                     .pointerInput(Unit) { detectTapGestures { drawerOpen = false } }
             )
         }
@@ -178,7 +183,7 @@ fun HomeScreen(
 }
 
 // ============================================
-// MODERN SIDEBAR WITH BEAUTIFUL UI
+// MODERN SIDEBAR WITH SKY BLUE THEME
 // ============================================
 
 @Composable
@@ -190,6 +195,9 @@ fun ModernDrawer(
     isLogoutLoading: Boolean
 ) {
     val drawerWidth = 300.dp
+    val primaryBlue = Color(0xFF4B548D)
+    val lightBlue = Color(0xFF7B82B8)
+
     val offsetX by animateDpAsState(
         targetValue = if (isOpen) 0.dp else -drawerWidth,
         animationSpec = spring(
@@ -206,19 +214,17 @@ fun ModernDrawer(
             .offset(x = offsetX)
             .shadow(
                 elevation = 16.dp,
-                shape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)
+                shape = RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp)
             )
             .background(
-                brush = Brush.verticalGradient(
-                    colors = listOf(Color(0xFF1E3A8A), Color(0xFF1E293B))
-                ),
-                shape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)
+                Color.White,
+                shape = RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp)
             )
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp)
+                .padding(20.dp)
         ) {
             DrawerHeader()
             Spacer(modifier = Modifier.height(32.dp))
@@ -233,7 +239,7 @@ fun ModernDrawer(
                 }
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             DrawerMenuItem(
                 icon = Icons.Filled.Devices,
@@ -248,7 +254,7 @@ fun ModernDrawer(
             Spacer(modifier = Modifier.weight(1f))
 
             Divider(
-                color = Color.White.copy(alpha = 0.1f),
+                color = Color(0xFFE5E7EB),
                 modifier = Modifier.padding(vertical = 16.dp)
             )
 
@@ -266,24 +272,24 @@ fun ModernDrawer(
             )
 
             if (isLogoutLoading) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(12.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.Center
                 ) {
                     CircularProgressIndicator(
-                        color = Color.White,
+                        color = primaryBlue,
                         strokeWidth = 2.dp,
-                        modifier = Modifier.size(22.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = "Version 1.0.0",
-                fontSize = 12.sp,
-                color = Color.White.copy(alpha = 0.4f),
+                fontSize = 11.sp,
+                color = Color(0xFF9CA3AF),
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             )
         }
@@ -296,6 +302,9 @@ fun ModernDrawer(
 
 @Composable
 fun DrawerHeader() {
+    val primaryBlue = Color(0xFF4B548D)
+    val skyBlue = Color(0xFF60A5FA)
+
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -306,10 +315,7 @@ fun DrawerHeader() {
                 .size(80.dp)
                 .background(
                     brush = Brush.linearGradient(
-                        colors = listOf(
-                            Color(0xFF3B82F6),
-                            Color(0xFF8B5CF6)
-                        )
+                        colors = listOf(skyBlue, primaryBlue)
                     ),
                     shape = CircleShape
                 )
@@ -318,14 +324,14 @@ fun DrawerHeader() {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color(0xFF1E293B), CircleShape),
+                    .background(Color(0xFFF0F7FF), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Filled.Person,
                     contentDescription = "Profile",
                     modifier = Modifier.size(40.dp),
-                    tint = Color.White
+                    tint = primaryBlue
                 )
             }
         }
@@ -337,7 +343,7 @@ fun DrawerHeader() {
             text = "John's Store",
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.White
+            color = primaryBlue
         )
 
         Spacer(modifier = Modifier.height(4.dp))
@@ -345,8 +351,8 @@ fun DrawerHeader() {
         // Email
         Text(
             text = "john@example.com",
-            fontSize = 14.sp,
-            color = Color.White.copy(alpha = 0.7f)
+            fontSize = 13.sp,
+            color = Color(0xFF6B7280)
         )
     }
 }
@@ -361,10 +367,11 @@ fun DrawerMenuItem(
     title: String,
     subtitle: String? = null,
     isSelected: Boolean = false,
-    iconTint: Color = Color.White,
+    iconTint: Color = Color(0xFF4B548D),
     onClick: () -> Unit
 ) {
     var isPressed by remember { mutableStateOf(false) }
+    val primaryBlue = Color(0xFF4B548D)
 
     LaunchedEffect(isPressed) {
         if (isPressed) {
@@ -375,8 +382,8 @@ fun DrawerMenuItem(
 
     val backgroundColor by animateColorAsState(
         targetValue = when {
-            isPressed -> Color.White.copy(alpha = 0.3f)
-            isSelected -> Color.White.copy(alpha = 0.15f)
+            isPressed -> Color(0xFFF0F7FF)
+            isSelected -> Color(0xFFEBF4FF)
             else -> Color.Transparent
         },
         animationSpec = tween(200),
@@ -384,7 +391,7 @@ fun DrawerMenuItem(
     )
 
     val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.95f else 1f,
+        targetValue = if (isPressed) 0.97f else 1f,
         animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
         label = "scale"
     )
@@ -398,16 +405,16 @@ fun DrawerMenuItem(
             }
             .background(
                 color = backgroundColor,
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(12.dp)
             )
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(12.dp))
             .clickable(
                 onClick = {
                     isPressed = true
                     onClick()
                 }
             )
-            .padding(16.dp)
+            .padding(14.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -416,40 +423,40 @@ fun DrawerMenuItem(
             // Icon with background
             Box(
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(42.dp)
                     .background(
                         color = if (isSelected)
-                            iconTint.copy(alpha = 0.2f)
+                            iconTint.copy(alpha = 0.15f)
                         else
-                            Color.White.copy(alpha = 0.1f),
-                        shape = RoundedCornerShape(12.dp)
+                            Color(0xFFF0F7FF),
+                        shape = RoundedCornerShape(10.dp)
                     ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = title,
-                    modifier = Modifier.size(24.dp),
+                    modifier = Modifier.size(22.dp),
                     tint = iconTint
                 )
             }
 
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(14.dp))
 
             // Text content
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    fontSize = 16.sp,
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                    color = Color.White
+                    fontSize = 15.sp,
+                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                    color = Color(0xFF1F2937)
                 )
                 if (subtitle != null) {
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = subtitle,
                         fontSize = 12.sp,
-                        color = Color.White.copy(alpha = 0.6f)
+                        color = Color(0xFF6B7280)
                     )
                 }
             }
@@ -459,8 +466,8 @@ fun DrawerMenuItem(
                 Icon(
                     imageVector = Icons.Default.ChevronRight,
                     contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.6f),
-                    modifier = Modifier.size(20.dp)
+                    tint = primaryBlue,
+                    modifier = Modifier.size(18.dp)
                 )
             }
         }
@@ -468,7 +475,7 @@ fun DrawerMenuItem(
 }
 
 // ============================================
-// EXISTING COMPOSABLES (Keep as is)
+// PAYMENT CARD - MODERNIZED
 // ============================================
 
 @Composable
@@ -477,22 +484,38 @@ fun PaymentCard(
     onAmountChange: (String) -> Unit,
     onProceed: () -> Unit
 ) {
-    GlassmorphicCard {
+    val primaryBlue = Color(0xFF4B548D)
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .shadow(
+                elevation = 8.dp,
+                shape = RoundedCornerShape(20.dp),
+                spotColor = primaryBlue.copy(alpha = 0.1f)
+            ),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White
+        )
+    ) {
         Column(
-            modifier = Modifier.padding(24.dp),
+            modifier = Modifier.padding(28.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
                 text = "Enter Amount",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    color = primaryBlue
+                )
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(20.dp))
             PaymentInput(
                 value = amount,
                 onValueChange = onAmountChange
             )
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(28.dp))
             GradientButton(
                 text = "Proceed to Scan",
                 onClick = onProceed
@@ -506,13 +529,15 @@ fun PaymentInput(
     value: String,
     onValueChange: (String) -> Unit
 ) {
+    val primaryBlue = Color(0xFF4B548D)
+
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
         textStyle = TextStyle(
             fontSize = 48.sp,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = primaryBlue,
             textAlign = TextAlign.Center
         ),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -527,7 +552,7 @@ fun PaymentInput(
                     text = "₹",
                     style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = primaryBlue
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Box(
@@ -537,9 +562,11 @@ fun PaymentInput(
                     if (value.isEmpty()) {
                         Text(
                             text = "0",
-                            style = MaterialTheme.typography.headlineLarge,
+                            style = MaterialTheme.typography.headlineLarge.copy(
+                                fontSize = 48.sp
+                            ),
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
+                            color = Color(0xFFD1D5DB)
                         )
                     }
                     innerTextField()
@@ -554,57 +581,70 @@ fun GradientButton(
     text: String,
     onClick: () -> Unit
 ) {
+    val primaryBlue = Color(0xFF4B548D)
+    val skyBlue = Color(0xFF60A5FA)
+
     Button(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .height(56.dp),
-        shape = RoundedCornerShape(16.dp),
-        contentPadding = PaddingValues(),
+            .height(54.dp),
+        shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = Color.Transparent
+            containerColor = primaryBlue
+        ),
+        elevation = ButtonDefaults.buttonElevation(
+            defaultElevation = 0.dp,
+            pressedElevation = 0.dp
         )
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    brush = Brush.horizontalGradient(
-                        colors = listOf(
-                            MaterialTheme.colorScheme.primary,
-                            MaterialTheme.colorScheme.tertiary
-                        )
-                    )
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = text,
-                style = MaterialTheme.typography.bodyLarge,
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyLarge.copy(
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onPrimary
-            )
-        }
+                fontSize = 16.sp
+            ),
+            color = Color.White
+        )
     }
 }
+
+// ============================================
+// ANALYTICS CARD - MODERNIZED
+// ============================================
 
 @Composable
 fun AnalyticsCard(
     selectedFilter: String,
     onFilterSelected: (String) -> Unit
 ) {
-    GlassmorphicCard {
+    val primaryBlue = Color(0xFF4B548D)
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .shadow(
+                elevation = 8.dp,
+                shape = RoundedCornerShape(20.dp),
+                spotColor = primaryBlue.copy(alpha = 0.1f)
+            ),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White
+        )
+    ) {
         Column(modifier = Modifier.padding(24.dp)) {
             Text(
                 text = "Analytics",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = primaryBlue
+                )
             )
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 FilterChip(
                     text = "Today",
@@ -628,26 +668,20 @@ fun GlassmorphicCard(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
-    Surface(
+    val primaryBlue = Color(0xFF4B548D)
+
+    Card(
         modifier = modifier
             .fillMaxWidth()
-            .graphicsLayer(
-                alpha = 0.9f,
-                clip = true,
-                shape = RoundedCornerShape(20.dp)
-            )
-            .border(
-                width = 1.dp,
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
-                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
-                    )
-                ),
-                shape = RoundedCornerShape(20.dp)
+            .shadow(
+                elevation = 8.dp,
+                shape = RoundedCornerShape(20.dp),
+                spotColor = primaryBlue.copy(alpha = 0.1f)
             ),
         shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White
+        )
     ) {
         content()
     }

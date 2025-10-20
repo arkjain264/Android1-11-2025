@@ -5,6 +5,7 @@ import android.widget.Toast
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -17,6 +18,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -159,8 +161,8 @@ fun LineChart(
         )
     }
 
-    val primaryColor = MaterialTheme.colorScheme.primary
-    val surfaceColor = MaterialTheme.colorScheme.surface
+    val primaryBlue = Color(0xFF4B548D)
+    val surfaceColor = Color.White
 
     Column {
         val totalAmount = data.sumOf { it.value.toDouble() }.toFloat()
@@ -168,12 +170,12 @@ fun LineChart(
             text = "₹${"%.2f".format(totalAmount)}",
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface
+            color = primaryBlue
         )
         Text(
             text = "Total earnings",
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = Color(0xFF6B7280)
         )
         Spacer(modifier = Modifier.height(24.dp))
         Canvas(
@@ -212,7 +214,7 @@ fun LineChart(
                 path = fillPath,
                 brush = Brush.verticalGradient(
                     colors = listOf(
-                        primaryColor.copy(alpha = 0.3f),
+                        primaryBlue.copy(alpha = 0.15f),
                         Color.Transparent
                     )
                 )
@@ -221,7 +223,7 @@ fun LineChart(
             // Draw line
             drawPath(
                 path = path,
-                color = primaryColor,
+                color = primaryBlue,
                 style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
             )
 
@@ -230,7 +232,7 @@ fun LineChart(
                 val x = size.width * (index.toFloat() / (data.size - 1))
                 val y = size.height - (size.height * (chartData.value / maxValue) * transitionProgress.value)
                 drawCircle(
-                    color = primaryColor,
+                    color = primaryBlue,
                     radius = pointRadius * transitionProgress.value,
                     center = Offset(x, y)
                 )
@@ -250,7 +252,7 @@ fun LineChart(
                 Text(
                     text = it.label,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = Color(0xFF6B7280)
                 )
             }
         }
@@ -273,35 +275,58 @@ fun SampleLineChart() {
 
 @Composable
 fun AuthChoiceSection(onLoginClick: () -> Unit, onRegisterClick: () -> Unit) {
-    Card(
+    val primaryBlue = Color(0xFF4B548D)
+
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(Color.White.copy(alpha = 0.15f)),
-        elevation = CardDefaults.cardElevation(8.dp)
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+        Text(
+            "Get Started",
+            fontSize = 20.sp,
+            color = primaryBlue,
+            fontWeight = FontWeight.SemiBold
+        )
+        Text(
+            "Choose how you'd like to continue",
+            color = Color(0xFF6B7280),
+            fontSize = 14.sp
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Button(
+            onClick = onLoginClick,
+            modifier = Modifier.fillMaxWidth().height(52.dp),
+            shape = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = primaryBlue,
+                contentColor = Color.White
+            ),
+            elevation = ButtonDefaults.buttonElevation(
+                defaultElevation = 0.dp,
+                pressedElevation = 0.dp
+            )
         ) {
-            Text("Welcome to ByoSync", fontSize = 26.sp, color = Color.White, fontWeight = FontWeight.Bold)
-            Text("Choose how you’d like to continue", color = Color.White.copy(alpha = 0.8f))
+            Text("Login", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        }
 
-            Spacer(modifier = Modifier.height(32.dp))
-
-            Button(
-                onClick = onLoginClick,
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF5B6BC4))
-            ) { Text("Login") }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            OutlinedButton(
-                onClick = onRegisterClick,
-                modifier = Modifier.fillMaxWidth(),
-                border = BorderStroke(1.dp, Color.White),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
-            ) { Text("Register") }
+        Button(
+            onClick = onRegisterClick,
+            modifier = Modifier.fillMaxWidth().height(52.dp),
+            shape = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.White,
+                contentColor = primaryBlue
+            ),
+            border = BorderStroke(2.dp, primaryBlue),
+            elevation = ButtonDefaults.buttonElevation(
+                defaultElevation = 0.dp,
+                pressedElevation = 0.dp
+            )
+        ) {
+            Text("Register", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -314,59 +339,61 @@ fun LoginSection(
     onBack: () -> Unit,
     onLoginSuccess: () -> Unit,
     loginViewModel: LoginViewModel
-)
- {
-    // This requires the Accompanist Permissions library
-    // implementation "com.google.accompanist:accompanist-permissions:0.31.5-beta"
+) {
+    val primaryBlue = Color(0xFF4B548D)
     val cameraPermissionState = rememberPermissionState(Manifest.permission.CAMERA)
 
     if (cameraPermissionState.status.isGranted) {
-        // If permission is granted, show the camera screen
-        // and pass the onLoginSuccess event down to it.
         CameraLoginScreen(
             onBack = onBack,
             onLoginSuccess = onLoginSuccess,
             loginViewModel = loginViewModel
         )
-
     } else {
-        // If permission is not granted, show a rationale and a button
-        // to request the permission.
         Column(
-            modifier = Modifier.fillMaxSize().padding(24.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             Text(
                 text = "Camera Access Required",
-                style = MaterialTheme.typography.headlineSmall,
-                color = Color.White
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = primaryBlue
+                )
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = "We need camera access to scan your face for a secure login. Please grant the permission to continue.",
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
-                color = Color.White.copy(alpha = 0.8f)
+                color = Color(0xFF6B7280)
             )
-            Spacer(modifier = Modifier.height(24.dp))
-            Button(onClick = { cameraPermissionState.launchPermissionRequest() }) {
-                Text("Grant Permission")
+            Spacer(modifier = Modifier.height(32.dp))
+            Button(
+                onClick = { cameraPermissionState.launchPermissionRequest() },
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = primaryBlue,
+                    contentColor = Color.White
+                ),
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 0.dp,
+                    pressedElevation = 0.dp
+                )
+            ) {
+                Text("Grant Permission", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             }
             Spacer(modifier = Modifier.height(16.dp))
             TextButton(onClick = onBack) {
-                Text("Go Back", color = Color.White)
+                Text("Go Back", color = primaryBlue, fontWeight = FontWeight.Medium)
             }
         }
     }
 }
-
-
-
-
-
-// In a file like RegisterFlow.kt
-
 
 
 @Composable
@@ -376,40 +403,29 @@ fun RegisterFlow(
     phoneOtpViewModel: PhoneOtpViewModel,
     merchantViewModel: MerchantViewModel
 ) {
-    // --- STEP 1: ADD LOCAL STATE TO MANAGE THE FLOW ---
-    // This state determines whether we show the OTP screen or the Register Form.
     var registrationStep by remember { mutableStateOf("otp_step") }
 
-    // --- STATE COLLECTION (from ViewModels) ---
     val uiState by phoneOtpViewModel.uiState.collectAsStateWithLifecycle()
     val phoneNumber by phoneOtpViewModel.phoneNumber.collectAsStateWithLifecycle()
     val otp by phoneOtpViewModel.otp.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
 
-    // --- EVENT HANDLING ---
-    // This LaunchedEffect listens for the successful OTP verification event.
     LaunchedEffect(Unit) {
         phoneOtpViewModel.navigationEvent.collect {
-            // STEP 2: INSTEAD OF NAVIGATING, CHANGE THE LOCAL STEP
-            // When the OTP is verified, we change our local state to show the form.
             registrationStep = "form_step"
         }
     }
 
-    // This LaunchedEffect handles showing error toasts from the OTP ViewModel.
     uiState.error?.let { message ->
         LaunchedEffect(message) {
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-            phoneOtpViewModel.clearError() // Consume the error
+            phoneOtpViewModel.clearError()
         }
     }
 
-    // --- UI LOGIC ---
-    // STEP 3: SWITCH THE UI BASED ON THE CURRENT STEP
     when (registrationStep) {
         "otp_step" -> {
-            // If we are in the "otp_step", show the OTP screen.
             OtpScreen(
                 phone = phoneNumber,
                 onPhoneChange = phoneOtpViewModel::onPhoneNumberChanged,
@@ -417,22 +433,17 @@ fun RegisterFlow(
                 onOtpChange = phoneOtpViewModel::onOtpChanged,
                 onRequestOtp = phoneOtpViewModel::requestOtp,
                 onVerifyOtp = phoneOtpViewModel::verifyOtp,
-                onBack = onBack, // The back button in OTP screen goes all the way back
+                onBack = onBack,
                 otpRequested = uiState.currentStage == 2,
                 isLoading = uiState.isLoading
             )
         }
         "form_step" -> {
-            // If we are in the "form_step", show the Register Form.
             RegisterForm(
-                // We pass the main onRegisterSuccess lambda here.
-                // When the form is successfully submitted, this will be called.
                 phoneNumber = phoneNumber,
                 onRegisterSuccess = onRegisterSuccess,
                 merchantViewModel = merchantViewModel
             )
-            // Note: We don't need a back handler here because the RegisterForm is the final step.
-            // A back press would naturally go back to the previous screen in the stack (AuthChoice).
         }
     }
 }
@@ -447,74 +458,143 @@ fun OtpScreen(
     onRequestOtp: () -> Unit,
     onVerifyOtp: () -> Unit,
     onBack: () -> Unit,
-    otpRequested: Boolean, // true if OTP has been requested
+    otpRequested: Boolean,
     isLoading: Boolean
 ) {
-    Column(
+    val primaryBlue = Color(0xFF4B548D)
+
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .background(Color.White)
     ) {
-        // Back button
-        TextButton(onClick = onBack, modifier = Modifier.align(Alignment.Start)) {
-            Text("← Back", color = Color.White)
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text(
-            text = if (!otpRequested) "Enter Phone Number" else "Enter OTP",
-            fontSize = 22.sp,
-            color = Color.White,
-            fontWeight = FontWeight.Bold
-        )
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Phone input (disabled after OTP requested)
-        OutlinedTextField(
-            value = phone,
-            onValueChange = { if (!otpRequested && it.length <= 10) onPhoneChange(it.filter { c -> c.isDigit() }) },
-            label = { Text("Phone Number (+91)") },
-            modifier = Modifier.fillMaxWidth(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-            enabled = !otpRequested
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // OTP input (visible only after OTP requested)
-        if (otpRequested) {
-            OutlinedTextField(
-                value = otp,
-                onValueChange = { if (it.length <= 6) onOtpChange(it.filter { c -> c.isDigit() }) },
-                label = { Text("Enter 6-digit OTP") },
-                modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-            )
-            Spacer(modifier = Modifier.height(24.dp))
-        }
-
-        // Button
-        Button(
-            onClick = {
-                if (!otpRequested) onRequestOtp() else onVerifyOtp()
-            },
-            modifier = Modifier.fillMaxWidth(),
-            enabled = !isLoading && (if (!otpRequested) phone.length == 10 else otp.length == 6)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                text = if (!otpRequested) "Request OTP" else "Verify OTP"
-            )
-        }
+            // Back button
+            TextButton(
+                onClick = onBack,
+                modifier = Modifier.align(Alignment.Start)
+            ) {
+                Text("← Back", color = primaryBlue, fontWeight = FontWeight.Medium)
+            }
 
-        // Optional loading indicator
-        if (isLoading) {
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Text(
+                text = if (!otpRequested) "Phone Verification" else "Enter OTP",
+                fontSize = 28.sp,
+                color = primaryBlue,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = if (!otpRequested)
+                    "We'll send you a verification code"
+                else
+                    "Enter the 6-digit code sent to your phone",
+                color = Color(0xFF6B7280),
+                fontSize = 14.sp,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            // Phone input
+            OutlinedTextField(
+                value = phone,
+                onValueChange = {
+                    if (!otpRequested && it.length <= 10)
+                        onPhoneChange(it.filter { c -> c.isDigit() })
+                },
+                label = { Text("Phone Number") },
+                placeholder = { Text("Enter 10-digit number") },
+                prefix = { Text("+91 ") },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                enabled = !otpRequested,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = Color(0xFF1F2937),
+                    unfocusedTextColor = Color(0xFF1F2937),
+                    disabledTextColor = Color(0xFF6B7280),
+                    focusedBorderColor = primaryBlue,
+                    unfocusedBorderColor = Color(0xFFE5E7EB),
+                    disabledBorderColor = Color(0xFFE5E7EB),
+                    focusedLabelColor = primaryBlue,
+                    unfocusedLabelColor = Color(0xFF6B7280),
+                    disabledLabelColor = Color(0xFF6B7280),
+                    cursorColor = primaryBlue,
+                    disabledContainerColor = Color(0xFFF9FAFB)
+                )
+            )
+
             Spacer(modifier = Modifier.height(16.dp))
-            CircularProgressIndicator(color = Color.White)
+
+            // OTP input
+            if (otpRequested) {
+                OutlinedTextField(
+                    value = otp,
+                    onValueChange = {
+                        if (it.length <= 6)
+                            onOtpChange(it.filter { c -> c.isDigit() })
+                    },
+                    label = { Text("Verification Code") },
+                    placeholder = { Text("000000") },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color(0xFF1F2937),
+                        unfocusedTextColor = Color(0xFF1F2937),
+                        focusedBorderColor = primaryBlue,
+                        unfocusedBorderColor = Color(0xFFE5E7EB),
+                        focusedLabelColor = primaryBlue,
+                        unfocusedLabelColor = Color(0xFF6B7280),
+                        cursorColor = primaryBlue
+                    )
+                )
+                Spacer(modifier = Modifier.height(24.dp))
+            }
+
+            // Button
+            Button(
+                onClick = {
+                    if (!otpRequested) onRequestOtp() else onVerifyOtp()
+                },
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+                shape = RoundedCornerShape(12.dp),
+                enabled = !isLoading && (if (!otpRequested) phone.length == 10 else otp.length == 6),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = primaryBlue,
+                    contentColor = Color.White,
+                    disabledContainerColor = primaryBlue.copy(alpha = 0.5f),
+                    disabledContentColor = Color.White.copy(alpha = 0.7f)
+                ),
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 0.dp,
+                    pressedElevation = 0.dp
+                )
+            ) {
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        color = Color.White,
+                        strokeWidth = 2.dp,
+                        modifier = Modifier.size(20.dp)
+                    )
+                } else {
+                    Text(
+                        text = if (!otpRequested) "Send OTP" else "Verify Code",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
         }
     }
 }
-
 
 

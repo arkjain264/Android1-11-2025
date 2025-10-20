@@ -106,59 +106,28 @@ fun AuthScreen(
     var showLogin by remember { mutableStateOf(false) }
     var showRegister by remember { mutableStateOf(false) }
 
-    // Rich vibrant colors
-    val deepPurple = Color(0xFF7C3AED)
-    val vibrantPink = Color(0xFFEC4899)
-    val electricBlue = Color(0xFF3B82F6)
-    val richCyan = Color(0xFF06B6D4)
-    val deepIndigo = Color(0xFF4F46E5)
+    // Modern color palette
+    val primaryBlue = Color(0xFF4B548D)
+    val lightBlue = Color(0xFF7B82B8)
+    val deepIndigo = Color(0xFF3D4470)
+    val accentBlue = Color(0xFF5B6BC4)
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFF0F172A),
-                        Color(0xFF1E1B4B),
-                        Color(0xFF312E81)
-                    )
-                )
-            )
+            .background(Color.White)
     ) {
-        // Ambient glow effects
+        // Subtle gradient background
         Canvas(modifier = Modifier.fillMaxSize()) {
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        deepPurple.copy(alpha = 0.15f),
+                        primaryBlue.copy(alpha = 0.05f),
                         Color.Transparent
                     ),
-                    radius = size.width * 0.5f
+                    radius = size.width * 0.7f
                 ),
-                center = Offset(size.width * 0.3f, size.height * 0.25f)
-            )
-
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(
-                        vibrantPink.copy(alpha = 0.12f),
-                        Color.Transparent
-                    ),
-                    radius = size.width * 0.6f
-                ),
-                center = Offset(size.width * 0.75f, size.height * 0.65f)
-            )
-
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(
-                        richCyan.copy(alpha = 0.1f),
-                        Color.Transparent
-                    ),
-                    radius = size.width * 0.45f
-                ),
-                center = Offset(size.width * 0.5f, size.height * 0.85f)
+                center = Offset(size.width * 0.5f, size.height * 0.3f)
             )
         }
 
@@ -166,24 +135,22 @@ fun AuthScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 28.dp),
+                .padding(horizontal = 5.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Content card with seamless design
+            // Content card with clean design
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(32.dp))
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(
-                                Color.White.copy(alpha = 0.08f),
-                                Color.White.copy(alpha = 0.03f)
-                            )
-                        )
+                    .clip(RoundedCornerShape(5.dp))
+                    .background(Color.White)
+                    .shadow(
+                        elevation = 8.dp,
+                        shape = RoundedCornerShape(14.dp),
+                        spotColor = primaryBlue.copy(alpha = 0.05f)
                     )
-                    .padding(32.dp)
+                    .padding(28.dp)
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -199,42 +166,31 @@ fun AuthScreen(
                     ) {
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.padding(bottom = 40.dp)
+                            modifier = Modifier.padding(bottom = 32.dp)
                         ) {
                             Text(
                                 text = "Welcome to",
-                                color = Color.White.copy(alpha = 0.6f),
+                                color = Color(0xFF6B7280),
                                 style = MaterialTheme.typography.titleMedium.copy(
-                                    letterSpacing = 2.sp,
-                                    fontWeight = FontWeight.Light
+                                    letterSpacing = 1.5.sp,
+                                    fontWeight = FontWeight.Normal
                                 )
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
                                 text = "ByoSync",
                                 style = MaterialTheme.typography.displayLarge.copy(
-                                    fontWeight = FontWeight.Black,
-                                    letterSpacing = 1.sp,
-                                    brush = Brush.linearGradient(
-                                        colors = listOf(
-                                            Color.White,
-                                            deepPurple,
-                                            vibrantPink
-                                        )
-                                    )
+                                    fontWeight = FontWeight.Bold,
+                                    color = primaryBlue
                                 )
                             )
-                            Spacer(modifier = Modifier.height(8.dp))
+                            Spacer(modifier = Modifier.height(12.dp))
                             Box(
                                 modifier = Modifier
-                                    .width(80.dp)
-                                    .height(4.dp)
+                                    .width(60.dp)
+                                    .height(3.dp)
                                     .clip(RoundedCornerShape(2.dp))
-                                    .background(
-                                        Brush.horizontalGradient(
-                                            listOf(deepPurple, vibrantPink, richCyan)
-                                        )
-                                    )
+                                    .background(primaryBlue)
                             )
                         }
                     }
@@ -276,7 +232,6 @@ fun AuthScreen(
                             onLoginSuccess = onLoginSuccess,
                             loginViewModel = loginViewModel
                         )
-
                     }
 
                     // Register section
@@ -303,31 +258,6 @@ fun AuthScreen(
                 }
             }
         }
-
-        // Bottom accent - subtle and clean
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 48.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .width(120.dp)
-                    .height(5.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(
-                                Color.Transparent,
-                                deepPurple.copy(alpha = 0.6f),
-                                vibrantPink.copy(alpha = 0.6f),
-                                richCyan.copy(alpha = 0.6f),
-                                Color.Transparent
-                            )
-                        )
-                    )
-            )
-        }
     }
 }
 
@@ -343,82 +273,126 @@ fun CameraLoginScreen(
     val context = LocalContext.current
     val loginState by loginViewModel.loginState.collectAsState()
 
-    Column(
+    val primaryBlue = Color(0xFF4B548D)
+
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .background(Color.White)
     ) {
-        TextButton(onClick = onBack, modifier = Modifier.align(Alignment.Start)) {
-            Text("← Back", color = Color.White)
-        }
-
-        Text("Face Scan Login", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
-        Spacer(modifier = Modifier.height(12.dp))
-        Text("Align your face with the frame", color = Color.White.copy(alpha = 0.8f))
-
-        Spacer(modifier = Modifier.height(24.dp))
-        Box(
+        Column(
             modifier = Modifier
-                .size(250.dp)
-                .clip(RoundedCornerShape(20.dp))
+                .fillMaxSize()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            CameraXPreview(
-                lifecycleOwner = LocalLifecycleOwner.current,
-                modifier = Modifier.fillMaxSize()
+            // Back button
+            TextButton(
+                onClick = onBack,
+                modifier = Modifier.align(Alignment.Start)
+            ) {
+                Text("← Back", color = primaryBlue, fontWeight = FontWeight.Medium)
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Text(
+                "Face Scan Login",
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold,
+                color = primaryBlue
             )
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        OutlinedTextField(
-            value = userName,
-            onValueChange = { userName = it },
-            label = { Text("Enter Name") },
-            modifier = Modifier.fillMaxWidth(0.9f),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = Color.White,
-                unfocusedTextColor = Color.White,
-                focusedBorderColor = Color.White,
-                unfocusedBorderColor = Color.White
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                "Align your face with the frame",
+                color = Color(0xFF6B7280),
+                fontSize = 15.sp
             )
-        )
 
-        Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 
-        Button(
-            onClick = {
-                if (userName.isNotBlank()) {
-                    loginViewModel.loginUser(userName)
-                } else {
-                    Toast.makeText(context, "Please enter your name", Toast.LENGTH_SHORT).show()
+            // Camera preview with modern border
+            Box(
+                modifier = Modifier
+                    .size(280.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .border(
+                        width = 3.dp,
+                        color = primaryBlue.copy(alpha = 0.3f),
+                        shape = RoundedCornerShape(20.dp)
+                    )
+            ) {
+                CameraXPreview(
+                    lifecycleOwner = LocalLifecycleOwner.current,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            // Modern text field
+            OutlinedTextField(
+                value = userName,
+                onValueChange = { userName = it },
+                label = { Text("Enter Name") },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = Color(0xFF1F2937),
+                    unfocusedTextColor = Color(0xFF1F2937),
+                    focusedBorderColor = primaryBlue,
+                    unfocusedBorderColor = Color(0xFFE5E7EB),
+                    focusedLabelColor = primaryBlue,
+                    unfocusedLabelColor = Color(0xFF6B7280)
+                )
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Modern button
+            Button(
+                onClick = {
+                    if (userName.isNotBlank()) {
+                        loginViewModel.loginUser(userName)
+                    } else {
+                        Toast.makeText(context, "Please enter your name", Toast.LENGTH_SHORT).show()
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = primaryBlue,
+                    contentColor = Color.White
+                ),
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 0.dp,
+                    pressedElevation = 0.dp
+                )
+            ) {
+                Text("Login", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            when (val state = loginState) {
+                is LoginState.Loading -> CircularProgressIndicator(color = primaryBlue)
+                is LoginState.Success -> {
+                    Toast.makeText(context, "Login Successful", Toast.LENGTH_SHORT).show()
+                    onLoginSuccess()
+                    loginViewModel.resetState()
                 }
-            },
-            modifier = Modifier
-                .fillMaxWidth(0.9f)
-                .height(56.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF5B6BC4))
-        ) {
-            Text("Login", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        when (val state = loginState) {
-            is LoginState.Loading -> CircularProgressIndicator(color = Color.White)
-            is LoginState.Success -> {
-                Toast.makeText(context, "Login Successful", Toast.LENGTH_SHORT).show()
-                onLoginSuccess()
-                loginViewModel.resetState()
+                is LoginState.Error -> {
+                    Toast.makeText(context, state.message, Toast.LENGTH_SHORT).show()
+                    loginViewModel.resetState()
+                }
+                else -> {}
             }
-            is LoginState.Error -> {
-                Toast.makeText(context, state.message, Toast.LENGTH_SHORT).show()
-                loginViewModel.resetState()
-            }
-            else -> {}
         }
     }
 }
+
 
 
 @Composable
@@ -427,7 +401,7 @@ fun RegisterForm(
     onRegisterSuccess: () -> Unit,
     merchantViewModel: MerchantViewModel
 ) {
-    // --- Collect State ---
+    // Collect State
     val merchantName by merchantViewModel.merchantName.collectAsStateWithLifecycle()
     val firstName by merchantViewModel.firstName.collectAsStateWithLifecycle()
     val lastName by merchantViewModel.lastName.collectAsStateWithLifecycle()
@@ -443,13 +417,14 @@ fun RegisterForm(
     val registerState by merchantViewModel.registerState.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
+    val primaryBlue = Color(0xFF4B548D)
 
-    // --- Sync verified phone number ---
+    // Sync verified phone number
     LaunchedEffect(phoneNumber) {
         merchantViewModel.onPhoneChange(phoneNumber)
     }
 
-    // --- Navigate on success ---
+    // Navigate on success
     LaunchedEffect(registerState) {
         if (registerState is RegisterState.Success) {
             Toast.makeText(context, "Merchant registered successfully!", Toast.LENGTH_SHORT).show()
@@ -458,128 +433,171 @@ fun RegisterForm(
         }
     }
 
-    // --- Colors ---
-    val accent = Brush.horizontalGradient(listOf(Color(0xFF6366F1), Color(0xFF3B82F6)))
-
-    // --- UI ---
-    Column(
+    // UI
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 20.dp, vertical = 12.dp)
-            .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .background(Color.White)
     ) {
-        Text(
-            text = "Merchant Registration",
-            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colorScheme.onBackground
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = "Fill in your business and personal details to get started.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
-        )
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // --- Business Info ---
-        SectionTitle("Business Information")
-        SimpleTextField(
-            value = merchantName,
-            onValueChange = merchantViewModel::onMerchantNameChange,
-            label = "Merchant Name *"
-        )
-        SimpleTextField(
-            value = gstNumber,
-            onValueChange = merchantViewModel::onGstChange,
-            label = "GST Number *",
-            isError = gstError != null,
-            errorMessage = gstError
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // --- Personal Info ---
-        SectionTitle("Personal Information")
-        SimpleTextField(value = firstName, onValueChange = merchantViewModel::onFirstNameChange, label = "First Name *")
-        SimpleTextField(value = lastName, onValueChange = merchantViewModel::onLastNameChange, label = "Last Name *")
-        SimpleTextField(
-            value = email,
-            onValueChange = merchantViewModel::onEmailChange,
-            label = "Email *",
-            isError = emailError != null,
-            errorMessage = emailError
-        )
-
-        OutlinedTextField(
-            value = phoneNumber,
-            onValueChange = {},
-            label = { Text("Phone Number (verified)") },
-            modifier = Modifier.fillMaxWidth(),
-            enabled = false,
-            readOnly = true,
-            colors = OutlinedTextFieldDefaults.colors(
-                disabledTextColor = Color(0xFF1E3A8A),
-                disabledBorderColor = Color(0xFF1E3A8A),
-                disabledLabelColor = Color(0xFF1E3A8A)
-            )
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // --- Address ---
-        SectionTitle("Business Address")
-        SimpleTextField(value = address1, onValueChange = merchantViewModel::onAddress1Change, label = "Address Line 1 *")
-        SimpleTextField(value = address2, onValueChange = merchantViewModel::onAddress2Change, label = "Address Line 2 (optional)")
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SimpleTextField(value = city, onValueChange = merchantViewModel::onCityChange, label = "City *", modifier = Modifier.weight(1f))
-            SimpleTextField(value = state, onValueChange = merchantViewModel::onStateChange, label = "State *", modifier = Modifier.weight(1f))
-        }
-        SimpleTextField(
-            value = pincode,
-            onValueChange = merchantViewModel::onPincodeChange,
-            label = "Pincode *",
-            keyboardType = KeyboardType.Number
-        )
-
-        Spacer(modifier = Modifier.height(28.dp))
-
-        // --- Register Button ---
-        Button(
-            onClick = { merchantViewModel.submitRegistration() },
-            enabled = registerState !is RegisterState.Loading,
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(54.dp),
-            shape = RoundedCornerShape(10.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
-            contentPadding = PaddingValues()
+                .fillMaxSize()
+                .padding(horizontal = 24.dp, vertical = 16.dp)
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Box(
+            Text(
+                text = "Merchant Registration",
+                style = MaterialTheme.typography.headlineMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = primaryBlue
+                )
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = "Fill in your business and personal details",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color(0xFF6B7280)
+            )
+            Spacer(modifier = Modifier.height(32.dp))
+
+            // Business Info
+            SectionTitle("Business Information")
+            SimpleTextField(
+                value = merchantName,
+                onValueChange = merchantViewModel::onMerchantNameChange,
+                label = "Merchant Name *"
+            )
+            SimpleTextField(
+                value = gstNumber,
+                onValueChange = merchantViewModel::onGstChange,
+                label = "GST Number *",
+                isError = gstError != null,
+                errorMessage = gstError
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Personal Info
+            SectionTitle("Personal Information")
+            SimpleTextField(
+                value = firstName,
+                onValueChange = merchantViewModel::onFirstNameChange,
+                label = "First Name *"
+            )
+            SimpleTextField(
+                value = lastName,
+                onValueChange = merchantViewModel::onLastNameChange,
+                label = "Last Name *"
+            )
+            SimpleTextField(
+                value = email,
+                onValueChange = merchantViewModel::onEmailChange,
+                label = "Email *",
+                isError = emailError != null,
+                errorMessage = emailError
+            )
+
+            OutlinedTextField(
+                value = phoneNumber,
+                onValueChange = {},
+                label = { Text("Phone Number (verified)") },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = false,
+                readOnly = true,
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    disabledTextColor = primaryBlue,
+                    disabledBorderColor = Color(0xFFE5E7EB),
+                    disabledLabelColor = Color(0xFF6B7280),
+                    disabledContainerColor = Color(0xFFF9FAFB)
+                )
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Address
+            SectionTitle("Business Address")
+            SimpleTextField(
+                value = address1,
+                onValueChange = merchantViewModel::onAddress1Change,
+                label = "Address Line 1 *"
+            )
+            SimpleTextField(
+                value = address2,
+                onValueChange = merchantViewModel::onAddress2Change,
+                label = "Address Line 2 (optional)"
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                SimpleTextField(
+                    value = city,
+                    onValueChange = merchantViewModel::onCityChange,
+                    label = "City *",
+                    modifier = Modifier.weight(1f)
+                )
+                SimpleTextField(
+                    value = state,
+                    onValueChange = merchantViewModel::onStateChange,
+                    label = "State *",
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            SimpleTextField(
+                value = pincode,
+                onValueChange = merchantViewModel::onPincodeChange,
+                label = "Pincode *",
+                keyboardType = KeyboardType.Number
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            // Register Button
+            Button(
+                onClick = { merchantViewModel.submitRegistration() },
+                enabled = registerState !is RegisterState.Loading,
                 modifier = Modifier
-                    .background(accent)
-                    .fillMaxSize(),
-                contentAlignment = Alignment.Center
+                    .fillMaxWidth()
+                    .height(52.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = primaryBlue,
+                    contentColor = Color.White,
+                    disabledContainerColor = primaryBlue.copy(alpha = 0.5f)
+                ),
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 0.dp,
+                    pressedElevation = 0.dp
+                )
             ) {
                 if (registerState is RegisterState.Loading)
-                    CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp)
+                    CircularProgressIndicator(
+                        color = Color.White,
+                        strokeWidth = 2.dp,
+                        modifier = Modifier.size(20.dp)
+                    )
                 else
-                    Text("Register", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "Register",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
             }
-        }
 
-        Spacer(modifier = Modifier.height(40.dp))
+            Spacer(modifier = Modifier.height(40.dp))
+        }
     }
 }
 
-// --- Components ---
+// Components
 
 @Composable
 fun SectionTitle(title: String) {
+    val primaryBlue = Color(0xFF4B548D)
+
     Text(
         text = title,
-        fontSize = 16.sp,
+        fontSize = 15.sp,
         fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.primary,
+        color = primaryBlue,
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp)
@@ -596,22 +614,34 @@ fun SimpleTextField(
     isError: Boolean = false,
     errorMessage: String? = null
 ) {
+    val primaryBlue = Color(0xFF4B548D)
+
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
         modifier = modifier,
         singleLine = true,
+        shape = RoundedCornerShape(12.dp),
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         isError = isError,
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedTextColor = Color(0xFF1F2937),
+            unfocusedTextColor = Color(0xFF1F2937),
+            focusedBorderColor = primaryBlue,
+            unfocusedBorderColor = Color(0xFFE5E7EB),
+            errorBorderColor = Color(0xFFEF4444),
+            focusedLabelColor = primaryBlue,
+            unfocusedLabelColor = Color(0xFF6B7280),
+            errorLabelColor = Color(0xFFEF4444),
+            cursorColor = primaryBlue
+        ),
         supportingText = {
             if (isError && errorMessage != null) {
-                Text(errorMessage, color = Color(0xFFD32F2F), fontSize = 12.sp)
+                Text(errorMessage, color = Color(0xFFEF4444), fontSize = 12.sp)
             }
         }
     )
     Spacer(modifier = Modifier.height(12.dp))
 }
-
-
 
