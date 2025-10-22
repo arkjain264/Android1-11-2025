@@ -1,0 +1,99 @@
+package com.example.byosync_merchant.merchant.presentation
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import com.example.byosync_merchant.merchant.navigation.Screen
+import com.example.byosync_merchant.merchant.utility.AnimatedCheckmark
+import kotlinx.coroutines.delay
+
+@Composable
+fun PaymentSuccessScreen(
+    navController: NavController,
+    amount: Double,
+    userName: String
+) {
+    var animationPlayed by remember { mutableStateOf(false) }
+
+    // This is the key fix. The navigation logic now correctly clears the back stack.
+    LaunchedEffect(Unit) {
+        animationPlayed = true
+        delay(2500L) // A 2.5-second delay
+        navController.navigate(Screen.Dashboard.route) {
+            // Pop up to the start of the main navigation graph, clearing everything else.
+            popUpTo(Screen.Main.route)
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFF1E293B),
+                        Color(0xFF0F172A)
+                    )
+                )
+            )
+            .statusBarsPadding(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        // Animated Checkmark in a styled container
+        Box(
+            modifier = Modifier
+                .padding(top = 30.dp)
+                .size(120.dp)
+                .clip(CircleShape)
+                .background(Color(0xFF10B981).copy(alpha = 0.1f)),
+            contentAlignment = Alignment.Center
+        ) {
+            AnimatedCheckmark(isPlayed = animationPlayed)
+        }
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        // Success Message
+        Text(
+            text = "Payment Successful!",
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color(0xFFF1F5F9)
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Transaction Details
+        Text(
+            text = "₹${String.format("%.2f", amount)} received from\n$userName",
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Medium,
+            color = Color(0xFF94A3B8),
+            textAlign = TextAlign.Center,
+            lineHeight = 26.sp
+        )
+
+        // Spacer to push the redirecting text to the bottom
+        Spacer(modifier = Modifier.weight(1f))
+
+        Text(
+            text = "Redirecting to dashboard...",
+            fontSize = 14.sp,
+            color = Color(0xFF475569)
+        )
+    }
+}
+

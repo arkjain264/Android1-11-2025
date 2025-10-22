@@ -10,36 +10,28 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.navigation.NavController
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.currentBackStackEntryAsState
-import com.example.byosync_merchant.components.BottomNavBar
-import com.example.byosync_merchant.navigation.NavGraph
-import com.example.byosync_merchant.navigation.Screen
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import com.example.byosync_merchant.common.RoleSelectionScreen
+import com.example.byosync_merchant.merchant.navigation.merchantNavGraph
+import com.example.byosync_merchant.user.navigation.userNavGraph
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun MainAppScaffold(
-    navController: NavHostController
-) {
-
-    val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentDestination = navBackStackEntry?.destination
-
-    val showBottomBar = currentDestination?.parent?.route == Screen.Main.route
+fun MainAppScaffold(rootNavController: NavHostController) {
 
     val context = LocalContext.current
     var backPressTime by remember { mutableStateOf(0L) }
 
-    BackHandler(enabled = showBottomBar) {
-        if (currentDestination?.route == Screen.Dashboard.route) {
+    BackHandler(enabled = true) {
+        val currentRoute = rootNavController.currentDestination?.route
+        if (currentRoute == "role_selection") {
             if (System.currentTimeMillis() - backPressTime < 2000) {
                 (context as? Activity)?.finish()
             } else {
@@ -47,33 +39,31 @@ fun MainAppScaffold(
                 backPressTime = System.currentTimeMillis()
             }
         } else {
-            navController.navigate(Screen.Dashboard.route) {
-                popUpTo(Screen.Main.route) {
-                    inclusive = false
-                }
-            }
+            rootNavController.popBackStack()
         }
     }
 
     Scaffold(
-        bottomBar = {
-            if (showBottomBar) {
-                BottomNavBar(navController)
-            }
-        },
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0)
     ) { innerPadding ->
-        // This Box now applies the correct padding from the Scaffold to all screens
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding) // <-- This is the crucial fix
+                .padding(innerPadding)
         ) {
-            NavGraph(
-                navController = navController
-            )
+            NavHost(
+                navController = rootNavController,
+                startDestination = "role_selection"
+            ) {
+                composable("role_selection") {
+                    RoleSelectionScreen(navController = rootNavController)
+                }
+
+                // Include both graphs inside the same NavHost
+                merchantNavGraph(rootNavController)
+                userNavGraph(rootNavController)
+            }
         }
     }
 }
-

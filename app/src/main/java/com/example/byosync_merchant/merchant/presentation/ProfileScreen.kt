@@ -1,0 +1,752 @@
+package com.example.byosync_merchant.merchant.presentation
+
+import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBalance
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Store
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import coil.compose.rememberAsyncImagePainter
+import com.example.byosync_merchant.R
+import com.example.byosync_merchant.merchant.ViewModels.MerchantProfileDataState
+import com.example.byosync_merchant.merchant.ViewModels.MerchantProfileUpdateViewModel
+import com.example.byosync_merchant.merchant.ViewModels.MerchantProfileViewModel
+import com.example.byosync_merchant.merchant.ViewModels.ProfileUpdateState
+import com.google.accompanist.swiperefresh.SwipeRefresh
+import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+@Composable
+fun ProfileScreen(
+    navController: NavController,
+    merchantProfileViewModel: MerchantProfileViewModel,
+    merchantProfileUpdateViewModel: MerchantProfileUpdateViewModel
+) {
+    val userState by merchantProfileViewModel.userState.collectAsState()
+    val updateState by merchantProfileUpdateViewModel.updateState.collectAsState()
+
+    val context = LocalContext.current
+    var profileUri by remember { mutableStateOf<Uri?>(null) }
+    var showOtpDialog by remember { mutableStateOf(false) }
+    var otpInput by remember { mutableStateOf("") }
+    val isUploading = updateState is ProfileUpdateState.Uploading
+
+    // Image picker launcher
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent(),
+        onResult = { uri -> profileUri = uri }
+    )
+
+    // Fetch user data initially
+    LaunchedEffect(Unit) {
+        merchantProfileViewModel.fetchUserData()
+    }
+
+    // Observe profile update states
+    LaunchedEffect(updateState) {
+        when (val state = updateState) {
+            is ProfileUpdateState.Uploading -> {
+                Toast.makeText(context, "Uploading photo...", Toast.LENGTH_SHORT).show()
+            }
+            is ProfileUpdateState.Success -> {
+                Toast.makeText(context, state.message, Toast.LENGTH_SHORT).show()
+                merchantProfileViewModel.fetchUserData()
+                merchantProfileUpdateViewModel.resetState()
+            }
+            is ProfileUpdateState.Error -> {
+                Toast.makeText(context, state.message, Toast.LENGTH_SHORT).show()
+                merchantProfileUpdateViewModel.resetState()
+            }
+            else -> {}
+        }
+    }
+
+    when (val state = userState) {
+        is MerchantProfileDataState.Loading -> LoadingScreen()
+        is MerchantProfileDataState.Error -> ErrorScreen(state.message)
+        is MerchantProfileDataState.Success -> {
+            val user = state.user.data
+
+            val address = user.address
+            val addressText = if (address != null)
+                "${address.address1}, ${address.city}, ${address.state} - ${address.pincode}"
+            else "No address available"
+
+            var firstName by remember { mutableStateOf(user.firstName) }
+            var lastName by remember { mutableStateOf(user.lastName) }
+            var email by remember { mutableStateOf(user.email) }
+            var emailVerified by remember { mutableStateOf(user.emailVerified) }
+            var isEditing by remember { mutableStateOf(false) }
+
+            // Trigger upload when new image selected
+            if (profileUri != null) {
+                merchantProfileUpdateViewModel.uploadProfileImageAndUpdate(context, profileUri!!)
+                profileUri = null
+            }
+
+            // --- UI ---
+            ProfileContent(
+                navController = navController,
+                merchantProfileViewModel = merchantProfileViewModel,
+                merchantName = user.merchantName ?: "Merchant",
+                gstNumber = user.gstNumber ?: "N/A",
+                address = addressText,
+                profilePicUrl = user.profilePic,
+                firstName = firstName,
+                lastName = lastName,
+                email = email,
+                emailVerified = emailVerified,
+                isEditing = isEditing,
+                onFirstNameChange = { firstName = it },
+                onLastNameChange = { lastName = it },
+                onEmailChange = { email = it },
+                onPickImage = { launcher.launch("image/*") },
+                onEditToggle = { isEditing = !isEditing },
+                onSaveChanges = {
+                    merchantProfileUpdateViewModel.updateMerchantDetails(firstName, lastName, email)
+                    isEditing = false
+                },
+                onCancelEdit = {
+                    firstName = user.firstName
+                    lastName = user.lastName
+                    email = user.email
+                    isEditing = false
+                },
+                onSendOtp = {
+                    merchantProfileUpdateViewModel.sendEmailOtp(email)
+                    showOtpDialog = true
+                },
+                isUploading = isUploading // ✅ passed properly
+            )
+
+            if (showOtpDialog) {
+                OtpDialog(
+                    otpInput = otpInput,
+                    onOtpChange = { otpInput = it },
+                    onVerifyClick = {
+                        merchantProfileUpdateViewModel.verifyEmailOtp(otpInput)
+                        showOtpDialog = false
+                        emailVerified = true
+                    },
+                    onDismiss = { showOtpDialog = false }
+                )
+            }
+        }
+        else -> {}
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ProfileContent(
+    navController: NavController,
+    merchantProfileViewModel: MerchantProfileViewModel,
+    merchantName: String,
+    gstNumber: String,
+    address: String,
+    profilePicUrl: String?,
+    firstName: String,
+    lastName: String,
+    email: String,
+    emailVerified: Boolean,
+    isEditing: Boolean,
+    onFirstNameChange: (String) -> Unit,
+    onLastNameChange: (String) -> Unit,
+    onEmailChange: (String) -> Unit,
+    onPickImage: () -> Unit,
+    onEditToggle: () -> Unit,
+    onSaveChanges: () -> Unit,
+    onCancelEdit: () -> Unit,
+    onSendOtp: () -> Unit,
+    isUploading: Boolean
+) {
+    val scope = rememberCoroutineScope()
+    var isRefreshing by remember { mutableStateOf(false) }
+    val refreshState = rememberSwipeRefreshState(isRefreshing)
+
+    val skyBlue = Color(0xFF60A5FA)
+    val deepSkyBlue = Color(0xFF3B82F6)
+
+    SwipeRefresh(
+        state = refreshState,
+        onRefresh = {
+            isRefreshing = true
+            scope.launch {
+                merchantProfileViewModel.fetchUserData()
+                delay(1000)
+                isRefreshing = false
+            }
+        },
+        modifier = Modifier.fillMaxSize(),
+        indicatorPadding = PaddingValues(top = 8.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color(0xFFF0F9FF))
+                .verticalScroll(rememberScrollState())
+        ) {
+            HeaderSection(navController)
+            ProfilePhotoSection(
+                profilePicUrl = profilePicUrl,
+                onPickImage = onPickImage,
+                isUploading = isUploading
+            )
+
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .offset(y = (-30).dp)
+                    .shadow(
+                        elevation = 12.dp,
+                        shape = RoundedCornerShape(24.dp),
+                        spotColor = skyBlue.copy(alpha = 0.2f)
+                    ),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White)
+            ) {
+                Column(modifier = Modifier.padding(24.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            "Personal Details",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 22.sp,
+                            color = deepSkyBlue,
+                            modifier = Modifier.weight(1f)
+                        )
+                        IconButton(
+                            onClick = onEditToggle,
+                            modifier = Modifier
+                                .size(40.dp)
+                                .background(
+                                    color = Color(0xFFEFF6FF),
+                                    shape = RoundedCornerShape(10.dp)
+                                )
+                        ) {
+                            Icon(
+                                Icons.Default.Edit,
+                                contentDescription = "Edit",
+                                tint = skyBlue,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.height(20.dp))
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        ModernTextField(
+                            value = firstName,
+                            onValueChange = onFirstNameChange,
+                            label = "First Name",
+                            modifier = Modifier.weight(1f),
+                            enabled = isEditing
+                        )
+                        ModernTextField(
+                            value = lastName,
+                            onValueChange = onLastNameChange,
+                            label = "Last Name",
+                            modifier = Modifier.weight(1f),
+                            enabled = isEditing
+                        )
+                    }
+
+                    Spacer(Modifier.height(16.dp))
+
+                    ModernTextField(
+                        value = email,
+                        onValueChange = onEmailChange,
+                        label = "Email",
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = isEditing,
+                        trailingIcon = {
+                            if (emailVerified) {
+                                Icon(
+                                    Icons.Default.CheckCircle,
+                                    contentDescription = "Verified",
+                                    tint = Color(0xFF10B981),
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
+                    )
+
+                    Spacer(Modifier.height(6.dp))
+                    VerificationStatus(emailVerified)
+
+                    if (isEditing) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 20.dp)
+                        ) {
+                            OutlinedButton(
+                                onClick = onCancelEdit,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    contentColor = skyBlue
+                                ),
+                                border = androidx.compose.foundation.BorderStroke(
+                                    2.dp,
+                                    skyBlue
+                                )
+                            ) {
+                                Text("Cancel", fontWeight = FontWeight.SemiBold)
+                            }
+
+                            Button(
+                                onClick = onSaveChanges,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = skyBlue
+                                ),
+                                elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
+                            ) {
+                                Text("Save Changes", color = Color.White, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    }
+
+                    if (!emailVerified) {
+                        Spacer(Modifier.height(16.dp))
+                        Button(
+                            onClick = onSendOtp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFBBF24)),
+                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.Warning,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text("Verify Email Address", color = Color.White, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+
+                    Spacer(Modifier.height(24.dp))
+                    Divider(color = Color(0xFFE5E7EB))
+                    Spacer(Modifier.height(24.dp))
+
+                    Text(
+                        "Business Information",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 18.sp,
+                        color = deepSkyBlue
+                    )
+                    Spacer(Modifier.height(16.dp))
+
+                    InfoCard("Merchant Name", merchantName, Icons.Default.Store)
+                    Spacer(Modifier.height(12.dp))
+                    InfoCard("GST Number", gstNumber, Icons.Default.AccountBalance)
+                    Spacer(Modifier.height(12.dp))
+                    InfoCard("Address", address, Icons.Default.LocationOn)
+                }
+            }
+            Spacer(Modifier.height(40.dp))
+        }
+    }
+}
+
+@Composable
+private fun ModernTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    trailingIcon: @Composable (() -> Unit)? = null
+) {
+    val skyBlue = Color(0xFF60A5FA)
+
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        modifier = modifier,
+        enabled = enabled,
+        shape = RoundedCornerShape(12.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedTextColor = Color(0xFF1F2937),
+            unfocusedTextColor = Color(0xFF1F2937),
+            disabledTextColor = Color(0xFF6B7280),
+            focusedContainerColor = Color(0xFFF0F9FF),
+            unfocusedContainerColor = Color(0xFFF9FAFB),
+            disabledContainerColor = Color(0xFFF3F4F6),
+            focusedBorderColor = skyBlue,
+            unfocusedBorderColor = Color(0xFFE5E7EB),
+            disabledBorderColor = Color(0xFFE5E7EB),
+            focusedLabelColor = skyBlue,
+            unfocusedLabelColor = Color(0xFF6B7280),
+            disabledLabelColor = Color(0xFF9CA3AF),
+            cursorColor = skyBlue
+        ),
+        trailingIcon = trailingIcon
+    )
+}
+
+@Composable
+private fun HeaderSection(navController: NavController) {
+    val skyBlue = Color(0xFF60A5FA)
+    val lightSkyBlue = Color(0xFF93C5FD)
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(lightSkyBlue, skyBlue)
+                )
+            )
+            .padding(vertical = 50.dp, horizontal = 20.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(
+                onClick = { navController.popBackStack() },
+                modifier = Modifier
+                    .size(40.dp)
+                    .background(
+                        Color.White.copy(alpha = 0.3f),
+                        shape = RoundedCornerShape(10.dp)
+                    )
+            ) {
+                Icon(
+                    Icons.Default.ArrowBack,
+                    contentDescription = "Back",
+                    tint = Color.White
+                )
+            }
+            Text(
+                text = "My Profile",
+                color = Color.White,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(start = 12.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun ProfilePhotoSection(
+    profilePicUrl: String?,
+    onPickImage: () -> Unit,
+    isUploading: Boolean
+) {
+    val skyBlue = Color(0xFF60A5FA)
+    val lightSkyBlue = Color(0xFF93C5FD)
+
+    Box(
+        modifier = Modifier.fillMaxWidth(),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(modifier = Modifier.offset(y = (-50).dp)) {
+            Box(
+                modifier = Modifier
+                    .size(130.dp)
+                    .background(
+                        brush = Brush.linearGradient(
+                            colors = listOf(lightSkyBlue, skyBlue)
+                        ),
+                        shape = CircleShape
+                    )
+                    .padding(4.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                val painter = rememberAsyncImagePainter(
+                    model = profilePicUrl ?: R.drawable.byosync_logo
+                )
+
+                // Image container
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(CircleShape)
+                        .background(Color.White),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painter,
+                        contentDescription = "Profile Picture",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+
+                    // Upload overlay
+                    if (isUploading) {
+                        Box(
+                            modifier = Modifier
+                                .matchParentSize()
+                                .background(Color.Black.copy(alpha = 0.4f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(
+                                color = Color.White,
+                                strokeWidth = 3.dp
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Edit button
+            IconButton(
+                onClick = { if (!isUploading) onPickImage() }, // disable during upload
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .offset(x = (-4).dp, y = (-4).dp)
+                    .size(42.dp)
+                    .shadow(
+                        elevation = 8.dp,
+                        shape = CircleShape,
+                        spotColor = skyBlue.copy(alpha = 0.3f)
+                    )
+                    .background(
+                        if (isUploading) Color.Gray else skyBlue,
+                        CircleShape
+                    ),
+                enabled = !isUploading
+            ) {
+                Icon(
+                    Icons.Default.Edit,
+                    contentDescription = "Edit",
+                    tint = Color.White,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun VerificationStatus(isVerified: Boolean) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.padding(start = 4.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .background(
+                    color = if (isVerified) Color(0xFF10B981) else Color(0xFFEF4444),
+                    shape = CircleShape
+                )
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = if (isVerified) "Email Verified" else "Email Not Verified",
+            color = if (isVerified) Color(0xFF10B981) else Color(0xFFEF4444),
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium
+        )
+    }
+}
+
+@Composable
+private fun InfoCard(label: String, value: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    val skyBlue = Color(0xFF60A5FA)
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color(0xFFF0F9FF)
+        ),
+        elevation = CardDefaults.cardElevation(0.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .background(
+                        color = Color.White,
+                        shape = RoundedCornerShape(10.dp)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    tint = skyBlue,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    label,
+                    fontSize = 12.sp,
+                    color = Color(0xFF6B7280),
+                    fontWeight = FontWeight.Medium
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    value,
+                    fontSize = 15.sp,
+                    color = Color(0xFF111827),
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LoadingScreen() {
+    val skyBlue = Color(0xFF60A5FA)
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFF0F9FF)),
+        contentAlignment = Alignment.Center
+    ) {
+        CircularProgressIndicator(color = skyBlue, strokeWidth = 3.dp)
+    }
+}
+
+@Composable
+private fun ErrorScreen(message: String) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFF0F9FF)),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.padding(32.dp)
+        ) {
+            Icon(
+                Icons.Default.Warning,
+                contentDescription = null,
+                tint = Color(0xFFEF4444),
+                modifier = Modifier.size(48.dp)
+            )
+            Spacer(Modifier.height(16.dp))
+            Text(
+                text = message,
+                color = Color(0xFFEF4444),
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
+                fontSize = 16.sp
+            )
+        }
+    }
+}
+
+@Composable
+private fun OtpDialog(
+    otpInput: String,
+    onOtpChange: (String) -> Unit,
+    onVerifyClick: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val skyBlue = Color(0xFF60A5FA)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(20.dp),
+        containerColor = Color.White,
+        title = {
+            Text(
+                "Verify Email",
+                fontWeight = FontWeight.Bold,
+                fontSize = 20.sp,
+                color = skyBlue
+            )
+        },
+        text = {
+            Column {
+                Text(
+                    "Enter the 6-digit OTP sent to your email.",
+                    color = Color(0xFF6B7280),
+                    fontSize = 14.sp
+                )
+                Spacer(Modifier.height(16.dp))
+                OutlinedTextField(
+                    value = otpInput,
+                    onValueChange = onOtpChange,
+                    label = { Text("Enter OTP") },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = skyBlue,
+                        focusedLabelColor = skyBlue,
+                        cursorColor = skyBlue,
+                        focusedContainerColor = Color(0xFFF0F9FF)
+                    )
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onVerifyClick,
+                shape = RoundedCornerShape(10.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = skyBlue
+                ),
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 0.dp
+                )
+            ) {
+                Text("Verify", color = Color.White, fontWeight = FontWeight.SemiBold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel", color = Color(0xFF6B7280), fontWeight = FontWeight.Medium)
+            }
+        }
+    )
+}

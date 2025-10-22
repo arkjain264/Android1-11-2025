@@ -1,0 +1,139 @@
+package com.example.byosync_merchant.merchant.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Receipt
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Receipt
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import androidx.navigation.compose.currentBackStackEntryAsState
+import com.example.byosync_merchant.R
+import com.example.byosync_merchant.merchant.navigation.Screen
+import com.example.byosync_merchant.merchant.presentation.GlassmorphicCard
+
+@Composable
+fun BottomNavBar(navController: NavController) {
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+    ) {
+        GlassmorphicCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(70.dp)
+        ) {
+            NavigationBar(
+                modifier = Modifier.fillMaxSize(),
+                containerColor = Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ) {
+                BottomNavItem(
+                    label = "Home",
+                    iconSelected = Icons.Filled.Home,
+                    iconUnselected = Icons.Outlined.Home,
+                    selected = currentRoute == Screen.Dashboard.route,
+                    onClick = {
+                        navController.navigate(Screen.Dashboard.route) {
+                            popUpTo(Screen.Main.route)
+                            launchSingleTop = true
+                        }
+                    }
+                )
+
+                // Spacer to create a gap for the floating action button
+                Spacer(modifier = Modifier.width(80.dp))
+
+                BottomNavItem(
+                    label = "History",
+                    iconSelected = Icons.Filled.Receipt,
+                    iconUnselected = Icons.Outlined.Receipt,
+                    selected = currentRoute == Screen.Transaction.route,
+                    onClick = {
+                        navController.navigate(Screen.Transaction.route) {
+                            popUpTo(Screen.Main.route)
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
+        }
+
+        // Floating Scan Button
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .offset(y = (-28).dp)
+                .size(66.dp)
+                .shadow(12.dp, CircleShape)
+                .clip(CircleShape)
+                .background(
+                    brush = Brush.horizontalGradient(
+                        colors = listOf(
+                            MaterialTheme.colorScheme.primary,
+                            MaterialTheme.colorScheme.tertiary
+                        )
+                    )
+                )
+                .clickable {
+                    navController.navigate(Screen.Scan.createRoute("0.0"))
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                painter = painterResource(id = R.drawable.ic_scan),
+                contentDescription = "Scan",
+                tint = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.size(30.dp)
+            )
+        }
+    }
+}
+
+@Composable
+fun RowScope.BottomNavItem(
+    label: String,
+    iconSelected: ImageVector,
+    iconUnselected: ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    NavigationBarItem(
+        selected = selected,
+        onClick = onClick,
+        icon = {
+            Icon(
+                imageVector = if (selected) iconSelected else iconUnselected,
+                contentDescription = label,
+                modifier = Modifier.size(26.dp)
+            )
+        },
+        label = { Text(text = label) },
+        colors = NavigationBarItemDefaults.colors(
+            selectedIconColor = MaterialTheme.colorScheme.primary,
+            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            selectedTextColor = MaterialTheme.colorScheme.primary,
+            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
+        )
+    )
+}
