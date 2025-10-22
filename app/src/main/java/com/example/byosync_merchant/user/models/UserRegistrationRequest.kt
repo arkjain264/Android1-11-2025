@@ -5,6 +5,6 @@ data class UserRegistrationRequest_User(
     val lastName: String,
     val email: String,
     val phoneNumber: String,
-    val deviceId: String = "1237hjas902",
-    val deviceName: String = "s123"
+    val deviceId: String = "1237aqsdsjas902",
+    val deviceName: String = "s3223"
 )

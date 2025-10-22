@@ -27,10 +27,18 @@ fun NavGraphBuilder.userNavGraph(rootNavController: NavHostController) {
             AuthScreen(navController = rootNavController, phoneViewModel = phoneViewModel)
         }
 
-        composable("user_registration") {
+        composable("user_registration/{phone}") { backStackEntry ->
+            val phone = backStackEntry.arguments?.getString("phone") ?: ""
             val registrationViewModel: RegistrationViewModel = hiltViewModel()
-            RegistrationScreen(navController = rootNavController, registrationViewModel = registrationViewModel)
+            RegistrationScreen(
+                navController = rootNavController,
+                registrationViewModel = registrationViewModel,
+                phoneNumber = phone
+            )
         }
+
+
+
 
         navigation(startDestination = "user_home", route = "user_main") {
             composable("user_home") { HomeScreen(navController = rootNavController) }

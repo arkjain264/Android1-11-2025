@@ -7,6 +7,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
+import com.example.byosync_merchant.merchant.MerchantMainScaffold
 import com.example.byosync_merchant.merchant.ViewModels.*
 import com.example.byosync_merchant.merchant.presentation.*
 
@@ -17,22 +18,24 @@ fun NavGraphBuilder.merchantNavGraph(rootNavController: NavHostController) {
         startDestination = Screen.Auth.route,
         route = "merchant_nav"
     ) {
+        // Splash (optional, entry)
         composable(Screen.Splash.route) {
             SplashScreen(navController = rootNavController)
         }
 
+        // Auth
         composable(Screen.Auth.route) {
-            val phoneOtpViewModel: PhoneOtpViewModel = hiltViewModel()
-            val merchantViewModel: MerchantViewModel = hiltViewModel()
-            val loginViewModel: LoginViewModel = hiltViewModel()
-            val linkedDevicesViewModel: LinkedDevicesViewModel = hiltViewModel()
+            val phoneOtpVM: PhoneOtpViewModel = hiltViewModel()
+            val merchantVM: MerchantViewModel = hiltViewModel()
+            val loginVM: LoginViewModel = hiltViewModel()
+            val linkedDevicesVM: LinkedDevicesViewModel = hiltViewModel()
 
             AuthScreen(
-                phoneOtpViewModel = phoneOtpViewModel,
-                merchantViewModel = merchantViewModel,
-                loginViewModel = loginViewModel,
+                phoneOtpViewModel = phoneOtpVM,
+                merchantViewModel = merchantVM,
+                loginViewModel = loginVM,
                 onRegisterSuccess = {
-                    linkedDevicesViewModel.fetchDevices()
+                    linkedDevicesVM.fetchDevices()
                     rootNavController.navigate(Screen.FaceRegistration.route) {
                         popUpTo(Screen.Auth.route) { inclusive = true }
                     }
@@ -45,6 +48,7 @@ fun NavGraphBuilder.merchantNavGraph(rootNavController: NavHostController) {
             )
         }
 
+        // Face Registration
         composable(Screen.FaceRegistration.route) {
             FaceRegistrationScreen(
                 navController = rootNavController,
@@ -56,32 +60,9 @@ fun NavGraphBuilder.merchantNavGraph(rootNavController: NavHostController) {
             )
         }
 
-        navigation(
-            startDestination = Screen.Dashboard.route,
-            route = Screen.Main.route
-        ) {
-            composable(Screen.Dashboard.route) {
-                val logoutViewModel: LogoutViewModel = hiltViewModel()
-                HomeScreen(navController = rootNavController, logoutViewModel = logoutViewModel)
-            }
-
-            composable(Screen.Profile.route) {
-                val merchantProfileViewModel: MerchantProfileViewModel = hiltViewModel()
-                val merchantProfileUpdateViewModel: MerchantProfileUpdateViewModel = hiltViewModel()
-                ProfileScreen(
-                    navController = rootNavController,
-                    merchantProfileViewModel = merchantProfileViewModel,
-                    merchantProfileUpdateViewModel = merchantProfileUpdateViewModel,
-                )
-            }
-
-            composable(Screen.LinkedDevices.route) {
-                val linkedDevicesViewModel: LinkedDevicesViewModel = hiltViewModel()
-                LinkedDevicesScreen(
-                    navController = rootNavController,
-                    viewModel = linkedDevicesViewModel
-                )
-            }
+        // 🧱 Main Merchant Area (bottom nav lives inside)
+        composable(Screen.Main.route) {
+            MerchantMainScaffold(rootNavController)
         }
     }
 }

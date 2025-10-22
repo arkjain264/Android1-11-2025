@@ -24,9 +24,9 @@ import com.example.byosyncuser.navigation.Screen_User
 fun RegistrationScreen(
     navController: NavController,
     registrationViewModel: RegistrationViewModel = hiltViewModel(),
-    phoneNumber: String = ""
-
-) {
+    phoneNumber: String
+)
+{
     val context = LocalContext.current
 
     var firstName by remember { mutableStateOf("") }
@@ -67,6 +67,26 @@ fun RegistrationScreen(
         CustomTextField("Email", email, KeyboardType.Email) { email = it }
 
         Spacer(modifier = Modifier.height(32.dp))
+        Text(
+            text = "Registered Mobile Number",
+            fontSize = 14.sp,
+            color = Color.Gray,
+            modifier = Modifier.padding(bottom = 6.dp)
+        )
+        OutlinedTextField(
+            value = phoneNumber,
+            onValueChange = {},
+            modifier = Modifier.fillMaxWidth(),
+            enabled = false,
+            shape = RoundedCornerShape(8.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                disabledTextColor = Color.Black,
+                disabledContainerColor = Color(0xFFF7F7F7),
+                disabledBorderColor = Color.LightGray
+            ),
+            singleLine = true
+        )
+
 
 
         Button(
@@ -76,8 +96,9 @@ fun RegistrationScreen(
                         firstName = firstName.trim(),
                         lastName = lastName.trim(),
                         email = email.trim(),
-                        phoneNumber = "7232832181"
+                        phoneNumber = phoneNumber // ✅ dynamic from Auth screen
                     )
+
                 } else {
                     Toast.makeText(context, "Please fill all fields", Toast.LENGTH_SHORT).show()
                 }
@@ -113,8 +134,9 @@ fun RegistrationScreen(
                         Toast.LENGTH_SHORT
                     ).show()
                     registrationViewModel.resetState()
-                    navController.navigate(Screen_User.Consent.route) {
-                        popUpTo(Screen_User.Registration.route) { inclusive = true }
+                    navController.navigate("user_main") {
+                        popUpTo("user_auth") { inclusive = true }
+                        launchSingleTop = true
                     }
                 }
             }

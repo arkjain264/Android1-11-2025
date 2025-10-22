@@ -284,8 +284,3 @@ fun MenuRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun HomeScreenPreview() {
-    HomeScreen(navController = rememberNavController())
-}

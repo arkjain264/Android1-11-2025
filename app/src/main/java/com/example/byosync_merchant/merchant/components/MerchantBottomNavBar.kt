@@ -1,12 +1,9 @@
-package com.example.byosync_merchant.user.components
-
+package com.example.byosync_merchant.merchant.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Receipt
@@ -21,17 +18,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
-import com.example.byosyncuser.navigation.Screen_User
 import com.example.byosync_merchant.R
+import com.example.byosync_merchant.merchant.navigation.Screen
+import com.example.byosync_merchant.merchant.presentation.GlassmorphicCard
 
 @Composable
-fun BottomNavBar(navController: NavController) {
+fun MerchantBottomNavBar(navController: NavController) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
@@ -54,12 +51,14 @@ fun BottomNavBar(navController: NavController) {
                     label = "Home",
                     iconSelected = Icons.Filled.Home,
                     iconUnselected = Icons.Outlined.Home,
-                    selected = currentRoute == Screen_User.HomeScreen.route,
+                    selected = currentRoute == Screen.Dashboard.route,
                     onClick = {
-                        navController.navigate(Screen_User.HomeScreen.route) {
-                            popUpTo(Screen_User.Main.route)
+                        navController.navigate(Screen.Dashboard.route) {
+                            popUpTo(Screen.Dashboard.route) { inclusive = false }
                             launchSingleTop = true
+                            restoreState = true
                         }
+
                     }
                 )
 
@@ -70,10 +69,10 @@ fun BottomNavBar(navController: NavController) {
                     label = "History",
                     iconSelected = Icons.Filled.Receipt,
                     iconUnselected = Icons.Outlined.Receipt,
-                    selected = currentRoute == Screen_User.Transaction.route,
+                    selected = currentRoute == Screen.Transaction.route,
                     onClick = {
-                        navController.navigate(Screen_User.Transaction.route) {
-                            popUpTo(Screen_User.Main.route)
+                        navController.navigate(Screen.Transaction.route) {
+                            popUpTo(Screen.Main.route)
                             launchSingleTop = true
                         }
                     }
@@ -98,7 +97,7 @@ fun BottomNavBar(navController: NavController) {
                     )
                 )
                 .clickable {
-                    navController.navigate(Screen_User.Scan.createRoute("0.0"))
+                    navController.navigate(Screen.Scan.createRoute("0.0"))
                 },
             contentAlignment = Alignment.Center
         ) {
@@ -109,35 +108,6 @@ fun BottomNavBar(navController: NavController) {
                 modifier = Modifier.size(30.dp)
             )
         }
-    }
-}
-@Composable
-fun GlassmorphicCard(
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
-) {
-    Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .graphicsLayer(
-                alpha = 0.9f,
-                clip = true,
-                shape = RoundedCornerShape(20.dp)
-            )
-            .border(
-                width = 1.dp,
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
-                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
-                    )
-                ),
-                shape = RoundedCornerShape(20.dp)
-            ),
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)
-    ) {
-        content()
     }
 }
 

@@ -49,13 +49,15 @@ fun AuthScreen(navController: NavController, phoneViewModel: PhoneViewModel) {
     // Navigate to Register screen when OTP verified
     LaunchedEffect(otpVerified) {
         if (otpVerified && isRegisterFlow) {
-            navController.navigate("user_registration") {
+            val fullNumber = "+91$mobileNumber"
+            navController.navigate("user_registration/$fullNumber") {
                 popUpTo("user_auth") { inclusive = true }  // optional: clear Auth from backstack
                 launchSingleTop = true
             }
             phoneViewModel.resetOtpState() // prevent re-trigger
         }
     }
+
 
 
     Column(

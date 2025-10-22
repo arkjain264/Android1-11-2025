@@ -14,10 +14,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.byosync_merchant.common.RoleSelectionScreen
 import com.example.byosync_merchant.merchant.navigation.merchantNavGraph
 import com.example.byosync_merchant.user.navigation.userNavGraph
@@ -29,20 +29,30 @@ fun MainAppScaffold(rootNavController: NavHostController) {
     val context = LocalContext.current
     var backPressTime by remember { mutableStateOf(0L) }
 
+    val navBackStackEntry by rootNavController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+
+    // ✅ Bottom bar should appear only INSIDE the respective navGraph
+    val showBottomBar = currentRoute?.startsWith("merchant_") == true ||
+            currentRoute?.startsWith("user_") == true
+
+    // 🔙 Back press logic
     BackHandler(enabled = true) {
-        val currentRoute = rootNavController.currentDestination?.route
-        if (currentRoute == "role_selection") {
-            if (System.currentTimeMillis() - backPressTime < 2000) {
-                (context as? Activity)?.finish()
-            } else {
-                Toast.makeText(context, "Press back again to exit", Toast.LENGTH_SHORT).show()
-                backPressTime = System.currentTimeMillis()
+        when (currentRoute) {
+            "role_selection" -> {
+                if (System.currentTimeMillis() - backPressTime < 2000) {
+                    (context as? Activity)?.finish()
+                } else {
+                    Toast.makeText(context, "Press back again to exit", Toast.LENGTH_SHORT).show()
+                    backPressTime = System.currentTimeMillis()
+                }
             }
-        } else {
-            rootNavController.popBackStack()
+
+            else -> rootNavController.popBackStack()
         }
     }
 
+    // 🧩 Scaffold
     Scaffold(
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0)
@@ -56,11 +66,12 @@ fun MainAppScaffold(rootNavController: NavHostController) {
                 navController = rootNavController,
                 startDestination = "role_selection"
             ) {
+                // 1️⃣ Role selection (entry point)
                 composable("role_selection") {
                     RoleSelectionScreen(navController = rootNavController)
                 }
 
-                // Include both graphs inside the same NavHost
+                // 2️⃣ Merchant and User full graphs
                 merchantNavGraph(rootNavController)
                 userNavGraph(rootNavController)
             }

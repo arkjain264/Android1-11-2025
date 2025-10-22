@@ -39,7 +39,7 @@ fun RoleSelectionScreen(navController: NavController) {
                 fontWeight = FontWeight.Bold
             )
 
-            // As a User
+            // 👤 User
             Button(
                 onClick = { navController.navigate("user_nav") },
                 modifier = Modifier
@@ -51,7 +51,7 @@ fun RoleSelectionScreen(navController: NavController) {
                 Text(text = "As a User", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
             }
 
-            // As a Merchant
+            // 🏪 Merchant
             Button(
                 onClick = { navController.navigate("merchant_nav") },
                 modifier = Modifier
