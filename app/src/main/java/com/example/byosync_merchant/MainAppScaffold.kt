@@ -32,12 +32,8 @@ fun MainAppScaffold(rootNavController: NavHostController) {
     val navBackStackEntry by rootNavController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
-    // ✅ Bottom bar should appear only INSIDE the respective navGraph
-    val showBottomBar = currentRoute?.startsWith("merchant_") == true ||
-            currentRoute?.startsWith("user_") == true
-
     // 🔙 Back press logic
-    BackHandler(enabled = true) {
+    BackHandler {
         when (currentRoute) {
             "role_selection" -> {
                 if (System.currentTimeMillis() - backPressTime < 2000) {
@@ -47,10 +43,10 @@ fun MainAppScaffold(rootNavController: NavHostController) {
                     backPressTime = System.currentTimeMillis()
                 }
             }
-
             else -> rootNavController.popBackStack()
         }
     }
+
 
     // 🧩 Scaffold
     Scaffold(
