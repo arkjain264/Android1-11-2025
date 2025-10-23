@@ -257,4 +257,42 @@
     <string name="language_dialog_close">അടയ്ക്കുക</string>
     <string name="language_button_description">ഭാഷ മാറ്റുക</string>
 
+
+    <!-- 🌍 Merchant Bottom Navigation -->
+    <string name="bottom_nav_home">ഹോം</string>
+    <string name="bottom_nav_history">ചരിത്രം</string>
+    <string name="bottom_nav_scan_desc">സ്കാൻ</string>
+
+    <!-- 🩶 UI Descriptions -->
+    <string name="bottom_nav_scan_content_description">പേയ്മെന്റ് അയയ്ക്കാനോ സ്വീകരിക്കാനോ QR സ്കാൻ ചെയ്യുക</string>
+
+    <string name="scan_screen_title">സ്കാൻ ചെയ്ത് പണമടയ്ക്കുക</string>
+    <string name="scan_screen_back_desc">തിരികെ</string>
+    <string name="scan_screen_camera_preview_desc">ക്യാമറ പ്രിവ്യൂ ഏരിയ</string>
+    <string name="scan_screen_amount_label">അടയ്ക്കേണ്ട തുക</string>
+    <string name="scan_screen_instruction">ഉപഭോക്താവിന്റെ മുഖമോ QR കോഡോ ഫ്രെയിമിനുള്ളിൽ വയ്ക്കുക.</string>
+    <string name="scan_screen_button_text">സ്കാൻ പൂർത്തിയാക്കുക</string>
+
+    <!-- 💳 Payment Route Placeholder -->
+    <string name="scan_screen_dummy_customer">രജത് ശർമ</string>
+
+    <!-- 🌍 Payment Success Screen -->
+    <string name="payment_success_title">പേയ്‌മെന്റ് വിജയകരം!</string>
+    <string name="payment_success_amount_text">₹%1$.2f %2$s-ൽ നിന്ന് ലഭിച്ചു</string>
+    <string name="payment_success_redirecting">ഡാഷ്ബോർഡിലേക്ക് റീഡയറക്ട് ചെയ്യുന്നു...</string>
+
+    <!-- 🌍 Transaction History Screen -->
+    <string name="transaction_history_title">ഇടപാട് ചരിത്രം</string>
+    <string name="transaction_history_count">%1$d ഇടപാടുകൾ</string>
+    <string name="transaction_history_download_desc">PDF ഡൗൺലോഡ് ചെയ്യുക</string>
+
+    <!-- 🧭 Filters -->
+    <string name="filter_today">ഇന്ന്</string>
+    <string name="filter_this_week">ഈ ആഴ്ച</string>
+    <string name="filter_this_month">ഈ മാസം</string>
+    <string name="filter_this_year">ഈ വർഷം</string>
+
+    <!-- 💸 Transaction Item -->
+    <string name="transaction_credit_desc">ക്രെഡിറ്റ്</string>
+
 </resources>

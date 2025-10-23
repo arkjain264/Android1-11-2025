@@ -20,9 +20,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.byosync_merchant.R
 import com.example.byosync_merchant.merchant.models.Transaction
 import com.example.byosync_merchant.merchant.models.mockTransactions
 import java.time.ZonedDateTime
@@ -33,7 +35,8 @@ import java.util.*
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun TransactionHistoryScreen(navController: NavController) {
-    var selectedFilter by remember { mutableStateOf("Today") }
+    val initialFilter = stringResource(R.string.filter_today)
+    var selectedFilter by remember { mutableStateOf(initialFilter) }
 
     val groupedTransactions = mockTransactions.groupBy {
         ZonedDateTime.parse(it.timestamp).toLocalDate()
@@ -50,7 +53,6 @@ fun TransactionHistoryScreen(navController: NavController) {
                 )
             )
             .statusBarsPadding()
-        // ❌ Removed .statusBarsPadding(), TopAppBar or Scaffold handles it
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -67,13 +69,16 @@ fun TransactionHistoryScreen(navController: NavController) {
                 ) {
                     Column {
                         Text(
-                            text = "Transaction History",
+                            text = stringResource(R.string.transaction_history_title),
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF2D3748)
                         )
                         Text(
-                            text = "${mockTransactions.size} transactions",
+                            text = stringResource(
+                                R.string.transaction_history_count,
+                                mockTransactions.size
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             color = Color(0xFF64748B),
                             modifier = Modifier.padding(top = 4.dp)
@@ -90,7 +95,7 @@ fun TransactionHistoryScreen(navController: NavController) {
                     ) {
                         Icon(
                             imageVector = Icons.Default.Download,
-                            contentDescription = "Download PDF"
+                            contentDescription = stringResource(R.string.transaction_history_download_desc)
                         )
                     }
                 }
@@ -100,13 +105,19 @@ fun TransactionHistoryScreen(navController: NavController) {
             stickyHeader {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    color = Color(0xFFF0F7FF) // fully opaque for visual stability
+                    color = Color(0xFFF0F7FF)
                 ) {
+                    val filters = listOf(
+                        stringResource(R.string.filter_today),
+                        stringResource(R.string.filter_this_week),
+                        stringResource(R.string.filter_this_month),
+                        stringResource(R.string.filter_this_year)
+                    )
+
                     LazyRow(
                         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        val filters = listOf("Today", "This Week", "This Month", "This Year")
                         items(filters) { filter ->
                             GlassmorphicFilterChip(
                                 label = filter,
@@ -149,7 +160,6 @@ fun TransactionHistoryScreen(navController: NavController) {
     }
 }
 
-
 @Composable
 fun GlassmorphicFilterChip(
     label: String,
@@ -159,22 +169,14 @@ fun GlassmorphicFilterChip(
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(16.dp),
-        color = if (selected) {
-            Color(0xFF4B548D)
-        } else {
-            Color.White
-        },
+        color = if (selected) Color(0xFF4B548D) else Color.White,
         tonalElevation = if (selected) 3.dp else 1.dp
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-            color = if (selected) {
-                Color.White
-            } else {
-                Color(0xFF64748B)
-            },
+            color = if (selected) Color.White else Color(0xFF64748B),
             modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)
         )
     }
@@ -200,7 +202,6 @@ fun TransactionItem(transaction: Transaction, modifier: Modifier = Modifier) {
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Icon with gradient background
             Box(
                 modifier = Modifier
                     .size(48.dp)
@@ -217,7 +218,7 @@ fun TransactionItem(transaction: Transaction, modifier: Modifier = Modifier) {
             ) {
                 Icon(
                     imageVector = Icons.Default.ArrowUpward,
-                    contentDescription = "Credit",
+                    contentDescription = stringResource(R.string.transaction_credit_desc),
                     tint = Color(0xFF4B548D),
                     modifier = Modifier.size(22.dp)
                 )
@@ -225,9 +226,7 @@ fun TransactionItem(transaction: Transaction, modifier: Modifier = Modifier) {
 
             Spacer(modifier = Modifier.width(14.dp))
 
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = transaction.userName,
                     style = MaterialTheme.typography.bodyLarge,
@@ -242,7 +241,6 @@ fun TransactionItem(transaction: Transaction, modifier: Modifier = Modifier) {
                 )
             }
 
-            // Amount
             Text(
                 text = String.format(Locale.ENGLISH, "+ ₹%.2f", transaction.amount),
                 style = MaterialTheme.typography.titleMedium,

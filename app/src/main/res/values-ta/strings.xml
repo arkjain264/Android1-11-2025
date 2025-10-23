@@ -258,4 +258,42 @@
     <string name="language_dialog_close">மூடு</string>
     <string name="language_button_description">மொழியை மாற்று</string>
 
+    <!-- 🌍 Merchant Bottom Navigation -->
+    <string name="bottom_nav_home">முகப்பு</string>
+    <string name="bottom_nav_history">வரலாறு</string>
+    <string name="bottom_nav_scan_desc">ஸ்கேன்</string>
+
+    <!-- 🩶 UI Descriptions -->
+    <string name="bottom_nav_scan_content_description">கட்டணம் செலுத்த அல்லது பெற QR ஐ ஸ்கேன் செய்யவும்</string>
+
+    <string name="scan_screen_title">ஸ்கேன் செய்து பணம் செலுத்து</string>
+    <string name="scan_screen_back_desc">பின்</string>
+    <string name="scan_screen_camera_preview_desc">கேமரா முன்னோட்ட பகுதி</string>
+    <string name="scan_screen_amount_label">செலுத்த வேண்டிய தொகை</string>
+    <string name="scan_screen_instruction">வாடிக்கையாளரின் முகம் அல்லது QR குறியீட்டை ஃப்ரேமுக்குள் வைக்கவும்.</string>
+    <string name="scan_screen_button_text">ஸ்கேன் முடி</string>
+
+    <!-- 💳 Payment Route Placeholder -->
+    <string name="scan_screen_dummy_customer">ரஜத் ஷர்மா</string>
+
+    <!-- 🌍 Payment Success Screen -->
+    <string name="payment_success_title">பணம் செலுத்துதல் வெற்றி!</string>
+    <string name="payment_success_amount_text">₹%1$.2f %2$s-இடமிருந்து பெறப்பட்டது</string>
+    <string name="payment_success_redirecting">டாஷ்போர்டுக்கு திருப்பிவிடப்படுகிறது...</string>
+
+    <!-- 🌍 Transaction History Screen -->
+    <string name="transaction_history_title">பரிவர்த்தனை வரலாறு</string>
+    <string name="transaction_history_count">%1$d பரிவர்த்தனைகள்</string>
+    <string name="transaction_history_download_desc">PDF பதிவிறக்கம்</string>
+
+    <!-- 🧭 Filters -->
+    <string name="filter_today">இன்று</string>
+    <string name="filter_this_week">இந்த வாரம்</string>
+    <string name="filter_this_month">இந்த மாதம்</string>
+    <string name="filter_this_year">இந்த ஆண்டு</string>
+
+    <!-- 💸 Transaction Item -->
+    <string name="transaction_credit_desc">கடன்</string>
+
+
 </resources>

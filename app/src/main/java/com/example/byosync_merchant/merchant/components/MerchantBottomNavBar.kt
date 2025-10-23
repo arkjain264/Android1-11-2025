@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Receipt
@@ -22,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -47,10 +47,10 @@ fun MerchantBottomNavBar(navController: NavController) {
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
                 .height(1.dp)
-                .background(Color(0x33000000)) // subtle translucent black line
+                .background(Color(0x33000000))
         )
 
-        // 🧊 Bottom bar surface (no rounded corners)
+        // 🧊 Bottom bar surface
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -64,13 +64,13 @@ fun MerchantBottomNavBar(navController: NavController) {
             NavigationBar(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.White, shape = RectangleShape), // ⬅️ this flattens the corners
+                    .background(Color.White, shape = RectangleShape),
                 containerColor = Color.Transparent,
                 tonalElevation = 0.dp,
                 contentColor = MaterialTheme.colorScheme.onSurface,
             ) {
                 BottomNavItem(
-                    label = "Home",
+                    label = stringResource(R.string.bottom_nav_home),
                     iconSelected = Icons.Filled.Home,
                     iconUnselected = Icons.Outlined.Home,
                     selected = currentRoute == Screen.Dashboard.route,
@@ -86,7 +86,7 @@ fun MerchantBottomNavBar(navController: NavController) {
                 Spacer(modifier = Modifier.width(80.dp))
 
                 BottomNavItem(
-                    label = "History",
+                    label = stringResource(R.string.bottom_nav_history),
                     iconSelected = Icons.Filled.Receipt,
                     iconUnselected = Icons.Outlined.Receipt,
                     selected = currentRoute == Screen.Transaction.route,
@@ -123,7 +123,7 @@ fun MerchantBottomNavBar(navController: NavController) {
         ) {
             Icon(
                 painter = painterResource(id = R.drawable.ic_scan),
-                contentDescription = "Scan",
+                contentDescription = stringResource(R.string.bottom_nav_scan_content_description),
                 tint = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.size(30.dp)
             )

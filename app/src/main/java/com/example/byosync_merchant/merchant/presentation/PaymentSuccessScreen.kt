@@ -10,11 +10,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.byosync_merchant.R
 import com.example.byosync_merchant.merchant.navigation.Screen
 import com.example.byosync_merchant.merchant.utility.AnimatedCheckmark
 import kotlinx.coroutines.delay
@@ -52,7 +54,7 @@ fun PaymentSuccessScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        // Animated Checkmark in a styled container
+        // ✅ Animated Checkmark
         Box(
             modifier = Modifier
                 .padding(top = 30.dp)
@@ -73,9 +75,9 @@ fun PaymentSuccessScreen(
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        // Success Message
+        // ✅ Success Message
         Text(
-            text = "Payment Successful!",
+            text = stringResource(R.string.payment_success_title),
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
             color = Color(0xFF2D3748)
@@ -83,9 +85,13 @@ fun PaymentSuccessScreen(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Transaction Details
+        // ✅ Transaction Details
         Text(
-            text = "₹${String.format("%.2f", amount)} received from\n$userName",
+            text = stringResource(
+                R.string.payment_success_amount_text,
+                amount,
+                userName
+            ),
             fontSize = 18.sp,
             fontWeight = FontWeight.Medium,
             color = Color(0xFF4B548D),
@@ -93,11 +99,11 @@ fun PaymentSuccessScreen(
             lineHeight = 26.sp
         )
 
-        // Spacer to push the redirecting text to the bottom
         Spacer(modifier = Modifier.weight(1f))
 
+        // ✅ Redirecting text
         Text(
-            text = "Redirecting to dashboard...",
+            text = stringResource(R.string.payment_success_redirecting),
             fontSize = 14.sp,
             color = Color(0xFF64748B)
         )

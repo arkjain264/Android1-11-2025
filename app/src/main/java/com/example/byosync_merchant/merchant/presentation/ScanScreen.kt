@@ -15,6 +15,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -29,6 +30,7 @@ fun ScanScreen(
     amount: Double
 ) {
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val dummyCustomer = stringResource(R.string.scan_screen_dummy_customer) // ✅ move here
 
     Box(
         modifier = Modifier
@@ -43,15 +45,14 @@ fun ScanScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                // leave room at the very end so the button isn't obscured by BottomNavBar
                 .padding(bottom = bottomInset + 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Top bar (handles status bar itself)
+            // 🔹 Top App Bar
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        text = "Scan to Pay",
+                        text = stringResource(R.string.scan_screen_title),
                         fontSize = 20.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color(0xFF2D3748)
@@ -61,7 +62,7 @@ fun ScanScreen(
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.scan_screen_back_desc),
                             tint = Color(0xFF4B548D)
                         )
                     }
@@ -73,7 +74,7 @@ fun ScanScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Camera preview placeholder
+            // 🔹 Camera Preview Placeholder
             Box(
                 modifier = Modifier
                     .fillMaxWidth(0.8f)
@@ -88,7 +89,7 @@ fun ScanScreen(
             ) {
                 Icon(
                     painter = painterResource(id = R.drawable.ic_scan),
-                    contentDescription = "Camera Preview Area",
+                    contentDescription = stringResource(R.string.scan_screen_camera_preview_desc),
                     tint = Color(0xFF4B548D).copy(alpha = 0.3f),
                     modifier = Modifier.size(80.dp)
                 )
@@ -96,9 +97,9 @@ fun ScanScreen(
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // Amount + instructions
+            // 🔹 Amount Section
             Text(
-                text = "Amount to be paid",
+                text = stringResource(R.string.scan_screen_amount_label),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
                 color = Color(0xFF64748B)
@@ -110,9 +111,12 @@ fun ScanScreen(
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFF4B548D)
             )
+
             Spacer(modifier = Modifier.height(24.dp))
+
+            // 🔹 Instructions
             Text(
-                text = "Position the customer's face or QR code within the frame.",
+                text = stringResource(R.string.scan_screen_instruction),
                 fontSize = 15.sp,
                 color = Color(0xFF64748B),
                 modifier = Modifier.padding(horizontal = 40.dp),
@@ -121,11 +125,11 @@ fun ScanScreen(
 
             Spacer(modifier = Modifier.height(28.dp))
 
-            // ✅ Scrollable button (part of content)
+            // 🔹 Complete Scan Button
             Button(
                 onClick = {
                     navController.navigate(
-                        Screen.PaymentSuccess.createRoute(amount, "Rajat Sharma")
+                        Screen.PaymentSuccess.createRoute(amount, dummyCustomer) // ✅ safe usage
                     )
                 },
                 modifier = Modifier
@@ -147,17 +151,13 @@ fun ScanScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "Complete Scan",
+                        text = stringResource(R.string.scan_screen_button_text),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.White
                     )
                 }
             }
-
-            // tiny spacer so the button has breathing room above nav bar
-            Spacer(modifier = Modifier.height(8.dp))
         }
     }
 }
-

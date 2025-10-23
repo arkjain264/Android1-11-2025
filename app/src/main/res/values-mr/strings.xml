@@ -215,4 +215,42 @@
     <string name="language_dialog_title">भाषा निवडा</string>
     <string name="language_dialog_close">बंद करा</string>
     <string name="language_button_description">भाषा बदला</string>
+
+        <!-- 🌍 Merchant Bottom Navigation -->
+        <string name="bottom_nav_home">मुख्यपृष्ठ</string>
+        <string name="bottom_nav_history">इतिहास</string>
+        <string name="bottom_nav_scan_desc">स्कॅन</string>
+
+        <!-- 🩶 UI Descriptions -->
+        <string name="bottom_nav_scan_content_description">QR स्कॅन करा पेमेंट किंवा प्राप्तीसाठी</string>
+
+    <string name="scan_screen_title">स्कॅन करा आणि पेमेंट करा</string>
+    <string name="scan_screen_back_desc">मागे</string>
+    <string name="scan_screen_camera_preview_desc">कॅमेरा प्रीव्ह्यू क्षेत्र</string>
+    <string name="scan_screen_amount_label">भरावयाची रक्कम</string>
+    <string name="scan_screen_instruction">ग्राहकाचा चेहरा किंवा QR कोड फ्रेममध्ये ठेवा.</string>
+    <string name="scan_screen_button_text">स्कॅन पूर्ण करा</string>
+
+    <!-- 💳 Payment Route Placeholder -->
+    <string name="scan_screen_dummy_customer">रजत शर्मा</string>
+
+    <!-- 🌍 Payment Success Screen -->
+    <string name="payment_success_title">पेमेंट यशस्वी!</string>
+    <string name="payment_success_amount_text">₹%1$.2f %2$s कडून प्राप्त झाले</string>
+    <string name="payment_success_redirecting">डॅशबोर्डवर पुनर्निर्देशित करत आहे...</string>
+
+    <!-- 🌍 Transaction History Screen -->
+    <string name="transaction_history_title">व्यवहार इतिहास</string>
+    <string name="transaction_history_count">%1$d व्यवहार</string>
+    <string name="transaction_history_download_desc">PDF डाउनलोड करा</string>
+
+    <!-- 🧭 Filters -->
+    <string name="filter_today">आज</string>
+    <string name="filter_this_week">या आठवड्यात</string>
+    <string name="filter_this_month">या महिन्यात</string>
+    <string name="filter_this_year">या वर्षी</string>
+
+    <!-- 💸 Transaction Item -->
+    <string name="transaction_credit_desc">क्रेडिट</string>
+
 </resources>

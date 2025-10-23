@@ -264,5 +264,45 @@
     <string name="language_dialog_close">Close</string>
     <string name="language_button_description">Change Language</string>
 
+    <!-- 🌍 Merchant Bottom Navigation -->
+    <string name="bottom_nav_home">Home</string>
+    <string name="bottom_nav_history">History</string>
+    <string name="bottom_nav_scan_desc">Scan</string>
+
+    <!-- 🩶 UI Descriptions -->
+    <string name="bottom_nav_scan_content_description">Scan QR to pay or receive</string>
+
+    <!-- 🌍 Scan Screen -->
+    <string name="scan_screen_title">Scan to Pay</string>
+    <string name="scan_screen_back_desc">Back</string>
+    <string name="scan_screen_camera_preview_desc">Camera Preview Area</string>
+    <string name="scan_screen_amount_label">Amount to be paid</string>
+    <string name="scan_screen_instruction">Position the customer\'s face or QR code within the frame.</string>
+    <string name="scan_screen_button_text">Complete Scan</string>
+
+    <!-- 💳 Payment Route Placeholder -->
+    <string name="scan_screen_dummy_customer">Rajat Sharma</string>
+
+
+    <!-- 🌍 Payment Success Screen -->
+    <string name="payment_success_title">Payment Successful!</string>
+    <string name="payment_success_amount_text">₹%1$.2f received from\n%2$s</string>
+    <string name="payment_success_redirecting">Redirecting to dashboard...</string>
+
+    <!-- 🌍 Transaction History Screen -->
+
+    <string name="transaction_history_title">Transaction History</string>
+    <string name="transaction_history_count">%1$d transactions</string>
+    <string name="transaction_history_download_desc">Download PDF</string>
+
+    <!-- 🧭 Filters -->
+    <string name="filter_today">Today</string>
+    <string name="filter_this_week">This Week</string>
+    <string name="filter_this_month">This Month</string>
+    <string name="filter_this_year">This Year</string>
+
+    <!-- 💸 Transaction Item -->
+    <string name="transaction_credit_desc">Credit</string>
+
 
 </resources>

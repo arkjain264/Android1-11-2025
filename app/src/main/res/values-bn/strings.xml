@@ -259,4 +259,41 @@
     <string name="language_dialog_close">বন্ধ করুন</string>
     <string name="language_button_description">ভাষা পরিবর্তন করুন</string>
 
+    <!-- 🌍 Merchant Bottom Navigation -->
+    <string name="bottom_nav_home">হোম</string>
+    <string name="bottom_nav_history">ইতিহাস</string>
+    <string name="bottom_nav_scan_desc">স্ক্যান</string>
+
+    <!-- 🩶 UI Descriptions -->
+    <string name="bottom_nav_scan_content_description">পেমেন্ট বা গ্রহণের জন্য QR স্ক্যান করুন</string>
+
+    <string name="scan_screen_title">স্ক্যান করে পেমেন্ট করুন</string>
+    <string name="scan_screen_back_desc">পিছনে</string>
+    <string name="scan_screen_camera_preview_desc">ক্যামেরা প্রিভিউ এরিয়া</string>
+    <string name="scan_screen_amount_label">প্রদেয় পরিমাণ</string>
+    <string name="scan_screen_instruction">গ্রাহকের মুখ বা QR কোড ফ্রেমের মধ্যে রাখুন।</string>
+    <string name="scan_screen_button_text">স্ক্যান সম্পন্ন করুন</string>
+
+    <!-- 💳 Payment Route Placeholder -->
+    <string name="scan_screen_dummy_customer">রজত শর্মা</string>
+
+    <!-- 🌍 Payment Success Screen -->
+    <string name="payment_success_title">পেমেন্ট সফল হয়েছে!</string>
+    <string name="payment_success_amount_text">₹%1$.2f %2$s থেকে প্রাপ্ত হয়েছে</string>
+    <string name="payment_success_redirecting">ড্যাশবোর্ডে রিডাইরেক্ট করা হচ্ছে...</string>
+
+    <!-- 🌍 Transaction History Screen -->
+    <string name="transaction_history_title">লেনদেনের ইতিহাস</string>
+    <string name="transaction_history_count">%1$d লেনদেন</string>
+    <string name="transaction_history_download_desc">PDF ডাউনলোড করুন</string>
+
+    <!-- 🧭 Filters -->
+    <string name="filter_today">আজ</string>
+    <string name="filter_this_week">এই সপ্তাহে</string>
+    <string name="filter_this_month">এই মাসে</string>
+    <string name="filter_this_year">এই বছরে</string>
+
+    <!-- 💸 Transaction Item -->
+    <string name="transaction_credit_desc">ক্রেডিট</string>
+
 </resources>
