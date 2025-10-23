@@ -32,14 +32,20 @@ fun MerchantBottomNavBar(navController: NavController) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
+    // ✅ Dynamically measure bottom inset (3-button vs gesture)
+    val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .navigationBarsPadding()
+            // ⬇️ instead of shrinking, we *extend* height dynamically
+            .height(70.dp + bottomInset)
+            .navigationBarsPadding() // ensures correct safe-area layout
     ) {
         GlassmorphicCard(
             modifier = Modifier
                 .fillMaxWidth()
+                .align(Alignment.BottomCenter)
                 .height(70.dp)
         ) {
             NavigationBar(
@@ -58,11 +64,9 @@ fun MerchantBottomNavBar(navController: NavController) {
                             launchSingleTop = true
                             restoreState = true
                         }
-
                     }
                 )
 
-                // Spacer to create a gap for the floating action button
                 Spacer(modifier = Modifier.width(80.dp))
 
                 BottomNavItem(
@@ -80,7 +84,7 @@ fun MerchantBottomNavBar(navController: NavController) {
             }
         }
 
-        // Floating Scan Button
+        // 🟣 Floating Scan Button
         Box(
             modifier = Modifier
                 .align(Alignment.TopCenter)

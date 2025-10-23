@@ -57,30 +57,26 @@ fun HomeScreen(
     var drawerOpen by remember { mutableStateOf(false) }
 
     val primaryBlue = Color(0xFF4B548D)
-    val skyBlue = Color(0xFF60A5FA)
 
     // ✅ Handle logout results securely
     LaunchedEffect(logoutMessage) {
         logoutMessage?.let { msg ->
             Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
-
             if (isLoggedOut) {
-                // ✅ Clear all cookies and encrypted session data
                 PersistentCookieJar(context).clearCookies()
                 context.getSharedPreferences("byosync_cookie_store", android.content.Context.MODE_PRIVATE)
                     .edit().clear().apply()
-
                 Toast.makeText(context, "Logged out successfully", Toast.LENGTH_SHORT).show()
-
-                // ✅ Navigate back to Auth and clear back stack
                 navController.navigate(Screen.Auth.route) {
                     popUpTo(0) { inclusive = true }
                 }
             }
-
             logoutViewModel.clearMessage()
         }
     }
+
+    // ✅ Pull system insets so we can pad for bottom nav dynamically
+    val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     Box(modifier = Modifier.fillMaxSize()) {
         // --- MAIN CONTENT ---
@@ -89,13 +85,11 @@ fun HomeScreen(
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        colors = listOf(
-                            Color(0xFFF0F7FF),
-                            Color.White
-                        )
+                        colors = listOf(Color(0xFFF0F7FF), Color.White)
                     )
                 )
                 .statusBarsPadding()
+                .padding(bottom = bottomInset + 80.dp) // 👈 accounts for BottomNavBar height + safe inset
         ) {
             // Top App Bar
             CenterAlignedTopAppBar(
@@ -180,11 +174,12 @@ fun HomeScreen(
             isOpen = drawerOpen,
             onClose = { drawerOpen = false },
             navController = navController,
-            onLogout = { logoutViewModel.logout(context) }, // ✅ Pass context to ViewModel
+            onLogout = { logoutViewModel.logout(context) },
             isLogoutLoading = isLogoutLoading
         )
     }
 }
+
 
 
 // ============================================
@@ -201,7 +196,6 @@ fun ModernDrawer(
 ) {
     val drawerWidth = 300.dp
     val primaryBlue = Color(0xFF4B548D)
-    val lightBlue = Color(0xFF7B82B8)
 
     val offsetX by animateDpAsState(
         targetValue = if (isOpen) 0.dp else -drawerWidth,
@@ -211,6 +205,11 @@ fun ModernDrawer(
         ),
         label = "drawer_animation"
     )
+
+    // ✅ Get system bar height for safe bottom spacing
+    val bottomInset = WindowInsets.navigationBars
+        .asPaddingValues()
+        .calculateBottomPadding()
 
     Box(
         modifier = Modifier
@@ -229,7 +228,10 @@ fun ModernDrawer(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(20.dp)
+                .statusBarsPadding()
+                .padding(horizontal = 20.dp )
+                // 👇 Add bottom padding equal to system nav + extra margin
+                .padding(bottom = bottomInset + 50.dp)
         ) {
             DrawerHeader()
             Spacer(modifier = Modifier.height(32.dp))
@@ -263,16 +265,14 @@ fun ModernDrawer(
                 modifier = Modifier.padding(vertical = 16.dp)
             )
 
-            // ✅ Logout button with spinner
+            // ✅ Logout button (now lifted above system nav)
             DrawerMenuItem(
                 icon = Icons.Filled.Logout,
                 title = if (isLogoutLoading) "Logging out..." else "Logout",
                 subtitle = if (!isLogoutLoading) "Sign out of account" else null,
                 iconTint = Color(0xFFEF4444),
                 onClick = {
-                    if (!isLogoutLoading) {
-                        onLogout()
-                    }
+                    if (!isLogoutLoading) onLogout()
                 }
             )
 
@@ -300,6 +300,7 @@ fun ModernDrawer(
         }
     }
 }
+
 
 // ============================================
 // DRAWER HEADER WITH PROFILE

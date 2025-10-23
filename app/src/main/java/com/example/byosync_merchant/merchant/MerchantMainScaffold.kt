@@ -2,6 +2,8 @@ package com.example.byosync_merchant.merchant
 
 import android.app.Activity
 import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.annotation.RequiresApi
@@ -33,37 +35,51 @@ fun MerchantMainScaffold(rootNavController: NavHostController) {
 
     // 🔙 Custom back handling logic
     BackHandler(enabled = true) {
-        when (currentRoute) {
-            Screen.Dashboard.route -> {
-                // Double press to exit
-                if (System.currentTimeMillis() - backPressedTime < 2000) {
-                    (context as? Activity)?.finish()
-                } else {
-                    Toast.makeText(context, "Press again to exit", Toast.LENGTH_SHORT).show()
-                    backPressedTime = System.currentTimeMillis()
-                }
+        if (currentRoute != Screen.Dashboard.route) {
+            innerNavController.navigate(Screen.Dashboard.route) {
+                popUpTo(0) { inclusive = true }
+                launchSingleTop = true
             }
+        } else {
+            if (System.currentTimeMillis() - backPressedTime < 2000) {
+                (context as? Activity)?.finish()
+            } else {
+                Toast.makeText(context, "Press again to exit", Toast.LENGTH_SHORT).show()
 
-            else -> {
-                // For any screen other than Dashboard, go to Dashboard instead of popping stack
-                innerNavController.navigate(Screen.Dashboard.route) {
-                    popUpTo(Screen.Dashboard.route) { inclusive = false }
-                    launchSingleTop = true
+                val vibrator = context.getSystemService(Vibrator::class.java)
+                vibrator?.let {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        it.vibrate(VibrationEffect.createOneShot(50, VibrationEffect.DEFAULT_AMPLITUDE))
+                    } else {
+                        @Suppress("DEPRECATION")
+                        it.vibrate(50)
+                    }
                 }
+
+                backPressedTime = System.currentTimeMillis()
             }
         }
     }
 
+    // 🎯 define which routes should show the bottom bar
+    val routesWithBottomBar = listOf(
+        Screen.Dashboard.route,
+        Screen.Transaction.route,
+        Screen.Scan.route
+    )
+
     Scaffold(
-        bottomBar = { MerchantBottomNavBar(innerNavController) }
+        bottomBar = {
+            if (currentRoute in routesWithBottomBar) {
+                MerchantBottomNavBar(innerNavController)
+            }
+        }
     ) { innerPadding ->
         NavHost(
             navController = innerNavController,
-            startDestination = Screen.Dashboard.route,
-            modifier = Modifier.padding(innerPadding)
+            startDestination = Screen.Dashboard.route
         ) {
 
-            // 🏠 Dashboard
             composable(Screen.Dashboard.route) {
                 val logoutViewModel: LogoutViewModel = hiltViewModel()
                 HomeScreen(
@@ -72,12 +88,10 @@ fun MerchantMainScaffold(rootNavController: NavHostController) {
                 )
             }
 
-            // 📜 Transaction History
             composable(Screen.Transaction.route) {
                 TransactionHistoryScreen(navController = rootNavController)
             }
 
-            // 📷 Scan
             composable(Screen.Scan.route) { backStackEntry ->
                 val amountString = backStackEntry.arguments?.getString("amount") ?: "0.0"
                 val amount = amountString.toDoubleOrNull() ?: 0.0
@@ -87,7 +101,6 @@ fun MerchantMainScaffold(rootNavController: NavHostController) {
                 )
             }
 
-            // 💰 Payment Success
             composable(Screen.PaymentSuccess.route) { backStackEntry ->
                 val amount = backStackEntry.arguments?.getString("amount")?.toDoubleOrNull() ?: 0.0
                 val userName = backStackEntry.arguments?.getString("userName") ?: "Customer"
@@ -98,7 +111,6 @@ fun MerchantMainScaffold(rootNavController: NavHostController) {
                 )
             }
 
-            // 👤 Profile
             composable(Screen.Profile.route) {
                 val merchantProfileVM: MerchantProfileViewModel = hiltViewModel()
                 val merchantProfileUpdateVM: MerchantProfileUpdateViewModel = hiltViewModel()
@@ -109,7 +121,6 @@ fun MerchantMainScaffold(rootNavController: NavHostController) {
                 )
             }
 
-            // 🔗 Linked Devices
             composable(Screen.LinkedDevices.route) {
                 val linkedDevicesVM: LinkedDevicesViewModel = hiltViewModel()
                 LinkedDevicesScreen(
