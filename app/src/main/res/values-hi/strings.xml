@@ -1,88 +1,260 @@
 <resources>
     <!-- =========================================================
-         🌐 भाषा और सामान्य
+         🌐 General & Language
          ========================================================= -->
-    <string name="app_name">बायोसिंक व्यापारी</string>
+    <string name="app_name">ByoSync Merchant</string>
     <string name="change_language">भाषा बदलें</string>
-    <string name="language_and_accessibility">भाषा और पहुँच</string>
+    <string name="language_and_accessibility">भाषा और सुलभता</string>
     <string name="languages_toggle">English / हिन्दी / বাংলা / தமிழ் / मराठी / മലയാളം</string>
 
     <!-- =========================================================
-         👤 भूमिका चयन
+         👤 Role Selection
          ========================================================= -->
     <string name="role_select_title">अपनी भूमिका चुनें</string>
     <string name="role_merchant">व्यापारी</string>
     <string name="role_user">उपयोगकर्ता</string>
 
     <!-- =========================================================
-         🧾 व्यापारी सहमति और नियम
+         🧾 Merchant Consent & Terms
          ========================================================= -->
-    <string name="consent_screen_title">बायोसिंक – व्यापारी पंजीकरण सहमति और नियम</string>
-    <string name="consent_welcome_title">बायोसिंक व्यापारी में आपका स्वागत है</string>
-    <string name="consent_subtitle">सुरक्षित UPI भुगतान स्वीकार करें और तुरंत निपटान प्राप्त करें।</string>
+    <string name="consent_screen_title">ByoSync - व्यापारी पंजीकरण सहमति और नियम</string>
+    <string name="consent_welcome_title">ByoSync व्यापारियों के लिए आपका स्वागत है</string>
+    <string name="consent_subtitle">सुरक्षित UPI भुगतान स्वीकृति और तुरंत सेटलमेंट के साथ शुरुआत करें।</string>
 
-    <!-- Section: शुरू करने से पहले -->
+    <!-- Section: Before You Begin -->
     <string name="consent_before_begin_title">शुरू करने से पहले</string>
-    <string name="consent_before_begin_text">कृपया आगे बढ़ने से पहले हमारे व्यापारी नियमों और डेटा सहमति की समीक्षा करें और स्वीकार करें।</string>
+    <string name="consent_before_begin_text">कृपया आगे बढ़ने के लिए हमारे व्यापारी नियम और डेटा सहमति की समीक्षा करें और स्वीकार करें।</string>
 
-    <!-- Section: पात्रता -->
+    <!-- Section: Eligibility -->
     <string name="consent_eligibility_title">पात्रता</string>
-    <string name="consent_eligibility_text">आपकी आयु 18 वर्ष या उससे अधिक होनी चाहिए और आपको अपने व्यवसाय की ओर से कार्य करने का अधिकार होना चाहिए। यदि आप किसी संगठन का प्रतिनिधित्व करते हैं, तो आप अपने अधिकार की पुष्टि करते हैं।</string>
+    <string name="consent_eligibility_text">आपकी उम्र 18 साल या उससे अधिक होनी चाहिए और आप अपने व्यवसाय के लिए कार्य करने के लिए अधिकृत होने चाहिए। यदि आप किसी संगठन का प्रतिनिधित्व करते हैं, तो आप खाता पंजीकृत करने और संचालित करने के अपने अधिकार की पुष्टि करते हैं।</string>
 
-    <!-- Section: आप जिन बातों पर सहमत हैं -->
-    <string name="consent_agree_title">आप जिन बातों पर सहमत हैं</string>
+    <!-- Section: What You Agree To -->
+    <string name="consent_agree_title">आप किस बात से सहमत हैं</string>
     <string name="consent_agree_point1">आप व्यापारी सत्यापन के लिए व्यवसाय पहचान दस्तावेज़, PAN, GSTIN और बैंक खाता विवरण प्रदान करेंगे।</string>
-    <string name="consent_agree_point2">हम लेनदेन डेटा, निपटान रिकॉर्ड, चार्जबैक और डिवाइस पहचान डेटा एकत्र और संसाधित करते हैं।</string>
-    <string name="consent_agree_point3">आपकी स्पष्ट सहमति से चेहरा आधारित बायोमेट्रिक डेटा का उपयोग पहचान सत्यापन, लॉगिन या भुगतान प्रमाणीकरण के लिए किया जा सकता है।</string>
-    <string name="consent_agree_point4">आपका व्यापारी डेटा (व्यवसाय नाम, पता, UPI आईडी) ग्राहक रसीद पर प्रदर्शित हो सकता है।</string>
-    <string name="consent_agree_point5">सभी डेटा एन्क्रिप्ट किया जाता है, केवल भारत में संग्रहीत किया जाता है और RBI / NPCI सुरक्षा नीतियों के अनुसार प्रबंधित किया जाता है।</string>
-    <string name="consent_agree_point6">व्यापारी, बायोमेट्रिक और KYC डेटा 7 वर्षों तक संचित रहेगा (RBI / FIU-IND नियमों के अनुसार)।</string>
+    <string name="consent_agree_point2">हम समाधान और अनुपालन के लिए लेनदेन डेटा, सेटलमेंट रिकॉर्ड, चार्जबैक और डिवाइस पहचानकर्ता एकत्र और प्रोसेस करते हैं।</string>
+    <string name="consent_agree_point3">हम आपकी स्पष्ट सहमति से, उपयोगकर्ताओं के समान, सुरक्षित व्यापारी पहचान सत्यापन, लॉगिन या भुगतान प्राधिकरण के लिए आपके चेहरे के बायोमेट्रिक डेटा का उपयोग कर सकते हैं।</string>
+    <string name="consent_agree_point4">आपका व्यापारी डेटा (व्यवसाय का नाम, पता, UPI ID) ग्राहक रसीदों पर दिखाई दे सकता है।</string>
+    <string name="consent_agree_point5">सभी डेटा एन्क्रिप्टेड है, केवल भारत में संग्रहीत है, और RBI / NPCI सुरक्षा नीतियों के अनुसार संभाला जाता है।</string>
+    <string name="consent_agree_point6">हम व्यापारी, बायोमेट्रिक और KYC डेटा को 7 साल तक (RBI / FIU-IND नियमों के अनुसार) बनाए रखते हैं।</string>
 
-    <!-- Section: KYC, बायोमेट्रिक और जोखिम नियंत्रण -->
-    <string name="consent_kyc_title">KYC, बायोमेट्रिक और जोखिम नियंत्रण (आवश्यक)</string>
-    <string name="consent_kyc_text1">आप RBI / PSP दिशानिर्देशों के अंतर्गत KYC ऑनबोर्डिंग, चेहरे पर आधारित पहचान सत्यापन, लेनदेन निगरानी और जोखिम समीक्षा हेतु सहमति देते हैं।</string>
-    <string name="consent_kyc_text2">यदि जोखिम संकेत, धोखाधड़ी संदेह या नियामक समीक्षा होती है, तो बायोसिंक निपटान को रोक या समीक्षा कर सकता है।</string>
-    <string name="consent_kyc_text3">सहमति अस्वीकार या वापस लेने पर आपका व्यापारी खाता निलंबित या समाप्त कर दिया जाएगा और बायोमेट्रिक प्रमाणीकरण निष्क्रिय हो जाएगा।</string>
+    <!-- Section: KYC, Biometrics & Risk Controls -->
+    <string name="consent_kyc_title">KYC, बायोमेट्रिक्स और जोखिम नियंत्रण (आवश्यक)</string>
+    <string name="consent_kyc_text1">आप RBI / PSP दिशानिर्देशों के तहत KYC ऑनबोर्डिंग, चेहरे-आधारित पहचान सत्यापन, लेनदेन निगरानी और जोखिम समीक्षाओं के लिए सहमति देते हैं।</string>
+    <string name="consent_kyc_text2">ByoSync जोखिम संकेतों, धोखाधड़ी की आशंका या नियामक जांच के मामले में सेटलमेंट को होल्ड या समीक्षा कर सकता है।</string>
+    <string name="consent_kyc_text3">सहमति से इनकार करना या वापस लेना आपके व्यापारी खाते को निलंबित या समाप्त कर देगा और बायोमेट्रिक प्रमाणीकरण को अक्षम कर देगा।</string>
 
-    <!-- Section: निपटान चक्र -->
-    <string name="consent_settlement_title">निपटान चक्र</string>
-    <string name="consent_settlement_text1">मानक भुगतान: T+1 बैंकिंग दिन (व्यवसाय दिवस समाप्त होने के बाद)।</string>
-    <string name="consent_settlement_text2">अपवाद (जैसे बैंक अवकाश, डाउनटाइम या जोखिम समीक्षा) आपके डैशबोर्ड पर कारण और अनुमानित समय के साथ प्रदर्शित किए जाएंगे।</string>
+    <!-- Section: Settlement Cycle -->
+    <string name="consent_settlement_title">सेटलमेंट साइकिल</string>
+    <string name="consent_settlement_text1">स्टैंडर्ड पेआउट: T+1 बैंकिंग दिवस (व्यापार दिवस की समाप्ति के बाद)।</string>
+    <string name="consent_settlement_text2">अपवाद (जैसे बैंक छुट्टियां, डाउनटाइम, या जोखिम समीक्षा) कारणों और ETA के साथ आपके डैशबोर्ड में दिखाए जाएंगे।</string>
 
-    <!-- Section: आपके अधिकार और डेटा संरक्षित -->
-    <string name="consent_rights_title">आपके अधिकार और डेटा संरक्षण</string>
-    <string name="consent_rights_text1">आप अपने व्यापारी डेटा को कभी भी एक्सेस या संशोधित कर सकते हैं।</string>
-    <string name="consent_rights_text2">डेटा 7 वर्षों तक संग्रहीत रहेगा, उसके बाद DPDP अनुपालन के तहत हटा या गुमनाम किया जाएगा।</string>
-    <string name="consent_rights_text3">आप खाता बंद होने के बाद, कानूनी आवश्यकताओं के अनुसार डेटा हटाने का अनुरोध कर सकते हैं।</string>
+    <!-- Section: Your Rights & Retention -->
+    <string name="consent_rights_title">आपके अधिकार और प्रतिधारण</string>
+    <string name="consent_rights_text1">आप कभी भी अपने व्यापारी डेटा तक पहुंच सकते हैं या उसे सही कर सकते हैं।</string>
+    <string name="consent_rights_text2">डेटा को 7 साल तक बनाए रखा जाएगा, फिर DPDP अनुपालन के अनुसार हटा दिया जाएगा या गुमनाम बना दिया जाएगा।</string>
+    <string name="consent_rights_text3">आप खाता बंद होने के बाद हटाने का अनुरोध कर सकते हैं, कानूनी प्रतिधारण आवश्यकताओं के अधीन।</string>
 
-    <!-- Section: दायित्व और अनुपालन -->
-    <string name="consent_liability_title">दायित्व और अनुपालन</string>
-    <string name="consent_liability_text1">आपके डिवाइस और नेटवर्क की सुरक्षा की ज़िम्मेदारी आपकी है।</string>
-    <string name="consent_liability_text2">यदि आपकी ओर से कोई धोखाधड़ी या दुरुपयोग होता है, तो उसकी जिम्मेदारी आपकी होगी।</string>
-    <string name="consent_liability_text3">गलत डेटा या उल्लंघन के कारण बायोसिंक को हुए किसी भी नुकसान के लिए आप जिम्मेदार होंगे।</string>
-    <string name="consent_liability_text4">विवादों का निपटान दिल्ली क्षेत्राधिकार के अंतर्गत या RBI/NPCI ढांचे के अनुसार किया जाएगा।</string>
+    <!-- Section: Liability & Compliance -->
+    <string name="consent_liability_title">देयता और अनुपालन</string>
+    <string name="consent_liability_text1">आप डिवाइस और नेटवर्क सुरक्षा के लिए जिम्मेदार हैं।</string>
+    <string name="consent_liability_text2">आपकी ओर से धोखाधड़ी या दुरुपयोग आपकी देयता है।</string>
+    <string name="consent_liability_text3">आप झूठे डेटा या उल्लंघनों के कारण होने वाले किसी भी नुकसान या दंड के लिए ByoSync को क्षतिपूर्ति करते हैं।</string>
+    <string name="consent_liability_text4">विवाद दिल्ली के क्षेत्राधिकार द्वारा शासित होते हैं या लागू होने पर RBI/NPCI फ्रेमवर्क के तहत हल किए जाते हैं।</string>
 
-    <!-- Section: सेवा प्रदान करने के लिए आवश्यक -->
-    <string name="consent_processing_title">सेवा प्रदान करने के लिए आवश्यक</string>
-    <string name="consent_processing_text1">सुरक्षित व्यापारी लॉगिन, निपटान और अनुपालन सत्यापन सक्षम करने के लिए बायोसिंक को निम्नलिखित डेटा संसाधित करना आवश्यक है:</string>
-    <string name="consent_processing_text2">• चेहरा आधारित बायोमेट्रिक डेटा (पहचान सत्यापन के लिए)</string>
-    <string name="consent_processing_text3">• KYC और वित्तीय डेटा (अनुपालन के लिए)</string>
-    <string name="consent_processing_text4">• डिवाइस और लेनदेन संबंधित जानकारी</string>
-    <string name="consent_processing_text5">इस प्रसंस्करण के बिना हम आपको ऑनबोर्ड नहीं कर सकते या व्यापारी सेवाएं प्रदान नहीं कर सकते।</string>
-    <string name="consent_processing_footer">हम चेहरा आधारित बायोमेट्रिक, KYC और व्यवसाय डेटा को आपकी पहचान सत्यापित करने और व्यापारी खाता सुरक्षित रखने के लिए संसाधित करते हैं। डेटा भारत में 7 वर्षों तक संग्रहीत रहेगा। आप किसी भी समय डेटा संशोधित या हटाने का अनुरोध कर सकते हैं। सहमति वापस लेने पर आपका व्यापारी एक्सेस निष्क्रिय हो जाएगा। सहायता: privacy@byosync.com</string>
+    <!-- Section: What We Need to Provide the Service -->
+    <string name="consent_processing_title">सेवा प्रदान करने के लिए हमें क्या चाहिए</string>
+    <string name="consent_processing_text1">सुरक्षित व्यापारी लॉगिन, सेटलमेंट और अनुपालन सत्यापन सक्षम करने के लिए, ByoSync को आपके निम्नलिखित को प्रोसेस करना होगा:</string>
+    <string name="consent_processing_text2">- चेहरे का बायोमेट्रिक डेटा (पहचान सत्यापन के लिए)</string>
+    <string name="consent_processing_text3">- KYC और वित्तीय डेटा (अनुपालन के लिए)</string>
+    <string name="consent_processing_text4">- डिवाइस और लेनदेन की जानकारी</string>
+    <string name="consent_processing_text5">इस प्रोसेसिंग के बिना, हम ऑनबोर्ड नहीं कर सकते या व्यापारी सेवाएं प्रदान नहीं कर सकते।</string>
+    <string name="consent_processing_footer">हम आपके व्यापारी खाते को सत्यापित और सुरक्षित करने के लिए चेहरे के बायोमेट्रिक्स, KYC और व्यवसाय डेटा को प्रोसेस करते हैं। डेटा 7 साल के लिए भारत में रहता है। आप कभी भी डेटा को सही या हटा सकते हैं। सहमति वापस लेने से आपकी व्यापारी पहुंच अक्षम हो जाती है। मदद: privacy@byosync.com</string>
 
-    <!-- Section: स्थानीयकरण और सहायता -->
+    <!-- Section: Localization & Support -->
     <string name="consent_support_title">स्थानीयकरण और सहायता</string>
-    <string name="consent_support_text1">सभी व्यापारी, बायोमेट्रिक और KYC डेटा केवल भारत में संग्रहीत और संसाधित किए जाते हैं।</string>
+    <string name="consent_support_text1">सभी व्यापारी, बायोमेट्रिक और KYC डेटा केवल भारत में संग्रहीत और प्रोसेस किए जाते हैं।</string>
     <string name="consent_support_text2">सहायता: privacy@byosync.com</string>
-    <string name="consent_support_text3">पता: 55, एनआरआई कॉम्प्लेक्स, जी.के.-VI, नई दिल्ली 110048</string>
+    <string name="consent_support_text3">पता: 55, NRI Complex, GK-VI, Delhi 110048</string>
 
-    <!-- Section: स्पष्ट सहमति -->
-    <string name="consent_explicit_title">स्पष्ट सहमति (आगे बढ़ने के लिए आवश्यक)</string>
-    <string name="consent_explicit_text">मैं 18 वर्ष या उससे अधिक आयु का हूँ, अपने व्यवसाय की ओर से कार्य करने के लिए अधिकृत हूँ, और बायोसिंक को मेरी बायोमेट्रिक (चेहरे की) जानकारी पहचान सत्यापन हेतु तथा मेरे व्यवसाय, वित्तीय और KYC डेटा को ऑनबोर्डिंग, निपटान और अनुपालन के लिए संसाधित करने की स्पष्ट सहमति देता हूँ। मैं समझता हूँ कि मेरा डेटा भारत में नियमानुसार 7 वर्षों तक सुरक्षित रहेगा और सहमति वापस लेने पर मेरा व्यापारी खाता निष्क्रिय हो जाएगा।</string>
-    <string name="consent_checkbox_text">मैं पुष्टि करता हूँ कि मेरी आयु 18 वर्ष या उससे अधिक है, मैं इस व्यवसाय के लिए अधिकृत हूँ और बायोसिंक व्यापारी शर्तें और डेटा सहमति स्वीकार करता हूँ।</string>
+    <!-- Section: Explicit Consent -->
+    <string name="consent_explicit_title">स्पष्ट सहमति (जारी रखने के लिए आवश्यक)</string>
+    <string name="consent_explicit_text">मैं 18 साल या उससे अधिक उम्र का हूं, अपने व्यवसाय की ओर से कार्य करने के लिए अधिकृत हूं, और मैं ByoSync को पहचान सत्यापन के लिए मेरे बायोमेट्रिक (चेहरा) डेटा को प्रोसेस करने और भारतीय कानून के तहत ऑनबोर्डिंग, सेटलमेंट और अनुपालन के लिए मेरे व्यवसाय, वित्तीय और KYC डेटा को प्रोसेस करने के लिए स्पष्ट सहमति देता हूं। मैं समझता हूं कि मेरे डेटा को नियमन द्वारा आवश्यक 7 साल के लिए भारत में संग्रहीत किया जाएगा, और सहमति वापस लेने से मेरा व्यापारी खाता अक्षम हो जाएगा।</string>
+    <string name="consent_checkbox_text">मैं पुष्टि करता हूं कि मैं 18 साल या उससे अधिक उम्र का हूं, इस व्यवसाय के लिए अधिकृत हूं, और ByoSync व्यापारी नियम और डेटा सहमति से सहमत हूं।</string>
 
-    <!-- बटन -->
-    <string name="consent_accept">स्वीकार करें और आगे बढ़ें</string>
+    <!-- Buttons -->
+    <string name="consent_accept">स्वीकार करें और जारी रखें</string>
     <string name="consent_decline">अस्वीकार करें</string>
+
+    <!-- =========================================================
+         🔐 Authentication & Registration Screens
+         ========================================================= -->
+
+    <!-- Auth Screen -->
+    <string name="auth_welcome_to">आपका स्वागत है</string>
+    <string name="auth_app_name">ByoSync</string>
+    <string name="auth_get_started">शुरू करें</string>
+    <string name="auth_choose_continue">कैसे जारी रखना चाहते हैं चुनें</string>
+    <string name="auth_login_button">लॉगिन</string>
+    <string name="auth_register_button">रजिस्टर</string>
+
+    <!-- Camera Login Screen -->
+    <string name="camera_login_back_button">← वापस</string>
+    <string name="camera_login_title">फेस स्कैन लॉगिन</string>
+    <string name="camera_login_subtitle">अपने चेहरे को फ्रेम के साथ संरेखित करें</string>
+    <string name="camera_login_enter_name_label">नाम दर्ज करें</string>
+    <string name="camera_login_empty_name_toast">कृपया अपना नाम दर्ज करें</string>
+    <string name="camera_login_success_toast">लॉगिन सफल</string>
+
+    <!-- Login Section (permission) -->
+    <string name="login_permission_title">कैमरा एक्सेस आवश्यक है</string>
+    <string name="login_permission_description">सुरक्षित लॉगिन के लिए आपके चेहरे को स्कैन करने के लिए हमें कैमरा एक्सेस की जरूरत है। जारी रखने के लिए कृपया अनुमति दें।</string>
+    <string name="login_permission_grant_button">अनुमति दें</string>
+    <string name="login_permission_go_back_button">वापस जाएं</string>
+
+    <!-- Register Form -->
+    <string name="register_form_title">व्यापारी पंजीकरण</string>
+    <string name="register_form_subtitle">अपने व्यवसाय और व्यक्तिगत विवरण भरें</string>
+    <string name="register_form_business_info_title">व्यवसाय की जानकारी</string>
+    <string name="register_form_merchant_name_label">व्यापारी का नाम *</string>
+    <string name="register_form_gst_number_label">GST नंबर *</string>
+    <string name="register_form_personal_info_title">व्यक्तिगत जानकारी</string>
+    <string name="register_form_first_name_label">पहला नाम *</string>
+    <string name="register_form_last_name_label">अंतिम नाम *</string>
+    <string name="register_form_email_label">ईमेल *</string>
+    <string name="register_form_phone_verified_label">फोन नंबर (सत्यापित)</string>
+    <string name="register_form_address_title">व्यवसाय का पता</string>
+    <string name="register_form_address1_label">पता पंक्ति 1 *</string>
+    <string name="register_form_address2_label">पता पंक्ति 2 (वैकल्पिक)</string>
+    <string name="register_form_city_label">शहर *</string>
+    <string name="register_form_state_label">राज्य *</string>
+    <string name="register_form_pincode_label">पिनकोड *</string>
+    <string name="register_form_button_text">रजिस्टर करें</string>
+    <string name="register_form_success_toast">व्यापारी सफलतापूर्वक पंजीकृत!</string>
+
+    <!-- =========================================================
+         🔢 OTP Verification Screen
+         ========================================================= -->
+    <string name="otp_screen_back_button">← वापस</string>
+    <string name="otp_screen_title_phone_verification">फोन सत्यापन</string>
+    <string name="otp_screen_title_enter_otp">OTP दर्ज करें</string>
+    <string name="otp_screen_subtitle_request">हम आपको एक सत्यापन कोड भेजेंगे</string>
+    <string name="otp_screen_subtitle_verify">आपके फोन पर भेजे गए 6-अंकीय कोड को दर्ज करें</string>
+    <string name="otp_screen_label_phone_number">फोन नंबर</string>
+    <string name="otp_screen_placeholder_phone_number">10-अंकीय नंबर दर्ज करें</string>
+    <string name="otp_screen_label_verification_code">सत्यापन कोड</string>
+    <string name="otp_screen_placeholder_verification_code">000000</string>
+    <string name="otp_screen_button_send_otp">OTP भेजें</string>
+    <string name="otp_screen_button_verify_code">कोड सत्यापित करें</string>
+
+    <!-- =========================================================
+         🧠 Face Registration Screen
+         ========================================================= -->
+    <string name="face_registration_proceed_button">डैशबोर्ड पर जाएं</string>
+
+    <!-- =========================================================
+         🏠 Home Screen
+         ========================================================= -->
+    <string name="home_app_name">ByoSync</string>
+    <string name="home_notifications_content_description">सूचनाएं</string>
+    <string name="home_notifications_badge_count">3</string>
+    <string name="home_logged_out_toast">सफलतापूर्वक लॉग आउट किया गया</string>
+
+    <!-- =========================================================
+         📋 Drawer (Sidebar)
+         ========================================================= -->
+    <string name="drawer_profile_title">प्रोफाइल</string>
+    <string name="drawer_profile_subtitle">अपने खाते का प्रबंधन करें</string>
+    <string name="drawer_linked_devices_title">लिंक किए गए डिवाइस</string>
+    <string name="drawer_linked_devices_subtitle">अपने डिवाइस प्रबंधित करें</string>
+    <string name="drawer_logout_title">लॉग आउट</string>
+    <string name="drawer_logout_loading_title">लॉग आउट हो रहा है...</string>
+    <string name="drawer_logout_subtitle">खाते से साइन आउट करें</string>
+    <string name="drawer_version_label">संस्करण 1.0.0</string>
+    <string name="drawer_default_merchant_name">व्यापारी</string>
+    <string name="drawer_default_email">—</string>
+    <string name="drawer_profile_icon_description">प्रोफाइल</string>
+    <string name="drawer_menu_icon_description">मेनू</string>
+
+    <!-- =========================================================
+         💰 Payment Card
+         ========================================================= -->
+    <string name="payment_card_title">राशि दर्ज करें</string>
+    <string name="payment_card_button">स्कैन करने के लिए आगे बढ़ें</string>
+    <string name="payment_input_currency_symbol">₹</string>
+    <string name="payment_input_placeholder">0</string>
+
+    <!-- =========================================================
+         📊 Analytics Card
+         ========================================================= -->
+    <string name="analytics_card_title">एनालिटिक्स</string>
+    <string name="analytics_filter_today">आज</string>
+    <string name="analytics_filter_week">यह सप्ताह</string>
+
+    <!-- =========================================================
+         ⚠️ Common Toasts / Messages
+         ========================================================= -->
+    <string name="toast_logout_success">सफलतापूर्वक लॉग आउट किया गया</string>
+
+    <!-- =========================================================
+         📊 Chart & Filter Components
+         ========================================================= -->
+    <string name="chart_total_earnings_label">कुल कमाई</string>
+    <string name="chart_currency_symbol">₹</string>
+    <string name="chart_day_mon">सोम</string>
+    <string name="chart_day_tue">मंगल</string>
+    <string name="chart_day_wed">बुध</string>
+    <string name="chart_day_thu">गुरु</string>
+    <string name="chart_day_fri">शुक्र</string>
+    <string name="chart_day_sat">शनि</string>
+    <string name="chart_day_sun">रवि</string>
+
+    <!-- =========================================================
+         💵 Payment Input & Gradient Button
+         ========================================================= -->
+    <string name="gradient_button_default_text">आगे बढ़ें</string>
+
+    <!-- =========================================================
+         🧾 Profile Screen
+         ========================================================= -->
+    <string name="profile_screen_title">मेरी प्रोफाइल</string>
+    <string name="profile_section_personal_details">व्यक्तिगत विवरण</string>
+    <string name="profile_section_business_info">व्यवसाय की जानकारी</string>
+
+    <string name="profile_button_edit">एडिट करें</string>
+    <string name="profile_button_cancel">रद्द करें</string>
+    <string name="profile_button_save_changes">बदलाव सेव करें</string>
+    <string name="profile_button_verify_email">ईमेल पता सत्यापित करें</string>
+
+    <string name="profile_label_first_name">पहला नाम</string>
+    <string name="profile_label_last_name">अंतिम नाम</string>
+    <string name="profile_label_email">ईमेल</string>
+    <string name="profile_label_merchant_name">व्यापारी का नाम</string>
+    <string name="profile_label_gst_number">GST नंबर</string>
+    <string name="profile_label_address">पता</string>
+
+    <string name="profile_status_email_verified">ईमेल सत्यापित</string>
+    <string name="profile_status_email_not_verified">ईमेल सत्यापित नहीं</string>
+
+    <string name="profile_loading_message">लोड हो रहा है...</string>
+    <string name="profile_error_generic">कुछ गड़बड़ हो गई</string>
+    <string name="profile_error_icon_description">त्रुटि आइकन</string>
+    <string name="profile_uploading_photo">फोटो अपलोड हो रही है...</string>
+
+    <!-- =========================================================
+         🧾 Profile Screen – OTP Dialog
+         ========================================================= -->
+    <string name="profile_verify_email_title">ईमेल सत्यापित करें</string>
+    <string name="profile_otp_instruction">अपने ईमेल पर भेजे गए 6-अंकीय OTP को दर्ज करें।</string>
+    <string name="profile_otp_label">OTP दर्ज करें</string>
+    <string name="profile_verify_button">सत्यापित करें</string>
+    <string name="profile_cancel_button">रद्द करें</string>
+
+    <!-- =========================================================
+         🌐 Language Selection
+         ========================================================= -->
+    <string name="language_dialog_title">भाषा चुनें</string>
+    <string name="language_dialog_close">बंद करें</string>
+    <string name="language_button_description">भाषा बदलें</string>
+
 </resources>

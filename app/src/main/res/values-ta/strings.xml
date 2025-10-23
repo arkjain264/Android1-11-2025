@@ -1,88 +1,261 @@
 <resources>
     <!-- =========================================================
-         🌐 மொழி மற்றும் பொதுவானவை
+         🌐 General & Language
          ========================================================= -->
-    <string name="app_name">பயோசிங்க் வணிகர்</string>
+    <string name="app_name">ByoSync வணிகர்</string>
     <string name="change_language">மொழியை மாற்றவும்</string>
-    <string name="language_and_accessibility">மொழி மற்றும் அணுகல்</string>
+    <string name="language_and_accessibility">மொழி &amp; அணுகல்தன்மை</string>
     <string name="languages_toggle">English / हिन्दी / বাংলা / தமிழ் / मराठी / മലയാളം</string>
 
     <!-- =========================================================
-         👤 பாத்திரத் தேர்வு
+         👤 Role Selection
          ========================================================= -->
-    <string name="role_select_title">உங்கள் பாத்திரத்தைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="role_select_title">உங்கள் பங்கை தேர்ந்தெடுங்கள்</string>
     <string name="role_merchant">வணிகர்</string>
-    <string name="role_user">பயனாளர்</string>
+    <string name="role_user">பயனர்</string>
 
     <!-- =========================================================
-         🧾 வணிகர் சம்மதி மற்றும் விதிமுறைகள்
+         🧾 Merchant Consent & Terms
          ========================================================= -->
-    <string name="consent_screen_title">பயோசிங்க் – வணிகர் பதிவு சம்மதி மற்றும் விதிமுறைகள்</string>
-    <string name="consent_welcome_title">பயோசிங்க் வணிகருக்கு வரவேற்கிறோம்</string>
-    <string name="consent_subtitle">பாதுகாப்பான UPI பணப்பரிவர்த்தனைகளை ஏற்று உடனடியான நிவாரணங்களைப் பெறுங்கள்.</string>
+    <string name="consent_screen_title">ByoSync - வணிகர் பதிவு ஒப்புதல் &amp; விதிமுறைகள்</string>
+    <string name="consent_welcome_title">ByoSync வணிகர்களுக்கு வரவேற்பு</string>
+    <string name="consent_subtitle">பாதுகாப்பான UPI பணம் பெறுதல் மற்றும் உடனடி தீர்வுடன் தொடங்குங்கள்.</string>
 
-    <!-- Section: தொடங்குவதற்கு முன் -->
-    <string name="consent_before_begin_title">தொடங்குவதற்கு முன்</string>
-    <string name="consent_before_begin_text">தொடர்வதற்கு முன், எங்களின் வணிகர் விதிமுறைகள் மற்றும் தரவு சம்மதத்தைப் படித்து ஏற்றுக்கொள்ளுங்கள்.</string>
+    <!-- Section: Before You Begin -->
+    <string name="consent_before_begin_title">தொடங்கும் முன்</string>
+    <string name="consent_before_begin_text">தயவுசெய்து எங்கள் வணிகர் விதிமுறைகள் மற்றும் தரவு ஒப்புதலை பார்வையிட்டு ஏற்றுக்கொள்ளுங்கள்.</string>
 
-    <!-- Section: தகுதிகள் -->
-    <string name="consent_eligibility_title">தகுதிகள்</string>
-    <string name="consent_eligibility_text">நீங்கள் குறைந்தபட்சம் 18 வயது அல்லது அதற்கு மேற்பட்டவராக இருக்க வேண்டும் மற்றும் உங்கள் வணிகத்தை பிரதிநிதித்துவப்படுத்த அங்கீகரிக்கப்பட்டவராக இருக்க வேண்டும். நீங்கள் ஒரு நிறுவனத்தை பிரதிநிதித்துவப்படுத்துகிறீர்கள் என்றால், உங்கள் அதிகாரத்தை உறுதிப்படுத்துகிறீர்கள்.</string>
+    <!-- Section: Eligibility -->
+    <string name="consent_eligibility_title">தகுதி</string>
+    <string name="consent_eligibility_text">நீங்கள் 18 வயது அல்லது அதற்கு மேற்பட்டவராக இருக்க வேண்டும் மற்றும் உங்கள் வணிகத்திற்காக செயல்பட அங்கீகாரம் பெற்றிருக்க வேண்டும். நீங்கள் ஒரு நிறுவனத்தை பிரதிநிதித்துவப்படுத்தினால், கணக்கை பதிவு செய்து இயக்க உங்களுக்கு அதிகாரம் உள்ளது என்பதை உறுதிப்படுத்துகிறீர்கள்.</string>
 
-    <!-- Section: நீங்கள் ஒப்புக்கொள்வது -->
-    <string name="consent_agree_title">நீங்கள் ஒப்புக்கொள்வது</string>
-    <string name="consent_agree_point1">வணிகர் சரிபார்ப்புக்காக நீங்கள் தொழில் அடையாள ஆவணங்கள், PAN, GSTIN மற்றும் வங்கிக் கணக்கு விவரங்களை வழங்க வேண்டும்.</string>
-    <string name="consent_agree_point2">நாங்கள் பரிவர்த்தனைக் கணக்கு, நிவாரணப் பதிவுகள், சார்ஜ்பேக்குகள் மற்றும் சாதன அடையாளங்களை சேகரித்து செயலாக்குகிறோம்.</string>
-    <string name="consent_agree_point3">உங்கள் வெளிப்படையான சம்மதத்தின் அடிப்படையில் முக அடையாளத் தரவை அடையாளச் சரிபார்ப்பு, உள்நுழைவு அல்லது கட்டண அங்கீகாரம் ஆகியவற்றிற்குப் பயன்படுத்தலாம்.</string>
-    <string name="consent_agree_point4">உங்கள் வணிகர் விவரங்கள் (நிறுவனத்தின் பெயர், முகவரி, UPI ID) வாடிக்கையாளர் ரசீதில் காணப்படலாம்.</string>
-    <string name="consent_agree_point5">அனைத்து தரவும் குறியாக்க்கப்பட்டு, இந்தியாவில் மட்டுமே சேமிக்கப்படும் மற்றும் RBI / NPCI பாதுகாப்புக் கொள்கைகளின் கீழ் மேலாண்மை செய்யப்படும்.</string>
-    <string name="consent_agree_point6">RBI / FIU-IND விதிகளின்படி வணிகர், உயிர்முறை மற்றும் KYC தரவு 7 ஆண்டுகள் வரை பராமரிக்கப்படும்.</string>
+    <!-- Section: What You Agree To -->
+    <string name="consent_agree_title">நீங்கள் எதற்கு ஒப்புக்கொள்கிறீர்கள்</string>
+    <string name="consent_agree_point1">வணிகர் சரிபார்ப்புக்காக வணிக அடையாள ஆவணங்கள், PAN, GSTIN மற்றும் வங்கி கணக்கு விவரங்களை வழங்குவீர்கள்.</string>
+    <string name="consent_agree_point2">பரிவர்த்தனை தரவு, தீர்வு பதிவுகள், திருப்பிச்செலுத்துதல்கள் மற்றும் சாதன அடையாளங்காட்டிகளை நாங்கள் சேகரித்து செயலாக்குகிறோம்.</string>
+    <string name="consent_agree_point3">பாதுகாப்பான வணிகர் அடையாள சரிபார்ப்பு, உள்நுழைவு அல்லது பணம் அங்கீகாரத்திற்காக உங்கள் முக உயிரியல் தரவை பயன்படுத்தலாம், உங்கள் தெளிவான ஒப்புதலுடன்.</string>
+    <string name="consent_agree_point4">உங்கள் வணிகர் தரவு (வணிகப் பெயர், முகவரி, UPI ID) வாடிக்கையாளர் ரசீதுகளில் தோன்றலாம்.</string>
+    <string name="consent_agree_point5">அனைத்து தரவும் மறைகுறியாக்கப்பட்டு, இந்தியாவில் மட்டுமே சேமிக்கப்பட்டு RBI / NPCI பாதுகாப்பு கொள்கைகளின்படி கையாளப்படுகிறது.</string>
+    <string name="consent_agree_point6">வணிகர், உயிரியல் மற்றும் KYC தரவை 7 ஆண்டுகளுக்கு (RBI / FIU-IND விதிகளின்படி) வைத்திருக்கிறோம்.</string>
 
-    <!-- Section: KYC, பயோமெட்ரிக்ஸ் மற்றும் அபாய கட்டுப்பாடு -->
-    <string name="consent_kyc_title">KYC, பயோமெட்ரிக்ஸ் மற்றும் அபாய கட்டுப்பாடு (தேவையானது)</string>
-    <string name="consent_kyc_text1">நீங்கள் RBI / PSP வழிகாட்டுதல்களின் கீழ் KYC ஆன்போர்டிங், முக அடையாள சரிபார்ப்பு, பரிவர்த்தனை கண்காணிப்பு மற்றும் அபாய மதிப்பீட்டிற்கு சம்மதிக்கிறீர்கள்.</string>
-    <string name="consent_kyc_text2">அபாயக் குறிப்பு, மோசடி சந்தேகம் அல்லது ஒழுங்குமுறை சரிபார்ப்பு ஏற்பட்டால், பயோசிங்க் நிவாரணத்தை நிறுத்தவோ அல்லது மறுஆய்வு செய்யவோ முடியும்.</string>
-    <string name="consent_kyc_text3">சம்மதத்தை நிராகரித்தாலோ அல்லது வாபஸ் பெற்றாலோ உங்கள் வணிகர் கணக்கு முடக்கப்படும் அல்லது நிறுத்தப்படும் மற்றும் பயோமெட்ரிக் அங்கீகாரம் முடக்கப்படும்.</string>
+    <!-- Section: KYC, Biometrics & Risk Controls -->
+    <string name="consent_kyc_title">KYC, உயிரியல் &amp; அபாய கட்டுப்பாடுகள் (கட்டாயம்)</string>
+    <string name="consent_kyc_text1">KYC ஆன்போர்டிங், முக அடிப்படையிலான அடையாள சரிபார்ப்பு, பரிவர்த்தனை கண்காணிப்பு மற்றும் RBI / PSP வழிகாட்டுதல்களின்படி அபாய மதிப்பாய்வுகளுக்கு ஒப்புதல் அளிக்கிறீர்கள்.</string>
+    <string name="consent_kyc_text2">அபாய கொடிகள், மோசடி சந்தேகம் அல்லது ஒழுங்குமுறை சோதனைகள் ஏற்பட்டால் ByoSync தீர்வுகளை நிறுத்தலாம் அல்லது மதிப்பாய்வு செய்யலாம்.</string>
+    <string name="consent_kyc_text3">ஒப்புதலை மறுப்பது அல்லது திரும்பப் பெறுவது உங்கள் வணிகர் கணக்கை இடைநிறுத்தும் அல்லது நிறுத்தும், உயிரியல் அங்கீகாரத்தை முடக்கும்.</string>
 
-    <!-- Section: நிவாரணச் சுழற்சி -->
-    <string name="consent_settlement_title">நிவாரணச் சுழற்சி</string>
-    <string name="consent_settlement_text1">சாதாரண வழங்கல்: T+1 வங்கிப் பணி தினம் (வர்த்தக நாள் முடிந்த பின்).</string>
-    <string name="consent_settlement_text2">விலக்குகள் (எ.கா. வங்கிச் சிற்றேடு, சேவை நிறுத்தம் அல்லது அபாய மதிப்பீடு) காரணங்களுடன் மற்றும் மதிப்பிடப்பட்ட நேரத்துடன் உங்கள் டாஷ்போர்டில் காட்டப்படும்.</string>
+    <!-- Section: Settlement Cycle -->
+    <string name="consent_settlement_title">தீர்வு சுழற்சி</string>
+    <string name="consent_settlement_text1">நிலையான பணம் செலுத்துதல்: T+1 வங்கி நாள் (வணிக நாள் முடிவுக்குப் பிறகு).</string>
+    <string name="consent_settlement_text2">விதிவிலக்குகள் (எ.கா., வங்கி விடுமுறைகள், வேலை நிறுத்தம் அல்லது அபாய மதிப்பாய்வு) உங்கள் டாஷ்போர்டில் காரணங்கள் மற்றும் ETA உடன் காட்டப்படும்.</string>
 
-    <!-- Section: உங்கள் உரிமைகள் மற்றும் தரவு பராமரிப்பு -->
-    <string name="consent_rights_title">உங்கள் உரிமைகள் மற்றும் தரவு பராமரிப்பு</string>
-    <string name="consent_rights_text1">நீங்கள் எப்போதும் உங்கள் வணிகர் தரவைக் காணவோ திருத்தவோலாம்.</string>
-    <string name="consent_rights_text2">தரவு 7 ஆண்டுகள் வரை பதியப்படும், அதன் பிறகு DPDP விதிகளின்படி நீக்கப்படவோ அல்லது அடையாளம் வெளியேற்றப்படவோ செய்யப்படும்.</string>
-    <string name="consent_rights_text3">சட்டபூர்வமான காப்பகக் காரணங்களுக்கமைவாக நீங்கள் உங்கள் கணக்கை மூடிய பிறகு தரவு நீக்கத்தைக் கோரலாம்.</string>
+    <!-- Section: Your Rights & Retention -->
+    <string name="consent_rights_title">உங்கள் உரிமைகள் &amp; தக்கவைப்பு</string>
+    <string name="consent_rights_text1">எந்த நேரத்திலும் உங்கள் வணிகர் தரவை அணுகலாம் அல்லது திருத்தலாம்.</string>
+    <string name="consent_rights_text2">தரவு 7 ஆண்டுகளுக்கு வைக்கப்படும், பின்னர் DPDP இணக்கத்தின்படி நீக்கப்படும் அல்லது அநாமதேயமாக்கப்படும்.</string>
+    <string name="consent_rights_text3">கணக்கு மூடிய பிறகு நீக்குதலுக்கு கோரலாம், சட்ட தக்கவைப்பு தேவைகளுக்கு உட்பட்டது.</string>
 
-    <!-- Section: பொறுப்பு மற்றும் இணக்கம் -->
-    <string name="consent_liability_title">பொறுப்பு மற்றும் இணக்கம்</string>
-    <string name="consent_liability_text1">உங்கள் சாதனப் பாதுகாப்பும் மற்றும் பிணையப் பாதுகாப்பும் உங்கள் பொறுப்பு ஆகும்.</string>
-    <string name="consent_liability_text2">உங்கள் பக்கம் ஏற்படும் எந்த தவறும் அல்லது மோசடியும் உங்கள் பொறுப்பே.</string>
-    <string name="consent_liability_text3">தவறான தரவு அல்லது விதி மீறலால் பயோசிங்கிற்கு ஏற்படும் இழப்புகளுக்குப் பொறுப்பு நீங்கள்.</string>
-    <string name="consent_liability_text4">எந்தப் பிரச்சினைகளும் டெல்லி நீதித்துறை ஆட்சிக் கீழ் அல்லது RBI/NPCI விதிமுறைகளுக்குள் தீர்க்கப்படும்.</string>
+    <!-- Section: Liability & Compliance -->
+    <string name="consent_liability_title">பொறுப்பு &amp; இணக்கம்</string>
+    <string name="consent_liability_text1">சாதனம் மற்றும் நெட்வொர்க் பாதுகாப்புக்கு நீங்கள் பொறுப்பு.</string>
+    <string name="consent_liability_text2">உங்கள் பக்கத்திலிருந்து மோசடி அல்லது தவறான பயன்பாடு உங்கள் பொறுப்பு.</string>
+    <string name="consent_liability_text3">தவறான தரவு அல்லது மீறல்களால் ஏற்படும் இழப்புகள் அல்லது அபராதங்களுக்கு ByoSync-ஐ இழப்பீடு வழங்குவீர்கள்.</string>
+    <string name="consent_liability_text4">தகராறுகள் டெல்லி அதிகார வரம்பால் நிர்வகிக்கப்படுகின்றன அல்லது பொருந்தக்கூடிய RBI/NPCI கட்டமைப்புகளின் கீழ் தீர்க்கப்படுகின்றன.</string>
 
-    <!-- Section: சேவையை வழங்க தேவையானவை -->
-    <string name="consent_processing_title">சேவையை வழங்க தேவையானவை</string>
-    <string name="consent_processing_text1">பாதுகாப்பான உள்நுழைவு, நிவாரணம் மற்றும் இணக்கம் சரிபார்ப்பைக் இயக்கும் பொருட்டு பயோசிங்க் பின்வரும் தரவுகளை செயலாக்கும்:</string>
-    <string name="consent_processing_text2">• முக அடிப்படையிலான உயிர்முறைத் தரவு (அடையாளச் சரிபார்ப்பிற்காக)</string>
-    <string name="consent_processing_text3">• KYC மற்றும் நிதி தரவு (இணைப்பிற்காக)</string>
-    <string name="consent_processing_text4">• சாதன மற்றும் பரிவர்த்தனைத் தகவல்கள்</string>
-    <string name="consent_processing_text5">இந்த செயலாக்கமின்றி, நாம் உங்களை வணிகராக பதிவு செய்யவோ சேவைகளை வழங்கவோ முடியாது.</string>
-    <string name="consent_processing_footer">நாங்கள் உங்கள் முக அடையாள உயிர்முறை, KYC மற்றும் வணிகத் தரவைச் சரிபார்த்து உங்கள் கணக்கை பாதுகாப்பாக வைத்திருக்க செயலாக்குகிறோம். தரவு இந்தியாவில் 7 ஆண்டுகளுக்கு சேமிக்கப்படும். நீங்கள் எப்போதும் தரவைச் திருத்தவோ நீக்கவோலாம். சம்மதத்தை வாபஸ் பெற்றால் உங்கள் கணக்கு முடக்கப்படும். உதவி: privacy@byosync.com</string>
+    <!-- Section: What We Need to Provide the Service -->
+    <string name="consent_processing_title">சேவையை வழங்க எங்களுக்கு என்ன தேவை</string>
+    <string name="consent_processing_text1">பாதுகாப்பான வணிகர் உள்நுழைவு, தீர்வுகள் மற்றும் இணக்க சரிபார்ப்பை இயக்க, ByoSync உங்களுடையதை செயலாக்க வேண்டும்:</string>
+    <string name="consent_processing_text2">- முக உயிரியல் தரவு (அடையாள சரிபார்ப்புக்காக)</string>
+    <string name="consent_processing_text3">- KYC மற்றும் நிதித் தரவு (இணக்கத்திற்காக)</string>
+    <string name="consent_processing_text4">- சாதனம் மற்றும் பரிவர்த்தனை தகவல்</string>
+    <string name="consent_processing_text5">இந்த செயலாக்கம் இல்லாமல், நாங்கள் ஆன்போர்டு அல்லது வணிகர் சேவைகளை வழங்க முடியாது.</string>
+    <string name="consent_processing_footer">உங்கள் வணிகர் கணக்கை சரிபார்க்கவும் பாதுகாக்கவும் முக உயிரியல், KYC மற்றும் வணிக தரவை செயலாக்குகிறோம். தரவு இந்தியாவில் 7 ஆண்டுகளுக்கு இருக்கும். எந்த நேரத்திலும் தரவை திருத்தலாம் அல்லது நீக்கலாம். ஒப்புதலை திரும்பப் பெறுவது உங்கள் வணிகர் அணுகலை முடக்கும். உதவி: privacy@byosync.com</string>
 
-    <!-- Section: உள்ளூர்மயமும் உதவியும் -->
-    <string name="consent_support_title">உள்ளூர்மயமும் உதவியும்</string>
-    <string name="consent_support_text1">அனைத்து வணிகர், உயிர்முறை மற்றும் KYC தரவுகளும் இந்தியாவில் மட்டுமே சேமிக்கப்படுகின்றன மற்றும் செயலாக்கப்படுகின்றன.</string>
-    <string name="consent_support_text2">உதவி: privacy@byosync.com</string>
-    <string name="consent_support_text3">முகவரி: 55, என்.ஆர்.ஐ காம்பிளெக்ஸ், ஜி.கே.-VI, டெல்லி 110048</string>
+    <!-- Section: Localization & Support -->
+    <string name="consent_support_title">உள்ளூர்மயமாக்கல் &amp; ஆதரவு</string>
+    <string name="consent_support_text1">அனைத்து வணிகர், உயிரியல் மற்றும் KYC தரவுகளும் இந்தியாவில் மட்டுமே சேமிக்கப்பட்டு செயலாக்கப்படுகின்றன.</string>
+    <string name="consent_support_text2">ஆதரவு: privacy@byosync.com</string>
+    <string name="consent_support_text3">முகவரி: 55, NRI Complex, GK-VI, Delhi 110048</string>
 
-    <!-- Section: தெளிவான சம்மதி -->
-    <string name="consent_explicit_title">தெளிவான சம்மதி (தொடர்வதற்கு அவசியம்)</string>
-    <string name="consent_explicit_text">நான் 18 வயது அல்லது அதற்கு மேற்பட்டவர், என் வணிகத்தின் சார்பில் செயல்பட அங்கீகரிக்கப்பட்டவர் மற்றும் பயோசிங்கிற்கு எனது உயிர்முறை (முக) தரவை அடையாளச் சரிபார்ப்பிற்காகவும், என் வணிக, நிதி மற்றும் KYC தரவை ஆன்போர்டிங், நிவாரண மற்றும் இணைப்பு நோக்கங்களுக்காகவும் செயலாக்குவதற்கு தெளிவான சம்மதி அளிக்கிறேன். எனது தரவு இந்தியாவில் 7 ஆண்டுகள் சேமிக்கப்படும் என்பதை நான் புரிந்துகொள்கிறேன், மேலும் சம்மதத்தை வாபஸ் பெற்றால் எனது வணிகர் கணக்கு முடக்கப்படும்.</string>
-    <string name="consent_checkbox_text">நான் 18 வயது அல்லது அதற்கு மேற்பட்டவன் என்பதை உறுதிப்படுத்துகிறேன், இந்த வணிகத்திற்காக அங்கீகரிக்கப்பட்டவன் மற்றும் பயோசிங்க் வணிகர் விதிமுறைகள் மற்றும் தரவு சம்மதத்துடன் ஒப்புக்கொள்கிறேன்.</string>
+    <!-- Section: Explicit Consent -->
+    <string name="consent_explicit_title">தெளிவான ஒப்புதல் (தொடர வேண்டும்)</string>
+    <string name="consent_explicit_text">நான் 18 வயது அல்லது அதற்கு மேற்பட்டவன், என் வணிகத்தின் சார்பாக செயல்பட அங்கீகரிக்கப்பட்டவன், மேலும் அடையாள சரிபார்ப்புக்காக என் உயிரியல் (முக) தரவையும், ஆன்போர்டிங், தீர்வு மற்றும் இந்திய சட்டத்தின் கீழ் இணக்கத்திற்காக என் வணிகம், நிதி மற்றும் KYC தரவையும் செயலாக்க ByoSync-க்கு தெளிவான ஒப்புதல் அளிக்கிறேன். ஒழுங்குமுறை தேவையின்படி என் தரவு இந்தியாவில் 7 ஆண்டுகளுக்கு சேமிக்கப்படும் என்பதையும், ஒப்புதலை திரும்பப் பெறுவது என் வணிகர் கணக்கை முடக்கும் என்பதையும் புரிந்துகொள்கிறேன்.</string>
+    <string name="consent_checkbox_text">நான் 18 வயது அல்லது அதற்கு மேற்பட்டவன், இந்த வணிகத்திற்கு அங்கீகரிக்கப்பட்டவன், மேலும் ByoSync வணிகர் விதிமுறைகள் &amp; தரவு ஒப்புதலுக்கு ஒப்புக்கொள்கிறேன் என்பதை உறுதிப்படுத்துகிறேன்.</string>
 
-    <!-- பொத்தான்கள் -->
-    <string name="consent_accept">ஏற்கவும் மற்றும் தொடரவும்</string>
-    <string name="consent_decline">நிராகரிக்கவும்</string>
+    <!-- Buttons -->
+    <string name="consent_accept">ஏற்று தொடரவும்</string>
+    <string name="consent_decline">நிராகரி</string>
+
+    <!-- =========================================================
+         🔐 Authentication & Registration Screens
+         ========================================================= -->
+
+    <!-- Auth Screen -->
+    <string name="auth_welcome_to">வரவேற்பு</string>
+    <string name="auth_app_name">ByoSync-க்கு</string>
+    <string name="auth_get_started">தொடங்கவும்</string>
+    <string name="auth_choose_continue">எப்படி தொடர விரும்புகிறீர்கள் என்பதைத் தேர்வு செய்யுங்கள்</string>
+    <string name="auth_login_button">உள்நுழைய</string>
+    <string name="auth_register_button">பதிவு செய்ய</string>
+
+    <!-- Camera Login Screen -->
+    <string name="camera_login_back_button">← பின்</string>
+    <string name="camera_login_title">முக ஸ்கேன் உள்நுழைவு</string>
+    <string name="camera_login_subtitle">ஃப்ரேமுடன் உங்கள் முகத்தை சீரமைக்கவும்</string>
+    <string name="camera_login_enter_name_label">பெயரை உள்ளிடவும்</string>
+    <string name="camera_login_empty_name_toast">தயவுசெய்து உங்கள் பெயரை உள்ளிடவும்</string>
+    <string name="camera_login_success_toast">உள்நுழைவு வெற்றிகரமாக</string>
+
+    <!-- Login Section (permission) -->
+    <string name="login_permission_title">கேமரா அணுகல் தேவை</string>
+    <string name="login_permission_description">பாதுகாப்பான உள்நுழைவுக்காக உங்கள் முகத்தை ஸ்கேன் செய்ய கேமரா அணுகல் தேவை. தொடர அனுமதி வழங்கவும்.</string>
+    <string name="login_permission_grant_button">அனுமதி வழங்கு</string>
+    <string name="login_permission_go_back_button">திரும்பிச் செல்</string>
+
+    <!-- Register Form -->
+    <string name="register_form_title">வணிகர் பதிவு</string>
+    <string name="register_form_subtitle">உங்கள் வணிகம் மற்றும் தனிப்பட்ட விவரங்களை நிரப்பவும்</string>
+    <string name="register_form_business_info_title">வணிகத் தகவல்</string>
+    <string name="register_form_merchant_name_label">வணிகர் பெயர் *</string>
+    <string name="register_form_gst_number_label">GST எண் *</string>
+    <string name="register_form_personal_info_title">தனிப்பட்ட தகவல்</string>
+    <string name="register_form_first_name_label">முதல் பெயர் *</string>
+    <string name="register_form_last_name_label">கடைசி பெயர் *</string>
+    <string name="register_form_email_label">மின்னஞ்சல் *</string>
+    <string name="register_form_phone_verified_label">தொலைபேசி எண் (சரிபார்க்கப்பட்டது)</string>
+    <string name="register_form_address_title">வணிக முகவரி</string>
+    <string name="register_form_address1_label">முகவரி வரி 1 *</string>
+    <string name="register_form_address2_label">முகவரி வரி 2 (விரும்பினால்)</string>
+    <string name="register_form_city_label">நகரம் *</string>
+    <string name="register_form_state_label">மாநிலம் *</string>
+    <string name="register_form_pincode_label">பின்கோடு *</string>
+    <string name="register_form_button_text">பதிவு செய்</string>
+    <string name="register_form_success_toast">வணிகர் வெற்றிகரமாக பதிவு செய்யப்பட்டது!</string>
+
+    <!-- =========================================================
+     🔢 OTP Verification Screen
+     ========================================================= -->
+    <string name="otp_screen_back_button">← பின்</string>
+    <string name="otp_screen_title_phone_verification">தொலைபேசி சரிபார்ப்பு</string>
+    <string name="otp_screen_title_enter_otp">OTP உள்ளிடவும்</string>
+    <string name="otp_screen_subtitle_request">உங்களுக்கு சரிபார்ப்பு குறியீட்டை அனுப்புவோம்</string>
+    <string name="otp_screen_subtitle_verify">உங்கள் தொலைபேசிக்கு அனுப்பப்பட்ட 6-இலக்க குறியீட்டை உள்ளிடவும்</string>
+    <string name="otp_screen_label_phone_number">தொலைபேசி எண்</string>
+    <string name="otp_screen_placeholder_phone_number">10-இலக்க எண்ணை உள்ளிடவும்</string>
+    <string name="otp_screen_label_verification_code">சரிபார்ப்பு குறியீடு</string>
+    <string name="otp_screen_placeholder_verification_code">000000</string>
+    <string name="otp_screen_button_send_otp">OTP அனுப்பு</string>
+    <string name="otp_screen_button_verify_code">குறியீட்டை சரிபார்</string>
+
+    <!-- =========================================================
+     🧠 Face Registration Screen
+     ========================================================= -->
+    <string name="face_registration_proceed_button">டாஷ்போர்டுக்குச் செல்</string>
+
+    <!-- =========================================================
+         🏠 Home Screen
+         ========================================================= -->
+    <string name="home_app_name">ByoSync</string>
+    <string name="home_notifications_content_description">அறிவிப்புகள்</string>
+    <string name="home_notifications_badge_count">3</string>
+    <string name="home_logged_out_toast">வெற்றிகரமாக வெளியேறினீர்கள்</string>
+
+    <!-- =========================================================
+         📋 Drawer (Sidebar)
+         ========================================================= -->
+    <string name="drawer_profile_title">சுயவிவரம்</string>
+    <string name="drawer_profile_subtitle">உங்கள் கணக்கை நிர்வகிக்கவும்</string>
+    <string name="drawer_linked_devices_title">இணைக்கப்பட்ட சாதனங்கள்</string>
+    <string name="drawer_linked_devices_subtitle">உங்கள் சாதனங்களை நிர்வகிக்கவும்</string>
+    <string name="drawer_logout_title">வெளியேறு</string>
+    <string name="drawer_logout_loading_title">வெளியேறுகிறது...</string>
+    <string name="drawer_logout_subtitle">கணக்கிலிருந்து வெளியேறவும்</string>
+    <string name="drawer_version_label">பதிப்பு 1.0.0</string>
+    <string name="drawer_default_merchant_name">வணிகர்</string>
+    <string name="drawer_default_email">—</string>
+    <string name="drawer_profile_icon_description">சுயவிவரம்</string>
+    <string name="drawer_menu_icon_description">மெனு</string>
+
+    <!-- =========================================================
+         💰 Payment Card
+         ========================================================= -->
+    <string name="payment_card_title">தொகையை உள்ளிடவும்</string>
+    <string name="payment_card_button">ஸ்கேன் செய்யச் செல்</string>
+    <string name="payment_input_currency_symbol">₹</string>
+    <string name="payment_input_placeholder">0</string>
+
+    <!-- =========================================================
+         📊 Analytics Card
+         ========================================================= -->
+    <string name="analytics_card_title">பகுப்பாய்வு</string>
+    <string name="analytics_filter_today">இன்று</string>
+    <string name="analytics_filter_week">இந்த வாரம்</string>
+
+    <!-- =========================================================
+         ⚠️ Common Toasts / Messages
+         ========================================================= -->
+    <string name="toast_logout_success">வெற்றிகரமாக வெளியேறினீர்கள்</string>
+
+    <!-- =========================================================
+     📊 Chart & Filter Components
+     ========================================================= -->
+    <string name="chart_total_earnings_label">மொத்த வருமானம்</string>
+    <string name="chart_currency_symbol">₹</string>
+    <string name="chart_day_mon">திங்</string>
+    <string name="chart_day_tue">செவ்</string>
+    <string name="chart_day_wed">புத</string>
+    <string name="chart_day_thu">வியா</string>
+    <string name="chart_day_fri">வெள்</string>
+    <string name="chart_day_sat">சனி</string>
+    <string name="chart_day_sun">ஞாயி</string>
+
+    <!-- =========================================================
+     💵 Payment Input & Gradient Button
+     ========================================================= -->
+    <string name="payment_input_placeholder_zero">0</string>
+    <string name="gradient_button_default_text">தொடரவும்</string>
+
+    <!-- =========================================================
+         🧾 Profile Screen
+         ========================================================= -->
+    <string name="profile_screen_title">என் சுயவிவரம்</string>
+    <string name="profile_section_personal_details">தனிப்பட்ட விவரங்கள்</string>
+    <string name="profile_section_business_info">வணிகத் தகவல்</string>
+
+    <string name="profile_button_edit">திருத்து</string>
+    <string name="profile_button_cancel">ரத்து</string>
+    <string name="profile_button_save_changes">மாற்றங்களை சேமி</string>
+    <string name="profile_button_verify_email">மின்னஞ்சலை சரிபார்</string>
+
+    <string name="profile_label_first_name">முதல் பெயர்</string>
+    <string name="profile_label_last_name">கடைசி பெயர்</string>
+    <string name="profile_label_email">மின்னஞ்சல்</string>
+    <string name="profile_label_merchant_name">வணிகர் பெயர்</string>
+    <string name="profile_label_gst_number">GST எண்</string>
+    <string name="profile_label_address">முகவரி</string>
+
+    <string name="profile_status_email_verified">மின்னஞ்சல் சரிபார்க்கப்பட்டது</string>
+    <string name="profile_status_email_not_verified">மின்னஞ்சல் சரிபார்க்கப்படவில்லை</string>
+
+    <string name="profile_loading_message">ஏற்றுகிறது...</string>
+    <string name="profile_error_generic">ஏதோ தவறு நடந்துவிட்டது</string>
+    <string name="profile_error_icon_description">பிழை ஐகான்</string>
+    <string name="profile_uploading_photo">புகைப்படம் பதிவேற்றுகிறது...</string>
+
+    <!-- =========================================================
+     🧾 Profile Screen – OTP Dialog
+     ========================================================= -->
+    <string name="profile_verify_email_title">மின்னஞ்சலை சரிபார்</string>
+    <string name="profile_otp_instruction">உங்கள் மின்னஞ்சலுக்கு அனுப்பப்பட்ட 6-இலக்க OTP-ஐ உள்ளிடவும்.</string>
+    <string name="profile_otp_label">OTP உள்ளிடவும்</string>
+    <string name="profile_verify_button">சரிபார்</string>
+    <string name="profile_cancel_button">ரத்து</string>
+
+    <!-- =========================================================
+     🌐 Language Selection
+     ========================================================= -->
+    <string name="language_dialog_title">மொழியைத் தேர்வு செய்</string>
+    <string name="language_dialog_close">மூடு</string>
+    <string name="language_button_description">மொழியை மாற்று</string>
+
 </resources>

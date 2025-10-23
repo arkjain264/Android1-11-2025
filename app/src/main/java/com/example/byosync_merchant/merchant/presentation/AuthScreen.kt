@@ -55,6 +55,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -70,6 +71,7 @@ import com.example.byosync_merchant.merchant.utility.AuthChoiceSection
 import com.example.byosync_merchant.merchant.utility.CameraXPreview
 import com.example.byosync_merchant.merchant.utility.LoginSection
 import com.example.byosync_merchant.merchant.utility.RegisterFlow
+import com.example.byosync_merchant.R
 
 
 @Composable
@@ -83,7 +85,6 @@ fun AuthScreen(
     var showLogin by remember { mutableStateOf(false) }
     var showRegister by remember { mutableStateOf(false) }
 
-    // Modern color palette
     val primaryBlue = Color(0xFF4B548D)
     val lightBlue = Color(0xFF7B82B8)
     val deepIndigo = Color(0xFF3D4470)
@@ -94,7 +95,6 @@ fun AuthScreen(
             .fillMaxSize()
             .background(Color.White)
     ) {
-        // Subtle gradient background
         Canvas(modifier = Modifier.fillMaxSize()) {
             drawCircle(
                 brush = Brush.radialGradient(
@@ -108,7 +108,6 @@ fun AuthScreen(
             )
         }
 
-        // Main content container
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -116,7 +115,6 @@ fun AuthScreen(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Content card with clean design
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -133,7 +131,6 @@ fun AuthScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    // Title section
                     AnimatedVisibility(
                         visible = !showLogin && !showRegister,
                         enter = fadeIn(animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy)) +
@@ -146,7 +143,7 @@ fun AuthScreen(
                             modifier = Modifier.padding(bottom = 32.dp)
                         ) {
                             Text(
-                                text = "Welcome to",
+                                text = stringResource(R.string.auth_welcome_to),
                                 color = Color(0xFF6B7280),
                                 style = MaterialTheme.typography.titleMedium.copy(
                                     letterSpacing = 1.5.sp,
@@ -155,7 +152,7 @@ fun AuthScreen(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "ByoSync",
+                                text = stringResource(R.string.auth_app_name),
                                 style = MaterialTheme.typography.displayLarge.copy(
                                     fontWeight = FontWeight.Bold,
                                     color = primaryBlue
@@ -172,7 +169,6 @@ fun AuthScreen(
                         }
                     }
 
-                    // Auth choice buttons
                     AnimatedVisibility(
                         visible = !showLogin && !showRegister,
                         enter = fadeIn(
@@ -190,7 +186,6 @@ fun AuthScreen(
                         )
                     }
 
-                    // Login section
                     AnimatedVisibility(
                         visible = showLogin,
                         enter = fadeIn(animationSpec = tween(250, easing = FastOutSlowInEasing)) +
@@ -211,7 +206,6 @@ fun AuthScreen(
                         )
                     }
 
-                    // Register section
                     AnimatedVisibility(
                         visible = showRegister,
                         enter = fadeIn(animationSpec = tween(250, easing = FastOutSlowInEasing)) +
@@ -240,6 +234,7 @@ fun AuthScreen(
 
 
 
+
 @Composable
 fun CameraLoginScreen(
     onBack: () -> Unit,
@@ -251,6 +246,8 @@ fun CameraLoginScreen(
     val loginState by loginViewModel.loginState.collectAsState()
 
     val primaryBlue = Color(0xFF4B548D)
+    val emptyNameToast = context.getString(R.string.camera_login_empty_name_toast)
+    val successToast = context.getString(R.string.camera_login_success_toast)
 
     Box(
         modifier = Modifier
@@ -263,32 +260,34 @@ fun CameraLoginScreen(
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Back button
             TextButton(
                 onClick = onBack,
                 modifier = Modifier.align(Alignment.Start)
             ) {
-                Text("← Back", color = primaryBlue, fontWeight = FontWeight.Medium)
+                Text(
+                    text = stringResource(R.string.camera_login_back_button),
+                    color = primaryBlue,
+                    fontWeight = FontWeight.Medium
+                )
             }
 
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                "Face Scan Login",
+                text = stringResource(R.string.camera_login_title),
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
                 color = primaryBlue
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                "Align your face with the frame",
+                text = stringResource(R.string.camera_login_subtitle),
                 color = Color(0xFF6B7280),
                 fontSize = 15.sp
             )
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // Camera preview with modern border
             Box(
                 modifier = Modifier
                     .size(280.dp)
@@ -307,11 +306,10 @@ fun CameraLoginScreen(
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // Modern text field
             OutlinedTextField(
                 value = userName,
                 onValueChange = { userName = it },
-                label = { Text("Enter Name") },
+                label = { Text(stringResource(R.string.camera_login_enter_name_label)) },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
@@ -326,13 +324,12 @@ fun CameraLoginScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Modern button
             Button(
                 onClick = {
                     if (userName.isNotBlank()) {
                         loginViewModel.loginUser(userName)
                     } else {
-                        Toast.makeText(context, "Please enter your name", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, emptyNameToast, Toast.LENGTH_SHORT).show()
                     }
                 },
                 modifier = Modifier
@@ -343,12 +340,13 @@ fun CameraLoginScreen(
                     containerColor = primaryBlue,
                     contentColor = Color.White
                 ),
-                elevation = ButtonDefaults.buttonElevation(
-                    defaultElevation = 0.dp,
-                    pressedElevation = 0.dp
-                )
+                elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp)
             ) {
-                Text("Login", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(
+                    text = stringResource(R.string.auth_login_button),
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -356,7 +354,7 @@ fun CameraLoginScreen(
             when (val state = loginState) {
                 is LoginState.Loading -> CircularProgressIndicator(color = primaryBlue)
                 is LoginState.Success -> {
-                    Toast.makeText(context, "Login Successful", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, successToast, Toast.LENGTH_SHORT).show()
                     onLoginSuccess()
                     loginViewModel.resetState()
                 }
@@ -372,13 +370,14 @@ fun CameraLoginScreen(
 
 
 
+
+
 @Composable
 fun RegisterForm(
     phoneNumber: String,
     onRegisterSuccess: () -> Unit,
     merchantViewModel: MerchantViewModel
 ) {
-    // Collect State
     val merchantName by merchantViewModel.merchantName.collectAsStateWithLifecycle()
     val firstName by merchantViewModel.firstName.collectAsStateWithLifecycle()
     val lastName by merchantViewModel.lastName.collectAsStateWithLifecycle()
@@ -394,23 +393,21 @@ fun RegisterForm(
     val registerState by merchantViewModel.registerState.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
+    val successToast = context.getString(R.string.register_form_success_toast)
     val primaryBlue = Color(0xFF4B548D)
 
-    // Sync verified phone number
     LaunchedEffect(phoneNumber) {
         merchantViewModel.onPhoneChange(phoneNumber)
     }
 
-    // Navigate on success
     LaunchedEffect(registerState) {
         if (registerState is RegisterState.Success) {
-            Toast.makeText(context, "Merchant registered successfully!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, successToast, Toast.LENGTH_SHORT).show()
             onRegisterSuccess()
             merchantViewModel.resetRegisterState()
         }
     }
 
-    // UI
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -424,7 +421,7 @@ fun RegisterForm(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Merchant Registration",
+                text = stringResource(R.string.register_form_title),
                 style = MaterialTheme.typography.headlineMedium.copy(
                     fontWeight = FontWeight.Bold,
                     color = primaryBlue
@@ -432,45 +429,43 @@ fun RegisterForm(
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Fill in your business and personal details",
+                text = stringResource(R.string.register_form_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color(0xFF6B7280)
             )
             Spacer(modifier = Modifier.height(32.dp))
 
-            // Business Info
-            SectionTitle("Business Information")
+            SectionTitle(stringResource(R.string.register_form_business_info_title))
             SimpleTextField(
                 value = merchantName,
                 onValueChange = merchantViewModel::onMerchantNameChange,
-                label = "Merchant Name *"
+                label = stringResource(R.string.register_form_merchant_name_label)
             )
             SimpleTextField(
                 value = gstNumber,
                 onValueChange = merchantViewModel::onGstChange,
-                label = "GST Number *",
+                label = stringResource(R.string.register_form_gst_number_label),
                 isError = gstError != null,
                 errorMessage = gstError
             )
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Personal Info
-            SectionTitle("Personal Information")
+            SectionTitle(stringResource(R.string.register_form_personal_info_title))
             SimpleTextField(
                 value = firstName,
                 onValueChange = merchantViewModel::onFirstNameChange,
-                label = "First Name *"
+                label = stringResource(R.string.register_form_first_name_label)
             )
             SimpleTextField(
                 value = lastName,
                 onValueChange = merchantViewModel::onLastNameChange,
-                label = "Last Name *"
+                label = stringResource(R.string.register_form_last_name_label)
             )
             SimpleTextField(
                 value = email,
                 onValueChange = merchantViewModel::onEmailChange,
-                label = "Email *",
+                label = stringResource(R.string.register_form_email_label),
                 isError = emailError != null,
                 errorMessage = emailError
             )
@@ -478,7 +473,7 @@ fun RegisterForm(
             OutlinedTextField(
                 value = phoneNumber,
                 onValueChange = {},
-                label = { Text("Phone Number (verified)") },
+                label = { Text(stringResource(R.string.register_form_phone_verified_label)) },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = false,
                 readOnly = true,
@@ -490,44 +485,45 @@ fun RegisterForm(
                     disabledContainerColor = Color(0xFFF9FAFB)
                 )
             )
+
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Address
-            SectionTitle("Business Address")
+            SectionTitle(stringResource(R.string.register_form_address_title))
             SimpleTextField(
                 value = address1,
                 onValueChange = merchantViewModel::onAddress1Change,
-                label = "Address Line 1 *"
+                label = stringResource(R.string.register_form_address1_label)
             )
             SimpleTextField(
                 value = address2,
                 onValueChange = merchantViewModel::onAddress2Change,
-                label = "Address Line 2 (optional)"
+                label = stringResource(R.string.register_form_address2_label)
             )
+
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 SimpleTextField(
                     value = city,
                     onValueChange = merchantViewModel::onCityChange,
-                    label = "City *",
+                    label = stringResource(R.string.register_form_city_label),
                     modifier = Modifier.weight(1f)
                 )
                 SimpleTextField(
                     value = state,
                     onValueChange = merchantViewModel::onStateChange,
-                    label = "State *",
+                    label = stringResource(R.string.register_form_state_label),
                     modifier = Modifier.weight(1f)
                 )
             }
+
             SimpleTextField(
                 value = pincode,
                 onValueChange = merchantViewModel::onPincodeChange,
-                label = "Pincode *",
+                label = stringResource(R.string.register_form_pincode_label),
                 keyboardType = KeyboardType.Number
             )
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // Register Button
             Button(
                 onClick = { merchantViewModel.submitRegistration() },
                 enabled = registerState !is RegisterState.Loading,
@@ -540,10 +536,7 @@ fun RegisterForm(
                     contentColor = Color.White,
                     disabledContainerColor = primaryBlue.copy(alpha = 0.5f)
                 ),
-                elevation = ButtonDefaults.buttonElevation(
-                    defaultElevation = 0.dp,
-                    pressedElevation = 0.dp
-                )
+                elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp)
             ) {
                 if (registerState is RegisterState.Loading)
                     CircularProgressIndicator(
@@ -553,7 +546,7 @@ fun RegisterForm(
                     )
                 else
                     Text(
-                        "Register",
+                        text = stringResource(R.string.register_form_button_text),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -563,6 +556,8 @@ fun RegisterForm(
         }
     }
 }
+
+
 
 // Components
 
@@ -580,6 +575,7 @@ fun SectionTitle(title: String) {
             .padding(vertical = 8.dp)
     )
 }
+
 
 @Composable
 fun SimpleTextField(

@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- =========================================================
          🌐 General & Language
          ========================================================= -->
@@ -17,7 +17,7 @@
     <!-- =========================================================
          🧾 Merchant Consent & Terms
          ========================================================= -->
-    <string name="consent_screen_title">ByoSync – Merchant Registration Consent &amp; Terms</string>
+    <string name="consent_screen_title">ByoSync - Merchant Registration Consent &amp; Terms</string>
     <string name="consent_welcome_title">Welcome to ByoSync for Merchants</string>
     <string name="consent_subtitle">Get started with secure UPI payment acceptance and instant settlements.</string>
 
@@ -65,9 +65,9 @@
     <!-- Section: What We Need to Provide the Service -->
     <string name="consent_processing_title">What We Need to Provide the Service</string>
     <string name="consent_processing_text1">To enable secure merchant login, settlements, and compliance verification, ByoSync must process your:</string>
-    <string name="consent_processing_text2">• Face biometric data (for identity verification)</string>
-    <string name="consent_processing_text3">• KYC and financial data (for compliance)</string>
-    <string name="consent_processing_text4">• Device and transaction information</string>
+    <string name="consent_processing_text2">- Face biometric data (for identity verification)</string>
+    <string name="consent_processing_text3">- KYC and financial data (for compliance)</string>
+    <string name="consent_processing_text4">- Device and transaction information</string>
     <string name="consent_processing_text5">Without this processing, we cannot onboard or provide merchant services.</string>
     <string name="consent_processing_footer">We process face biometrics, KYC, and business data to verify and secure your merchant account. Data stays in India for 7 years. You can correct or delete data anytime. Withdrawing consent disables your merchant access. Help: privacy@byosync.com</string>
 
@@ -85,4 +85,184 @@
     <!-- Buttons -->
     <string name="consent_accept">Accept &amp; Continue</string>
     <string name="consent_decline">Decline</string>
+
+
+    <!-- =========================================================
+         🔐 Authentication & Registration Screens
+         ========================================================= -->
+
+    <!-- Auth Screen -->
+    <string name="auth_welcome_to">Welcome to</string>
+    <string name="auth_app_name">ByoSync</string>
+    <string name="auth_get_started">Get Started</string>
+    <string name="auth_choose_continue">Choose how you\'d like to continue</string>
+    <string name="auth_login_button">Login</string>
+    <string name="auth_register_button">Register</string>
+
+    <!-- Camera Login Screen -->
+    <string name="camera_login_back_button">← Back</string>
+    <string name="camera_login_title">Face Scan Login</string>
+    <string name="camera_login_subtitle">Align your face with the frame</string>
+    <string name="camera_login_enter_name_label">Enter Name</string>
+    <string name="camera_login_empty_name_toast">Please enter your name</string>
+    <string name="camera_login_success_toast">Login Successful</string>
+
+    <!-- Login Section (permission) -->
+    <string name="login_permission_title">Camera Access Required</string>
+    <string name="login_permission_description">
+        We need camera access to scan your face for a secure login. Please grant the permission to continue.
+    </string>
+    <string name="login_permission_grant_button">Grant Permission</string>
+    <string name="login_permission_go_back_button">Go Back</string>
+
+    <!-- Register Form -->
+    <string name="register_form_title">Merchant Registration</string>
+    <string name="register_form_subtitle">Fill in your business and personal details</string>
+    <string name="register_form_business_info_title">Business Information</string>
+    <string name="register_form_merchant_name_label">Merchant Name *</string>
+    <string name="register_form_gst_number_label">GST Number *</string>
+    <string name="register_form_personal_info_title">Personal Information</string>
+    <string name="register_form_first_name_label">First Name *</string>
+    <string name="register_form_last_name_label">Last Name *</string>
+    <string name="register_form_email_label">Email *</string>
+    <string name="register_form_phone_verified_label">Phone Number (verified)</string>
+    <string name="register_form_address_title">Business Address</string>
+    <string name="register_form_address1_label">Address Line 1 *</string>
+    <string name="register_form_address2_label">Address Line 2 (optional)</string>
+    <string name="register_form_city_label">City *</string>
+    <string name="register_form_state_label">State *</string>
+    <string name="register_form_pincode_label">Pincode *</string>
+    <string name="register_form_button_text">Register</string>
+    <string name="register_form_success_toast">Merchant registered successfully!</string>
+
+    <!-- =========================================================
+     🔢 OTP Verification Screen
+     ========================================================= -->
+    <string name="otp_screen_back_button">← Back</string>
+    <string name="otp_screen_title_phone_verification">Phone Verification</string>
+    <string name="otp_screen_title_enter_otp">Enter OTP</string>
+    <string name="otp_screen_subtitle_request">We\'ll send you a verification code</string>
+    <string name="otp_screen_subtitle_verify">Enter the 6-digit code sent to your phone</string>
+    <string name="otp_screen_label_phone_number">Phone Number</string>
+    <string name="otp_screen_placeholder_phone_number">Enter 10-digit number</string>
+    <string name="otp_screen_label_verification_code">Verification Code</string>
+    <string name="otp_screen_placeholder_verification_code">000000</string>
+    <string name="otp_screen_button_send_otp">Send OTP</string>
+    <string name="otp_screen_button_verify_code">Verify Code</string>
+
+    <!-- =========================================================
+     🧠 Face Registration Screen
+     ========================================================= -->
+    <string name="face_registration_proceed_button">Proceed to Dashboard</string>
+
+
+    <!-- =========================================================
+         🏠 Home Screen
+         ========================================================= -->
+    <string name="home_app_name">ByoSync</string>
+    <string name="home_notifications_content_description">Notifications</string>
+    <string name="home_notifications_badge_count">3</string>
+    <string name="home_logged_out_toast">Logged out successfully</string>
+
+    <!-- =========================================================
+         📋 Drawer (Sidebar)
+         ========================================================= -->
+    <string name="drawer_profile_title">Profile</string>
+    <string name="drawer_profile_subtitle">Manage your account</string>
+    <string name="drawer_linked_devices_title">Linked Devices</string>
+    <string name="drawer_linked_devices_subtitle">Manage your devices</string>
+    <string name="drawer_logout_title">Logout</string>
+    <string name="drawer_logout_loading_title">Logging out...</string>
+    <string name="drawer_logout_subtitle">Sign out of account</string>
+    <string name="drawer_version_label">Version 1.0.0</string>
+    <string name="drawer_default_merchant_name">Merchant</string>
+    <string name="drawer_default_email">—</string>
+    <string name="drawer_profile_icon_description">Profile</string>
+    <string name="drawer_menu_icon_description">Menu</string>
+
+    <!-- =========================================================
+         💰 Payment Card
+         ========================================================= -->
+    <string name="payment_card_title">Enter Amount</string>
+    <string name="payment_card_button">Proceed to Scan</string>
+    <string name="payment_input_placeholder">0</string>
+
+    <!-- =========================================================
+         📊 Analytics Card
+         ========================================================= -->
+    <string name="analytics_card_title">Analytics</string>
+    <string name="analytics_filter_today">Today</string>
+    <string name="analytics_filter_week">This Week</string>
+
+    <!-- =========================================================
+         ⚠️ Common Toasts / Messages
+         ========================================================= -->
+    <string name="toast_logout_success">Logged out successfully</string>
+
+    <!-- =========================================================
+     📊 Chart & Filter Components
+     ========================================================= -->
+    <string name="chart_total_earnings_label">Total earnings</string>
+    <string name="chart_currency_symbol">₹</string>
+    <string name="chart_day_mon">Mon</string>
+    <string name="chart_day_tue">Tue</string>
+    <string name="chart_day_wed">Wed</string>
+    <string name="chart_day_thu">Thu</string>
+    <string name="chart_day_fri">Fri</string>
+    <string name="chart_day_sat">Sat</string>
+    <string name="chart_day_sun">Sun</string>
+
+    <!-- =========================================================
+     💵 Payment Input & Gradient Button
+     ========================================================= -->
+    <string name="payment_input_currency_symbol" tools:ignore="DuplicateDefinition">₹</string>
+    <string name="payment_input_placeholder_zero" tools:ignore="MissingTranslation">0</string>
+    <string name="gradient_button_default_text">Proceed</string>
+
+    <!-- =========================================================
+         🧾 Profile Screen
+         ========================================================= -->
+    <string name="profile_screen_title">My Profile</string>
+    <string name="profile_section_personal_details">Personal Details</string>
+    <string name="profile_section_business_info">Business Information</string>
+
+    <string name="profile_button_edit">Edit</string>
+    <string name="profile_button_cancel">Cancel</string>
+    <string name="profile_button_save_changes">Save Changes</string>
+    <string name="profile_button_verify_email">Verify Email Address</string>
+
+    <string name="profile_label_first_name">First Name</string>
+    <string name="profile_label_last_name">Last Name</string>
+    <string name="profile_label_email">Email</string>
+    <string name="profile_label_merchant_name">Merchant Name</string>
+    <string name="profile_label_gst_number">GST Number</string>
+    <string name="profile_label_address">Address</string>
+
+    <string name="profile_status_email_verified">Email Verified</string>
+    <string name="profile_status_email_not_verified">Email Not Verified</string>
+
+    <string name="profile_loading_message">Loading...</string>
+    <string name="profile_error_generic">Something went wrong</string>
+    <string name="profile_error_icon_description">Error Icon</string>
+    <string name="profile_uploading_photo">Uploading photo...</string>
+
+
+    <!-- =========================================================
+     🧾 Profile Screen – OTP Dialog
+     ========================================================= -->
+    <string name="profile_verify_email_title">Verify Email</string>
+    <string name="profile_otp_instruction">Enter the 6-digit OTP sent to your email.</string>
+    <string name="profile_otp_label">Enter OTP</string>
+    <string name="profile_verify_button">Verify</string>
+    <string name="profile_cancel_button">Cancel</string>
+
+
+    <!-- =========================================================
+     🌐 Language Selection
+     ========================================================= -->
+    <string name="language_dialog_title">Select Language</string>
+    <string name="language_dialog_close">Close</string>
+    <string name="language_button_description">Change Language</string>
+
+
 </resources>

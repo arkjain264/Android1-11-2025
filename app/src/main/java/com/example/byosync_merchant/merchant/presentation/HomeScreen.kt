@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -45,6 +46,7 @@ import com.example.byosync_merchant.merchant.utility.FilterChip
 import com.example.byosync_merchant.merchant.utility.PersistentCookieJar
 import com.example.byosync_merchant.merchant.utility.SampleLineChart
 import kotlinx.coroutines.delay
+import com.example.byosync_merchant.R
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -63,7 +65,7 @@ fun HomeScreen(
     val merchantData = (userState as? MerchantProfileDataState.Success)?.user?.data
 
     var amount by remember { mutableStateOf("") }
-    var selectedFilter by remember { mutableStateOf("Today") }
+    var selectedFilter by remember { mutableStateOf(context.getString(R.string.analytics_filter_today)) }
     var drawerOpen by remember { mutableStateOf(false) }
 
     val primaryBlue = Color(0xFF4B548D)
@@ -81,7 +83,11 @@ fun HomeScreen(
                 PersistentCookieJar(context).clearCookies()
                 context.getSharedPreferences("byosync_cookie_store", android.content.Context.MODE_PRIVATE)
                     .edit().clear().apply()
-                Toast.makeText(context, "Logged out successfully", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.toast_logout_success),
+                    Toast.LENGTH_SHORT
+                ).show()
                 navController.navigate(Screen.Auth.route) {
                     popUpTo(0) { inclusive = true }
                 }
@@ -99,12 +105,11 @@ fun HomeScreen(
                         colors = listOf(Color(0xFFF0F7FF), Color.White)
                     )
                 )
-            )
-        {
+        ) {
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        text = "ByoSync",
+                        text = stringResource(R.string.home_app_name),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
                         color = primaryBlue
@@ -114,7 +119,7 @@ fun HomeScreen(
                     IconButton(onClick = { drawerOpen = true }) {
                         Icon(
                             imageVector = Icons.Default.Menu,
-                            contentDescription = "Menu",
+                            contentDescription = stringResource(R.string.drawer_menu_icon_description),
                             tint = primaryBlue
                         )
                     }
@@ -124,7 +129,7 @@ fun HomeScreen(
                         IconButton(onClick = { /* Notifications */ }) {
                             Icon(
                                 imageVector = Icons.Default.Notifications,
-                                contentDescription = "Notifications",
+                                contentDescription = stringResource(R.string.home_notifications_content_description),
                                 tint = primaryBlue
                             )
                         }
@@ -134,7 +139,11 @@ fun HomeScreen(
                                 .align(Alignment.TopEnd)
                                 .offset(x = (-8).dp, y = 8.dp)
                         ) {
-                            Text("3", fontSize = 9.sp, color = Color.White)
+                            Text(
+                                stringResource(R.string.home_notifications_badge_count),
+                                fontSize = 9.sp,
+                                color = Color.White
+                            )
                         }
                     }
                 },
@@ -183,10 +192,9 @@ fun HomeScreen(
 }
 
 
-// ============================================
-// MODERN SIDEBAR WITH MERCHANT INFO
-// ============================================
-
+/* ================================
+   MODERN DRAWER WITH MERCHANT INFO
+   ================================ */
 @Composable
 fun ModernDrawer(
     isOpen: Boolean,
@@ -199,7 +207,6 @@ fun ModernDrawer(
     val drawerWidth = 300.dp
     val primaryBlue = Color(0xFF4B548D)
 
-    // 🎯 Animated slide-in offset
     val offsetX by animateDpAsState(
         targetValue = if (isOpen) 0.dp else -drawerWidth,
         animationSpec = spring(
@@ -209,7 +216,6 @@ fun ModernDrawer(
         label = "drawer_animation"
     )
 
-    // ✅ Safe inset padding for nav bars (avoid manual constants)
     val windowInsets = WindowInsets.safeDrawing
     val bottomInset = windowInsets.asPaddingValues().calculateBottomPadding()
 
@@ -227,15 +233,14 @@ fun ModernDrawer(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .statusBarsPadding() // ✅ respect status bar
-                .navigationBarsPadding() // ✅ respect gesture/nav bar
+                .statusBarsPadding()
+                .navigationBarsPadding()
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 24.dp)
         ) {
-            // Header section
             DrawerHeader(
                 name = merchantData?.firstName + " " + (merchantData?.lastName ?: ""),
-                email = merchantData?.email ?: "—",
+                email = merchantData?.email ?: stringResource(R.string.drawer_default_email),
                 profileImageUrl = merchantData?.profilePic
             )
 
@@ -243,8 +248,8 @@ fun ModernDrawer(
 
             DrawerMenuItem(
                 icon = Icons.Filled.Person,
-                title = "Profile",
-                subtitle = "Manage your account",
+                title = stringResource(R.string.drawer_profile_title),
+                subtitle = stringResource(R.string.drawer_profile_subtitle),
                 onClick = {
                     navController.navigate(Screen.Profile.route)
                     onClose()
@@ -255,8 +260,8 @@ fun ModernDrawer(
 
             DrawerMenuItem(
                 icon = Icons.Filled.Devices,
-                title = "Linked Devices",
-                subtitle = "Manage your devices",
+                title = stringResource(R.string.drawer_linked_devices_title),
+                subtitle = stringResource(R.string.drawer_linked_devices_subtitle),
                 onClick = {
                     navController.navigate(Screen.LinkedDevices.route)
                     onClose()
@@ -269,8 +274,13 @@ fun ModernDrawer(
 
             DrawerMenuItem(
                 icon = Icons.Filled.Logout,
-                title = if (isLogoutLoading) "Logging out..." else "Logout",
-                subtitle = if (!isLogoutLoading) "Sign out of account" else null,
+                title = if (isLogoutLoading)
+                    stringResource(R.string.drawer_logout_loading_title)
+                else
+                    stringResource(R.string.drawer_logout_title),
+                subtitle = if (!isLogoutLoading)
+                    stringResource(R.string.drawer_logout_subtitle)
+                else null,
                 iconTint = Color(0xFFEF4444),
                 onClick = { if (!isLogoutLoading) onLogout() }
             )
@@ -292,7 +302,7 @@ fun ModernDrawer(
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = "Version 1.0.0",
+                text = stringResource(R.string.drawer_version_label),
                 fontSize = 11.sp,
                 color = Color(0xFF9CA3AF),
                 modifier = Modifier.align(Alignment.CenterHorizontally)
@@ -497,10 +507,9 @@ fun DrawerMenuItem(
     }
 }
 
-// ============================================
-// PAYMENT CARD - MODERNIZED
-// ============================================
-
+/* ============================
+   PAYMENT CARD
+   ============================ */
 @Composable
 fun PaymentCard(
     amount: String,
@@ -518,29 +527,24 @@ fun PaymentCard(
                 spotColor = primaryBlue.copy(alpha = 0.1f)
             ),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        )
+        colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
         Column(
             modifier = Modifier.padding(28.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Enter Amount",
+                text = stringResource(R.string.payment_card_title),
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.SemiBold,
                     color = primaryBlue
                 )
             )
             Spacer(modifier = Modifier.height(20.dp))
-            PaymentInput(
-                value = amount,
-                onValueChange = onAmountChange
-            )
+            PaymentInput(value = amount, onValueChange = onAmountChange)
             Spacer(modifier = Modifier.height(28.dp))
             GradientButton(
-                text = "Proceed to Scan",
+                text = stringResource(R.string.payment_card_button),
                 onClick = onProceed
             )
         }
@@ -571,8 +575,9 @@ fun PaymentInput(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // 💰 Currency symbol
                 Text(
-                    text = "₹",
+                    text = stringResource(R.string.payment_input_currency_symbol),
                     style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.Bold,
                     color = primaryBlue
@@ -584,10 +589,8 @@ fun PaymentInput(
                 ) {
                     if (value.isEmpty()) {
                         Text(
-                            text = "0",
-                            style = MaterialTheme.typography.headlineLarge.copy(
-                                fontSize = 48.sp
-                            ),
+                            text = stringResource(R.string.payment_input_placeholder_zero),
+                            style = MaterialTheme.typography.headlineLarge.copy(fontSize = 48.sp),
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFFD1D5DB)
                         )
@@ -601,11 +604,10 @@ fun PaymentInput(
 
 @Composable
 fun GradientButton(
-    text: String,
+    text: String = stringResource(R.string.gradient_button_default_text),
     onClick: () -> Unit
 ) {
     val primaryBlue = Color(0xFF4B548D)
-    val skyBlue = Color(0xFF60A5FA)
 
     Button(
         onClick = onClick,
@@ -613,13 +615,8 @@ fun GradientButton(
             .fillMaxWidth()
             .height(54.dp),
         shape = RoundedCornerShape(14.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = primaryBlue
-        ),
-        elevation = ButtonDefaults.buttonElevation(
-            defaultElevation = 0.dp,
-            pressedElevation = 0.dp
-        )
+        colors = ButtonDefaults.buttonColors(containerColor = primaryBlue),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp)
     ) {
         Text(
             text = text,
@@ -632,16 +629,17 @@ fun GradientButton(
     }
 }
 
-// ============================================
-// ANALYTICS CARD - MODERNIZED
-// ============================================
 
+/* ============================
+   ANALYTICS CARD
+   ============================ */
 @Composable
 fun AnalyticsCard(
     selectedFilter: String,
     onFilterSelected: (String) -> Unit
 ) {
     val primaryBlue = Color(0xFF4B548D)
+    val context = LocalContext.current   // ✅ Fix: added context
 
     Card(
         modifier = Modifier
@@ -652,13 +650,11 @@ fun AnalyticsCard(
                 spotColor = primaryBlue.copy(alpha = 0.1f)
             ),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        )
+        colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
         Column(modifier = Modifier.padding(24.dp)) {
             Text(
-                text = "Analytics",
+                text = stringResource(R.string.analytics_card_title),
                 style = MaterialTheme.typography.titleLarge.copy(
                     fontWeight = FontWeight.Bold,
                     color = primaryBlue
@@ -670,14 +666,14 @@ fun AnalyticsCard(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 FilterChip(
-                    text = "Today",
-                    isSelected = selectedFilter == "Today",
-                    onClick = { onFilterSelected("Today") }
+                    text = stringResource(R.string.analytics_filter_today),
+                    isSelected = selectedFilter == context.getString(R.string.analytics_filter_today),
+                    onClick = { onFilterSelected(context.getString(R.string.analytics_filter_today)) }
                 )
                 FilterChip(
-                    text = "This Week",
-                    isSelected = selectedFilter == "This Week",
-                    onClick = { onFilterSelected("This Week") }
+                    text = stringResource(R.string.analytics_filter_week),
+                    isSelected = selectedFilter == context.getString(R.string.analytics_filter_week),
+                    onClick = { onFilterSelected(context.getString(R.string.analytics_filter_week)) }
                 )
             }
             Spacer(modifier = Modifier.height(24.dp))
@@ -685,4 +681,5 @@ fun AnalyticsCard(
         }
     }
 }
+
 

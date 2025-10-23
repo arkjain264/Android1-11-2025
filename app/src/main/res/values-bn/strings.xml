@@ -1,88 +1,262 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- =========================================================
-         🌐 সাধারণ ও ভাষা
+         🌐 General & Language
          ========================================================= -->
-    <string name="app_name">বাইওসিঙ্ক মার্চেন্ট</string>
+    <string name="app_name">ByoSync মার্চেন্ট</string>
     <string name="change_language">ভাষা পরিবর্তন করুন</string>
-    <string name="language_and_accessibility">ভাষা ও প্রবেশযোগ্যতা</string>
+    <string name="language_and_accessibility">ভাষা ও অ্যাক্সেসিবিলিটি</string>
     <string name="languages_toggle">English / हिन्दी / বাংলা / தமிழ் / मराठी / മലയാളം</string>
 
     <!-- =========================================================
-         👤 ভূমিকা নির্বাচন
+         👤 Role Selection
          ========================================================= -->
     <string name="role_select_title">আপনার ভূমিকা নির্বাচন করুন</string>
     <string name="role_merchant">মার্চেন্ট</string>
-    <string name="role_user">ইউজার</string>
+    <string name="role_user">ব্যবহারকারী</string>
 
     <!-- =========================================================
-         🧾 মার্চেন্ট সম্মতি ও শর্তাবলী
+         🧾 Merchant Consent & Terms
          ========================================================= -->
-    <string name="consent_screen_title">বাইওসিঙ্ক – মার্চেন্ট নিবন্ধন সম্মতি ও শর্তাবলী</string>
-    <string name="consent_welcome_title">বাইওসিঙ্ক মার্চেন্টে স্বাগতম</string>
-    <string name="consent_subtitle">সুরক্ষিত UPI পেমেন্ট গ্রহণ ও তাত্ক্ষণিক নিষ্পত্তির সুবিধা নিন।</string>
+    <string name="consent_screen_title">ByoSync - মার্চেন্ট রেজিস্ট্রেশন সম্মতি ও শর্তাবলী</string>
+    <string name="consent_welcome_title">ByoSync মার্চেন্টদের জন্য স্বাগতম</string>
+    <string name="consent_subtitle">নিরাপদ UPI পেমেন্ট গ্রহণ এবং তাৎক্ষণিক সেটেলমেন্ট দিয়ে শুরু করুন।</string>
 
-    <!-- Section: শুরু করার আগে -->
+    <!-- Section: Before You Begin -->
     <string name="consent_before_begin_title">শুরু করার আগে</string>
-    <string name="consent_before_begin_text">অনুগ্রহ করে আমাদের মার্চেন্টের শর্তাবলী এবং ডাটা সম্মতি পর্যালোচনা করুন এবং গ্রহণ করুন।</string>
+    <string name="consent_before_begin_text">অনুগ্রহ করে আমাদের মার্চেন্ট শর্তাবলী এবং ডেটা সম্মতি পর্যালোচনা করুন এবং গ্রহণ করুন।</string>
 
-    <!-- Section: যোগ্যতা -->
+    <!-- Section: Eligibility -->
     <string name="consent_eligibility_title">যোগ্যতা</string>
-    <string name="consent_eligibility_text">আপনার বয়স অবশ্যই ১৮ বছর বা তার বেশি হতে হবে এবং ব্যবসার পক্ষে কাজ করার অনুমতি থাকতে হবে। আপনি যদি কোনো সংস্থার প্রতিনিধি হন, তবে আপনি আপনার ক্ষমতা দ্বারা অ্যাকাউন্ট নিবন্ধন ও পরিচালনার নিশ্চয়তা দেন।</string>
+    <string name="consent_eligibility_text">আপনাকে অবশ্যই ১৮ বছর বা তার বেশি বয়সী হতে হবে এবং আপনার ব্যবসায়ের পক্ষে কাজ করার অনুমোদন থাকতে হবে। যদি আপনি কোনো সংস্থার প্রতিনিধিত্ব করেন, তাহলে আপনি নিশ্চিত করছেন যে রেজিস্টার এবং অ্যাকাউন্ট পরিচালনা করার আপনার কর্তৃত্ব আছে।</string>
 
-    <!-- Section: আপনি যা সম্মত হন -->
-    <string name="consent_agree_title">আপনি যা সম্মত হন</string>
-    <string name="consent_agree_point1">আপনি ব্যবসার পরিচয়পত্র, PAN, GSTIN এবং ব্যাংক অ্যাকাউন্টের বিবরণ যাচাইয়ের জন্য প্রদান করবেন।</string>
-    <string name="consent_agree_point2">আমরা লেনদেনের তথ্য, নিষ্পত্তি রেকর্ড, চার্জব্যাক এবং ডিভাইস শনাক্তকরণ ডেটা সংগ্রহ ও প্রক্রিয়া করি।</string>
-    <string name="consent_agree_point3">আপনার স্পষ্ট সম্মতির ভিত্তিতে মুখমণ্ডল বায়োমেট্রিক ডেটা ব্যবহার করা হতে পারে মার্চেন্ট পরিচয় যাচাইকরণ, লগইন বা পেমেন্ট অনুমোদনের জন্য।</string>
-    <string name="consent_agree_point4">আপনার মার্চেন্ট তথ্য (ব্যবসার নাম, ঠিকানা, UPI আইডি) গ্রাহকের রসিদে দেখা যেতে পারে।</string>
-    <string name="consent_agree_point5">সমস্ত তথ্য এনক্রিপ্ট করা হয়, শুধুমাত্র ভারতে সংরক্ষিত হয় এবং RBI / NPCI নিরাপত্তা নীতিমালা অনুযায়ী পরিচালিত হয়।</string>
-    <string name="consent_agree_point6">RBI / FIU-IND নিয়ম অনুযায়ী মার্চেন্ট, বায়োমেট্রিক এবং KYC ডেটা ৭ বছর পর্যন্ত সংরক্ষিত থাকবে।</string>
+    <!-- Section: What You Agree To -->
+    <string name="consent_agree_title">আপনি কি বিষয়ে সম্মত হচ্ছেন</string>
+    <string name="consent_agree_point1">আপনি মার্চেন্ট যাচাইকরণের জন্য ব্যবসায়িক পরিচয় নথি, PAN, GSTIN এবং ব্যাংক অ্যাকাউন্টের বিবরণ প্রদান করবেন।</string>
+    <string name="consent_agree_point2">আমরা লেনদেনের ডেটা, সেটেলমেন্ট রেকর্ড, চার্জব্যাক এবং ডিভাইস আইডেন্টিফায়ার সংগ্রহ ও প্রক্রিয়া করি মিলন এবং কমপ্লায়েন্সের জন্য।</string>
+    <string name="consent_agree_point3">আমরা আপনার ফেস বায়োমেট্রিক ডেটা ব্যবহার করতে পারি নিরাপদ মার্চেন্ট পরিচয় যাচাইকরণ, লগইন বা পেমেন্ট অনুমোদনের জন্য, ইউজারদের মতো, আপনার স্পষ্ট সম্মতিতে।</string>
+    <string name="consent_agree_point4">আপনার মার্চেন্ট ডেটা (ব্যবসায়ের নাম, ঠিকানা, UPI ID) গ্রাহক রসিদে প্রদর্শিত হতে পারে।</string>
+    <string name="consent_agree_point5">সমস্ত ডেটা এনক্রিপ্ট করা হয়, শুধুমাত্র ভারতে সংরক্ষিত এবং RBI / NPCI সিকিউরিটি নীতি অনুযায়ী পরিচালিত হয়।</string>
+    <string name="consent_agree_point6">আমরা মার্চেন্ট, বায়োমেট্রিক এবং KYC ডেটা ৭ বছরের জন্য রাখি (RBI / FIU-IND নিয়ম অনুযায়ী)।</string>
 
-    <!-- Section: KYC, বায়োমেট্রিকস ও ঝুঁকি নিয়ন্ত্রণ -->
-    <string name="consent_kyc_title">KYC, বায়োমেট্রিকস ও ঝুঁকি নিয়ন্ত্রণ (আবশ্যক)</string>
-    <string name="consent_kyc_text1">আপনি RBI / PSP নির্দেশিকা অনুযায়ী KYC অনবোর্ডিং, মুখমণ্ডল-ভিত্তিক পরিচয় যাচাইকরণ, লেনদেন পর্যবেক্ষণ এবং ঝুঁকি পর্যালোচনার জন্য সম্মতি দিচ্ছেন।</string>
-    <string name="consent_kyc_text2">ঝুঁকি সংকেত, প্রতারণা সন্দেহ, বা নিয়ন্ত্রক পর্যালোচনার ক্ষেত্রে বাইওসিঙ্ক নিষ্পত্তি স্থগিত বা পর্যালোচনা করতে পারে।</string>
-    <string name="consent_kyc_text3">সম্মতি প্রত্যাখ্যান বা প্রত্যাহার করলে আপনার মার্চেন্ট অ্যাকাউন্ট স্থগিত বা বন্ধ হয়ে যাবে এবং বায়োমেট্রিক প্রমাণীকরণ অক্ষম হবে।</string>
+    <!-- Section: KYC, Biometrics & Risk Controls -->
+    <string name="consent_kyc_title">KYC, বায়োমেট্রিক্স ও রিস্ক কন্ট্রোল (বাধ্যতামূলক)</string>
+    <string name="consent_kyc_text1">আপনি KYC অনবোর্ডিং, ফেস-ভিত্তিক পরিচয় যাচাইকরণ, লেনদেন মনিটরিং এবং RBI / PSP গাইডলাইন অনুযায়ী রিস্ক পর্যালোচনায় সম্মতি দিচ্ছেন।</string>
+    <string name="consent_kyc_text2">ByoSync রিস্ক ফ্ল্যাগ, জালিয়াতির সন্দেহ বা নিয়ন্ত্রক পরীক্ষার ক্ষেত্রে সেটেলমেন্ট আটকাতে বা পর্যালোচনা করতে পারে।</string>
+    <string name="consent_kyc_text3">সম্মতি প্রত্যাখ্যান বা প্রত্যাহার করলে আপনার মার্চেন্ট অ্যাকাউন্ট সাসপেন্ড বা বন্ধ হবে এবং বায়োমেট্রিক অথেন্টিকেশন নিষ্ক্রিয় হবে।</string>
 
-    <!-- Section: নিষ্পত্তি চক্র -->
-    <string name="consent_settlement_title">নিষ্পত্তি চক্র</string>
-    <string name="consent_settlement_text1">মানক পেআউট: T+1 ব্যাংকিং দিন (ব্যবসা দিনের শেষে পরবর্তী দিন)।</string>
-    <string name="consent_settlement_text2">ব্যতিক্রম (যেমন ব্যাংক ছুটি, সার্ভিস ডাউনটাইম বা ঝুঁকি পর্যালোচনা) আপনার ড্যাশবোর্ডে কারণ ও আনুমানিক সময়সহ প্রদর্শিত হবে।</string>
+    <!-- Section: Settlement Cycle -->
+    <string name="consent_settlement_title">সেটেলমেন্ট সাইকেল</string>
+    <string name="consent_settlement_text1">স্ট্যান্ডার্ড পেআউট: T+1 ব্যাংকিং দিন (ব্যবসায়িক দিন শেষের পরে)।</string>
+    <string name="consent_settlement_text2">ব্যতিক্রম (যেমন, ব্যাংক ছুটির দিন, ডাউনটাইম বা রিস্ক রিভিউ) আপনার ড্যাশবোর্ডে কারণ এবং ETA সহ দেখানো হবে।</string>
 
-    <!-- Section: আপনার অধিকার ও রক্ষণ -->
-    <string name="consent_rights_title">আপনার অধিকার ও রক্ষণ</string>
-    <string name="consent_rights_text1">আপনি যেকোনও সময় আপনার মার্চেন্ট তথ্য দেখার বা সংশোধন করার অধিকার রাখেন।</string>
-    <string name="consent_rights_text2">ডেটা ৭ বছর সংরক্ষিত থাকবে, তারপর DPDP মান অনুযায়ী মুছে ফেলা বা অজ্ঞাতকরণ করা হবে।</string>
-    <string name="consent_rights_text3">অ্যাকাউন্ট বন্ধের পরেও আপনি আইনগত প্রয়োজনীয়তার শর্তে ডেটা মুছে ফেলার অনুরোধ করতে পারেন।</string>
+    <!-- Section: Your Rights & Retention -->
+    <string name="consent_rights_title">আপনার অধিকার ও ধারণকাল</string>
+    <string name="consent_rights_text1">আপনি যেকোনো সময় আপনার মার্চেন্ট ডেটা অ্যাক্সেস বা সংশোধন করতে পারবেন।</string>
+    <string name="consent_rights_text2">ডেটা ৭ বছরের জন্য রাখা হবে, তারপর DPDP কমপ্লায়েন্স অনুযায়ী মুছে ফেলা বা বেনামী করা হবে।</string>
+    <string name="consent_rights_text3">আপনি অ্যাকাউন্ট বন্ধ করার পরে ডিলিট করার অনুরোধ করতে পারবেন, আইনি ধারণের প্রয়োজনীয়তা সাপেক্ষে।</string>
 
-    <!-- Section: দায়বদ্ধতা ও সম্মতি -->
-    <string name="consent_liability_title">দায়বদ্ধতা ও সম্মতি</string>
-    <string name="consent_liability_text1">আপনার ডিভাইস ও নেটওয়ার্ক নিরাপত্তার দায় আপনার।</string>
-    <string name="consent_liability_text2">আপনার পক্ষ থেকে কোন প্রতারণা বা অপব্যবহারের দায় আপনার উপরই বর্তাবে।</string>
-    <string name="consent_liability_text3">ভুল তথ্য প্রদান বা নিয়মভঙ্গের ফলে বাইওসিঙ্কের যেকোনো ক্ষতির জন্য আপনি দায়ী থাকবেন।</string>
-    <string name="consent_liability_text4">বিরোধের ক্ষেত্রে দিল্লি অঞ্চলের অধিক্ষেত্র প্রযোজ্য হবে বা RBI/NPCI কাঠামোর অধীনে নিষ্পত্তি করা হবে।</string>
+    <!-- Section: Liability & Compliance -->
+    <string name="consent_liability_title">দায়িত্ব ও কমপ্লায়েন্স</string>
+    <string name="consent_liability_text1">আপনি ডিভাইস এবং নেটওয়ার্ক সিকিউরিটির জন্য দায়ী।</string>
+    <string name="consent_liability_text2">আপনার পক্ষ থেকে জালিয়াতি বা অপব্যবহার আপনার দায়িত্ব।</string>
+    <string name="consent_liability_text3">মিথ্যা ডেটা বা লঙ্ঘনের কারণে যেকোনো ক্ষতি বা জরিমানার জন্য আপনি ByoSync কে ক্ষতিপূরণ দেবেন।</string>
+    <string name="consent_liability_text4">বিরোধগুলো দিল্লি এখতিয়ার দ্বারা পরিচালিত হয় বা প্রযোজ্য ক্ষেত্রে RBI/NPCI ফ্রেমওয়ার্কের অধীনে সমাধান হয়।</string>
 
-    <!-- Section: সেবা প্রদানের জন্য যা প্রয়োজন -->
-    <string name="consent_processing_title">সেবা প্রদানের জন্য যা প্রয়োজন</string>
-    <string name="consent_processing_text1">নিরাপদ মার্চেন্ট লগইন, নিষ্পত্তি এবং সম্মতি যাচাই সক্রিয় করতে বাইওসিঙ্ককে আপনার নিম্নলিখিত তথ্য প্রক্রিয়া করতে হবে:</string>
-    <string name="consent_processing_text2">• মুখমণ্ডল বায়োমেট্রিক তথ্য (পরিচয় যাচাইয়ের জন্য)</string>
-    <string name="consent_processing_text3">• KYC ও আর্থিক তথ্য (সম্মতির জন্য)</string>
-    <string name="consent_processing_text4">• ডিভাইস ও লেনদেন সংক্রান্ত তথ্য</string>
-    <string name="consent_processing_text5">এই প্রক্রিয়া ছাড়া আমরা আপনাকে অনবোর্ড করতে বা মার্চেন্ট সেবা প্রদান করতে পারব না।</string>
-    <string name="consent_processing_footer">আমরা আপনার মুখমণ্ডল বায়োমেট্রিক, KYC এবং ব্যবসার তথ্য যাচাই ও নিরাপত্তার উদ্দেশ্যে প্রক্রিয়া করি। তথ্য ৭ বছর পর্যন্ত ভারতে সংরক্ষিত থাকবে। আপনি যেকোনও সময় তথ্য সংশোধন বা মুছে ফেলতে পারেন। সম্মতি প্রত্যাহার করলে আপনার মার্চেন্ট অ্যাক্সেস নিষ্ক্রিয় হবে। সহায়তা: privacy@byosync.com</string>
+    <!-- Section: What We Need to Provide the Service -->
+    <string name="consent_processing_title">সেবা প্রদানের জন্য আমাদের যা প্রয়োজন</string>
+    <string name="consent_processing_text1">নিরাপদ মার্চেন্ট লগইন, সেটেলমেন্ট এবং কমপ্লায়েন্স যাচাইকরণ সক্ষম করতে, ByoSync অবশ্যই আপনার এগুলো প্রক্রিয়া করবে:</string>
+    <string name="consent_processing_text2">• ফেস বায়োমেট্রিক ডেটা (পরিচয় যাচাইকরণের জন্য)</string>
+    <string name="consent_processing_text3">• KYC এবং আর্থিক ডেটা (কমপ্লায়েন্সের জন্য)</string>
+    <string name="consent_processing_text4">• ডিভাইস এবং লেনদেনের তথ্য</string>
+    <string name="consent_processing_text5">এই প্রক্রিয়াকরণ ছাড়া, আমরা অনবোর্ড বা মার্চেন্ট সেবা প্রদান করতে পারব না।</string>
+    <string name="consent_processing_footer">আমরা ফেস বায়োমেট্রিক্স, KYC এবং ব্যবসায়িক ডেটা প্রক্রিয়া করি আপনার মার্চেন্ট অ্যাকাউন্ট যাচাই এবং সুরক্ষিত করতে। ডেটা ভারতে ৭ বছর থাকে। আপনি যেকোনো সময় ডেটা সংশোধন বা মুছতে পারবেন। সম্মতি প্রত্যাহার করলে আপনার মার্চেন্ট অ্যাক্সেস নিষ্ক্রিয় হবে। সহায়তা: privacy@byosync.com</string>
 
-    <!-- Section: স্থানীয়করণ ও সহায়তা -->
+    <!-- Section: Localization & Support -->
     <string name="consent_support_title">স্থানীয়করণ ও সহায়তা</string>
-    <string name="consent_support_text1">সব মার্চেন্ট, বায়োমেট্রিক ও KYC তথ্য শুধুমাত্র ভারতে সংরক্ষিত ও প্রক্রিয়াকৃত হয়।</string>
+    <string name="consent_support_text1">সমস্ত মার্চেন্ট, বায়োমেট্রিক এবং KYC ডেটা শুধুমাত্র ভারতে সংরক্ষণ এবং প্রক্রিয়া করা হয়।</string>
     <string name="consent_support_text2">সহায়তা: privacy@byosync.com</string>
-    <string name="consent_support_text3">ঠিকানা: ৫৫, এনআরআই কমপ্লেক্স, জি.কে.-VI, দিল্লি ১১০০৪৮</string>
+    <string name="consent_support_text3">ঠিকানা: 55, NRI Complex, GK-VI, Delhi 110048</string>
 
-    <!-- Section: স্পষ্ট সম্মতি -->
-    <string name="consent_explicit_title">স্পষ্ট সম্মতি (অগ্রসর হতে প্রয়োজনীয়)</string>
-    <string name="consent_explicit_text">আমি ১৮ বছর বা তার বেশি বয়সের এবং আমার ব্যবসার পক্ষে কাজ করার অনুমোদিত প্রতিনিধি। আমি বাইওসিঙ্ককে আমার মুখমণ্ডল বায়োমেট্রিক তথ্য পরিচয় যাচাইয়ের জন্য এবং আমার ব্যবসা, আর্থিক ও KYC তথ্য অনবোর্ডিং, নিষ্পত্তি ও সম্মতি উদ্দেশ্যে প্রক্রিয়া করার স্পষ্ট সম্মতি দিচ্ছি। আমি বুঝতে পারছি যে আমার তথ্য নিয়মানুযায়ী ভারতে ৭ বছর সংরক্ষিত থাকবে এবং সম্মতি প্রত্যাহার করলে আমার মার্চেন্ট অ্যাকাউন্ট নিষ্ক্রিয় হবে।</string>
-    <string name="consent_checkbox_text">আমি নিশ্চিত করছি যে আমার বয়স ১৮ বা তার বেশি, আমি এই ব্যবসার জন্য অনুমোদিত, এবং বাইওসিঙ্ক মার্চেন্ট শর্তাবলী ও ডাটা সম্মতিতে সম্মত আছি।</string>
+    <!-- Section: Explicit Consent -->
+    <string name="consent_explicit_title">স্পষ্ট সম্মতি (চালিয়ে যেতে প্রয়োজন)</string>
+    <string name="consent_explicit_text">আমি ১৮ বছর বা তার বেশি বয়সী, আমার ব্যবসায়ের পক্ষে কাজ করার অনুমোদিত, এবং আমি ByoSync কে আমার বায়োমেট্রিক (ফেস) ডেটা পরিচয় যাচাইকরণের জন্য এবং আমার ব্যবসায়িক, আর্থিক এবং KYC ডেটা অনবোর্ডিং, সেটেলমেন্ট এবং ভারতীয় আইনের অধীনে কমপ্লায়েন্সের জন্য প্রক্রিয়া করার স্পষ্ট সম্মতি দিচ্ছি। আমি বুঝতে পারছি যে আমার ডেটা নিয়ন্ত্রণের প্রয়োজন অনুযায়ী ভারতে ৭ বছরের জন্য সংরক্ষিত হবে, এবং সম্মতি প্রত্যাহার করলে আমার মার্চেন্ট অ্যাকাউন্ট নিষ্ক্রিয় হবে।</string>
+    <string name="consent_checkbox_text">আমি নিশ্চিত করছি যে আমি ১৮ বছর বা তার বেশি বয়সী, এই ব্যবসায়ের জন্য অনুমোদিত, এবং ByoSync মার্চেন্ট শর্তাবলী ও ডেটা সম্মতিতে সম্মত।</string>
 
-    <!-- বোতাম -->
+    <!-- Buttons -->
     <string name="consent_accept">গ্রহণ করুন ও চালিয়ে যান</string>
-    <string name="consent_decline">প্রত্যাখ্যান করুন</string>
+    <string name="consent_decline">প্রত্যাখ্যান</string>
+
+    <!-- =========================================================
+         🔐 Authentication & Registration Screens
+         ========================================================= -->
+
+    <!-- Auth Screen -->
+    <string name="auth_welcome_to">স্বাগতম</string>
+    <string name="auth_app_name">ByoSync-এ</string>
+    <string name="auth_get_started">শুরু করুন</string>
+    <string name="auth_choose_continue">কীভাবে চালিয়ে যেতে চান তা বেছে নিন</string>
+    <string name="auth_login_button">লগইন</string>
+    <string name="auth_register_button">রেজিস্টার</string>
+
+    <!-- Camera Login Screen -->
+    <string name="camera_login_back_button">← পিছনে</string>
+    <string name="camera_login_title">ফেস স্ক্যান লগইন</string>
+    <string name="camera_login_subtitle">ফ্রেমের সাথে আপনার মুখ সারিবদ্ধ করুন</string>
+    <string name="camera_login_enter_name_label">নাম লিখুন</string>
+    <string name="camera_login_empty_name_toast">অনুগ্রহ করে আপনার নাম লিখুন</string>
+    <string name="camera_login_success_toast">লগইন সফল হয়েছে</string>
+
+    <!-- Login Section (permission) -->
+    <string name="login_permission_title">ক্যামেরা অ্যাক্সেস প্রয়োজন</string>
+    <string name="login_permission_description">নিরাপদ লগইনের জন্য আপনার মুখ স্ক্যান করতে আমাদের ক্যামেরা অ্যাক্সেস প্রয়োজন। চালিয়ে যেতে অনুগ্রহ করে অনুমতি দিন।</string>
+    <string name="login_permission_grant_button">অনুমতি দিন</string>
+    <string name="login_permission_go_back_button">ফিরে যান</string>
+
+    <!-- Register Form -->
+    <string name="register_form_title">মার্চেন্ট রেজিস্ট্রেশন</string>
+    <string name="register_form_subtitle">আপনার ব্যবসায় এবং ব্যক্তিগত বিবরণ পূরণ করুন</string>
+    <string name="register_form_business_info_title">ব্যবসায়িক তথ্য</string>
+    <string name="register_form_merchant_name_label">মার্চেন্টের নাম *</string>
+    <string name="register_form_gst_number_label">GST নম্বর *</string>
+    <string name="register_form_personal_info_title">ব্যক্তিগত তথ্য</string>
+    <string name="register_form_first_name_label">প্রথম নাম *</string>
+    <string name="register_form_last_name_label">শেষ নাম *</string>
+    <string name="register_form_email_label">ইমেইল *</string>
+    <string name="register_form_phone_verified_label">ফোন নম্বর (যাচাইকৃত)</string>
+    <string name="register_form_address_title">ব্যবসায়ের ঠিকানা</string>
+    <string name="register_form_address1_label">ঠিকানা লাইন ১ *</string>
+    <string name="register_form_address2_label">ঠিকানা লাইন ২ (ঐচ্ছিক)</string>
+    <string name="register_form_city_label">শহর *</string>
+    <string name="register_form_state_label">রাজ্য *</string>
+    <string name="register_form_pincode_label">পিনকোড *</string>
+    <string name="register_form_button_text">রেজিস্টার করুন</string>
+    <string name="register_form_success_toast">মার্চেন্ট সফলভাবে রেজিস্টার হয়েছে!</string>
+
+    <!-- =========================================================
+     🔢 OTP Verification Screen
+     ========================================================= -->
+    <string name="otp_screen_back_button">← পিছনে</string>
+    <string name="otp_screen_title_phone_verification">ফোন যাচাইকরণ</string>
+    <string name="otp_screen_title_enter_otp">OTP লিখুন</string>
+    <string name="otp_screen_subtitle_request">আমরা আপনাকে একটি যাচাইকরণ কোড পাঠাব</string>
+    <string name="otp_screen_subtitle_verify">আপনার ফোনে পাঠানো ৬-ডিজিটের কোড লিখুন</string>
+    <string name="otp_screen_label_phone_number">ফোন নম্বর</string>
+    <string name="otp_screen_placeholder_phone_number">১০-ডিজিট নম্বর লিখুন</string>
+    <string name="otp_screen_label_verification_code">যাচাইকরণ কোড</string>
+    <string name="otp_screen_placeholder_verification_code">000000</string>
+    <string name="otp_screen_button_send_otp">OTP পাঠান</string>
+    <string name="otp_screen_button_verify_code">কোড যাচাই করুন</string>
+
+    <!-- =========================================================
+     🧠 Face Registration Screen
+     ========================================================= -->
+    <string name="face_registration_proceed_button">ড্যাশবোর্ডে যান</string>
+
+    <!-- =========================================================
+         🏠 Home Screen
+         ========================================================= -->
+    <string name="home_app_name">ByoSync</string>
+    <string name="home_notifications_content_description">নোটিফিকেশন</string>
+    <string name="home_notifications_badge_count">৩</string>
+    <string name="home_logged_out_toast">সফলভাবে লগআউট হয়েছে</string>
+
+    <!-- =========================================================
+         📋 Drawer (Sidebar)
+         ========================================================= -->
+    <string name="drawer_profile_title">প্রোফাইল</string>
+    <string name="drawer_profile_subtitle">আপনার অ্যাকাউন্ট পরিচালনা করুন</string>
+    <string name="drawer_linked_devices_title">লিংকড ডিভাইস</string>
+    <string name="drawer_linked_devices_subtitle">আপনার ডিভাইস পরিচালনা করুন</string>
+    <string name="drawer_logout_title">লগআউট</string>
+    <string name="drawer_logout_loading_title">লগআউট হচ্ছে...</string>
+    <string name="drawer_logout_subtitle">অ্যাকাউন্ট থেকে সাইন আউট করুন</string>
+    <string name="drawer_version_label">ভার্সন 1.0.0</string>
+    <string name="drawer_default_merchant_name">মার্চেন্ট</string>
+    <string name="drawer_default_email">—</string>
+    <string name="drawer_profile_icon_description">প্রোফাইল</string>
+    <string name="drawer_menu_icon_description">মেনু</string>
+
+    <!-- =========================================================
+         💰 Payment Card
+         ========================================================= -->
+    <string name="payment_card_title">পরিমাণ লিখুন</string>
+    <string name="payment_card_button">স্ক্যান করতে যান</string>
+    <string name="payment_input_currency_symbol">₹</string>
+    <string name="payment_input_placeholder">0</string>
+
+    <!-- =========================================================
+         📊 Analytics Card
+         ========================================================= -->
+    <string name="analytics_card_title">অ্যানালিটিক্স</string>
+    <string name="analytics_filter_today">আজ</string>
+    <string name="analytics_filter_week">এই সপ্তাহে</string>
+
+    <!-- =========================================================
+         ⚠️ Common Toasts / Messages
+         ========================================================= -->
+    <string name="toast_logout_success">সফলভাবে লগআউট হয়েছে</string>
+
+    <!-- =========================================================
+     📊 Chart & Filter Components
+     ========================================================= -->
+    <string name="chart_total_earnings_label">মোট আয়</string>
+    <string name="chart_currency_symbol">₹</string>
+    <string name="chart_day_mon">সোম</string>
+    <string name="chart_day_tue">মঙ্গল</string>
+    <string name="chart_day_wed">বুধ</string>
+    <string name="chart_day_thu">বৃহঃ</string>
+    <string name="chart_day_fri">শুক্র</string>
+    <string name="chart_day_sat">শনি</string>
+    <string name="chart_day_sun">রবি</string>
+
+    <!-- =========================================================
+     💵 Payment Input & Gradient Button
+     ========================================================= -->
+    <string name="payment_input_placeholder_zero">0</string>
+    <string name="gradient_button_default_text">চালিয়ে যান</string>
+
+    <!-- =========================================================
+         🧾 Profile Screen
+         ========================================================= -->
+    <string name="profile_screen_title">আমার প্রোফাইল</string>
+    <string name="profile_section_personal_details">ব্যক্তিগত বিবরণ</string>
+    <string name="profile_section_business_info">ব্যবসায়িক তথ্য</string>
+
+    <string name="profile_button_edit">এডিট করুন</string>
+    <string name="profile_button_cancel">বাতিল</string>
+    <string name="profile_button_save_changes">পরিবর্তন সেভ করুন</string>
+    <string name="profile_button_verify_email">ইমেইল যাচাই করুন</string>
+
+    <string name="profile_label_first_name">প্রথম নাম</string>
+    <string name="profile_label_last_name">শেষ নাম</string>
+    <string name="profile_label_email">ইমেইল</string>
+    <string name="profile_label_merchant_name">মার্চেন্টের নাম</string>
+    <string name="profile_label_gst_number">GST নম্বর</string>
+    <string name="profile_label_address">ঠিকানা</string>
+
+    <string name="profile_status_email_verified">ইমেইল যাচাইকৃত</string>
+    <string name="profile_status_email_not_verified">ইমেইল যাচাই হয়নি</string>
+
+    <string name="profile_loading_message">লোড হচ্ছে...</string>
+    <string name="profile_error_generic">কিছু একটা সমস্যা হয়েছে</string>
+    <string name="profile_error_icon_description">ত্রুটি আইকন</string>
+    <string name="profile_uploading_photo">ফটো আপলোড হচ্ছে...</string>
+
+    <!-- =========================================================
+     🧾 Profile Screen – OTP Dialog
+     ========================================================= -->
+    <string name="profile_verify_email_title">ইমেইল যাচাই করুন</string>
+    <string name="profile_otp_instruction">আপনার ইমেইলে পাঠানো ৬-ডিজিটের OTP লিখুন।</string>
+    <string name="profile_otp_label">OTP লিখুন</string>
+    <string name="profile_verify_button">যাচাই করুন</string>
+    <string name="profile_cancel_button">বাতিল</string>
+
+    <!-- =========================================================
+     🌐 Language Selection
+     ========================================================= -->
+    <string name="language_dialog_title">ভাষা নির্বাচন করুন</string>
+    <string name="language_dialog_close">বন্ধ করুন</string>
+    <string name="language_button_description">ভাষা পরিবর্তন করুন</string>
+
 </resources>

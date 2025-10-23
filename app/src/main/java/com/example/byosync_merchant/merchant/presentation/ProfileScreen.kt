@@ -4,21 +4,17 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBalance
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Store
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -29,17 +25,17 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.os.LocaleListCompat
 import androidx.navigation.NavController
 import coil.compose.rememberAsyncImagePainter
 import com.example.byosync_merchant.R
-import com.example.byosync_merchant.merchant.ViewModels.MerchantProfileDataState
-import com.example.byosync_merchant.merchant.ViewModels.MerchantProfileUpdateViewModel
-import com.example.byosync_merchant.merchant.ViewModels.MerchantProfileViewModel
-import com.example.byosync_merchant.merchant.ViewModels.ProfileUpdateState
+import com.example.byosync_merchant.common.utils.LocaleManager
+import com.example.byosync_merchant.merchant.ViewModels.*
 import com.google.accompanist.swiperefresh.SwipeRefresh
 import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 import kotlinx.coroutines.delay
@@ -53,28 +49,25 @@ fun ProfileScreen(
 ) {
     val userState by merchantProfileViewModel.userState.collectAsState()
     val updateState by merchantProfileUpdateViewModel.updateState.collectAsState()
-
     val context = LocalContext.current
+
     var profileUri by remember { mutableStateOf<Uri?>(null) }
     var showOtpDialog by remember { mutableStateOf(false) }
     var otpInput by remember { mutableStateOf("") }
     val isUploading = updateState is ProfileUpdateState.Uploading
 
-    // Image picker
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent(),
         onResult = { uri -> profileUri = uri }
     )
 
-    // ✅ Observe profile update results
     LaunchedEffect(updateState) {
         when (val state = updateState) {
             is ProfileUpdateState.Uploading -> {
-                Toast.makeText(context, "Uploading photo...", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.profile_uploading_photo), Toast.LENGTH_SHORT).show()
             }
             is ProfileUpdateState.Success -> {
                 Toast.makeText(context, state.message, Toast.LENGTH_SHORT).show()
-                // ✅ Refresh shared merchant profile to reflect updates in drawer
                 merchantProfileViewModel.fetchUserData()
                 merchantProfileUpdateViewModel.resetState()
             }
@@ -101,7 +94,6 @@ fun ProfileScreen(
             var emailVerified by remember { mutableStateOf(user.emailVerified) }
             var isEditing by remember { mutableStateOf(false) }
 
-            // ✅ Trigger upload if image picked
             if (profileUri != null) {
                 merchantProfileUpdateViewModel.uploadProfileImageAndUpdate(context, profileUri!!)
                 profileUri = null
@@ -185,7 +177,6 @@ private fun ProfileContent(
     val scope = rememberCoroutineScope()
     var isRefreshing by remember { mutableStateOf(false) }
     val refreshState = rememberSwipeRefreshState(isRefreshing)
-
     val skyBlue = Color(0xFF60A5FA)
     val deepSkyBlue = Color(0xFF3B82F6)
 
@@ -208,22 +199,14 @@ private fun ProfileContent(
                 .verticalScroll(rememberScrollState())
         ) {
             HeaderSection(navController)
-            ProfilePhotoSection(
-                profilePicUrl = profilePicUrl,
-                onPickImage = onPickImage,
-                isUploading = isUploading
-            )
+            ProfilePhotoSection(profilePicUrl, onPickImage, isUploading)
 
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp)
                     .offset(y = (-30).dp)
-                    .shadow(
-                        elevation = 12.dp,
-                        shape = RoundedCornerShape(24.dp),
-                        spotColor = skyBlue.copy(alpha = 0.2f)
-                    ),
+                    .shadow(12.dp, RoundedCornerShape(24.dp)),
                 shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White)
             ) {
@@ -233,7 +216,7 @@ private fun ProfileContent(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            "Personal Details",
+                            text = stringResource(R.string.profile_section_personal_details),
                             fontWeight = FontWeight.Bold,
                             fontSize = 22.sp,
                             color = deepSkyBlue,
@@ -243,14 +226,11 @@ private fun ProfileContent(
                             onClick = onEditToggle,
                             modifier = Modifier
                                 .size(40.dp)
-                                .background(
-                                    color = Color(0xFFEFF6FF),
-                                    shape = RoundedCornerShape(10.dp)
-                                )
+                                .background(Color(0xFFEFF6FF), RoundedCornerShape(10.dp))
                         ) {
                             Icon(
                                 Icons.Default.Edit,
-                                contentDescription = "Edit",
+                                contentDescription = stringResource(R.string.profile_button_edit),
                                 tint = skyBlue,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -258,42 +238,15 @@ private fun ProfileContent(
                     }
 
                     Spacer(Modifier.height(20.dp))
-
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        ModernTextField(
-                            value = firstName,
-                            onValueChange = onFirstNameChange,
-                            label = "First Name",
-                            modifier = Modifier.weight(1f),
-                            enabled = isEditing
-                        )
-                        ModernTextField(
-                            value = lastName,
-                            onValueChange = onLastNameChange,
-                            label = "Last Name",
-                            modifier = Modifier.weight(1f),
-                            enabled = isEditing
-                        )
+                        ModernTextField(firstName, onFirstNameChange, stringResource(R.string.profile_label_first_name), Modifier.weight(1f), isEditing)
+                        ModernTextField(lastName, onLastNameChange, stringResource(R.string.profile_label_last_name), Modifier.weight(1f), isEditing)
                     }
 
                     Spacer(Modifier.height(16.dp))
-
                     ModernTextField(
-                        value = email,
-                        onValueChange = onEmailChange,
-                        label = "Email",
-                        modifier = Modifier.fillMaxWidth(),
-                        enabled = isEditing,
-                        trailingIcon = {
-                            if (emailVerified) {
-                                Icon(
-                                    Icons.Default.CheckCircle,
-                                    contentDescription = "Verified",
-                                    tint = Color(0xFF10B981),
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
+                        email, onEmailChange, stringResource(R.string.profile_label_email),
+                        Modifier.fillMaxWidth(), isEditing
                     )
 
                     Spacer(Modifier.height(6.dp))
@@ -302,39 +255,24 @@ private fun ProfileContent(
                     if (isEditing) {
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 20.dp)
+                            modifier = Modifier.fillMaxWidth().padding(top = 20.dp)
                         ) {
                             OutlinedButton(
                                 onClick = onCancelEdit,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(48.dp),
+                                modifier = Modifier.weight(1f).height(48.dp),
                                 shape = RoundedCornerShape(12.dp),
-                                colors = ButtonDefaults.outlinedButtonColors(
-                                    contentColor = skyBlue
-                                ),
-                                border = androidx.compose.foundation.BorderStroke(
-                                    2.dp,
-                                    skyBlue
-                                )
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = skyBlue)
                             ) {
-                                Text("Cancel", fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(R.string.profile_button_cancel), fontWeight = FontWeight.SemiBold)
                             }
 
                             Button(
                                 onClick = onSaveChanges,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(48.dp),
+                                modifier = Modifier.weight(1f).height(48.dp),
                                 shape = RoundedCornerShape(12.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = skyBlue
-                                ),
-                                elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
+                                colors = ButtonDefaults.buttonColors(containerColor = skyBlue)
                             ) {
-                                Text("Save Changes", color = Color.White, fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(R.string.profile_button_save_changes), color = Color.White, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -343,21 +281,13 @@ private fun ProfileContent(
                         Spacer(Modifier.height(16.dp))
                         Button(
                             onClick = onSendOtp,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp),
+                            modifier = Modifier.fillMaxWidth().height(48.dp),
                             shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFBBF24)),
-                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFBBF24))
                         ) {
-                            Icon(
-                                Icons.Default.Warning,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(18.dp)
-                            )
+                            Icon(Icons.Default.Warning, null, tint = Color.White, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Verify Email Address", color = Color.White, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.profile_button_verify_email), color = Color.White, fontWeight = FontWeight.SemiBold)
                         }
                     }
 
@@ -365,25 +295,21 @@ private fun ProfileContent(
                     Divider(color = Color(0xFFE5E7EB))
                     Spacer(Modifier.height(24.dp))
 
-                    Text(
-                        "Business Information",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 18.sp,
-                        color = deepSkyBlue
-                    )
+                    Text(stringResource(R.string.profile_section_business_info), fontWeight = FontWeight.Bold, fontSize = 18.sp, color = deepSkyBlue)
                     Spacer(Modifier.height(16.dp))
 
-                    InfoCard("Merchant Name", merchantName, Icons.Default.Store)
+                    InfoCard(stringResource(R.string.profile_label_merchant_name), merchantName, Icons.Default.Store)
                     Spacer(Modifier.height(12.dp))
-                    InfoCard("GST Number", gstNumber, Icons.Default.AccountBalance)
+                    InfoCard(stringResource(R.string.profile_label_gst_number), gstNumber, Icons.Default.AccountBalance)
                     Spacer(Modifier.height(12.dp))
-                    InfoCard("Address", address, Icons.Default.LocationOn)
+                    InfoCard(stringResource(R.string.profile_label_address), address, Icons.Default.LocationOn)
                 }
             }
             Spacer(Modifier.height(40.dp))
         }
     }
 }
+
 
 @Composable
 private fun ModernTextField(
@@ -424,6 +350,20 @@ private fun ModernTextField(
 
 @Composable
 private fun HeaderSection(navController: NavController) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    var showLangDialog by remember { mutableStateOf(false) }
+
+    val languages = listOf(
+        "English" to "en",
+        "हिन्दी" to "hi",
+        "বাংলা" to "bn",
+        "தமிழ்" to "ta",
+        "मराठी" to "mr",
+        "മലയാളം" to "ml"
+    )
+
     val skyBlue = Color(0xFF60A5FA)
     val lightSkyBlue = Color(0xFF93C5FD)
 
@@ -437,32 +377,85 @@ private fun HeaderSection(navController: NavController) {
             )
             .padding(vertical = 50.dp, horizontal = 20.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(
-                onClick = { navController.popBackStack() },
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(
-                        Color.White.copy(alpha = 0.3f),
-                        shape = RoundedCornerShape(10.dp)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            // 🔙 Back button
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(
+                    onClick = { navController.popBackStack() },
+                    modifier = Modifier
+                        .size(40.dp)
+                        .background(
+                            Color.White.copy(alpha = 0.3f),
+                            shape = RoundedCornerShape(10.dp)
+                        )
+                ) {
+                    Icon(
+                        Icons.Default.ArrowBack,
+                        contentDescription = stringResource(R.string.profile_screen_title),
+                        tint = Color.White
                     )
-            ) {
+                }
+
+                Text(
+                    text = stringResource(R.string.profile_screen_title),
+                    color = Color.White,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(start = 12.dp)
+                )
+            }
+
+            // 🌐 Language Button
+            IconButton(onClick = { showLangDialog = true }) {
                 Icon(
-                    Icons.Default.ArrowBack,
-                    contentDescription = "Back",
+                    imageVector = Icons.Default.Language,
+                    contentDescription = stringResource(R.string.language_button_description),
                     tint = Color.White
                 )
             }
-            Text(
-                text = "My Profile",
-                color = Color.White,
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(start = 12.dp)
-            )
         }
     }
+
+    // 🌐 Language Selection Dialog
+    if (showLangDialog) {
+        AlertDialog(
+            onDismissRequest = { showLangDialog = false },
+            title = { Text(stringResource(R.string.language_dialog_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    languages.forEach { (name, code) ->
+                        Text(
+                            text = name,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    scope.launch {
+                                        LocaleManager.saveLanguage(context, code)
+                                        AppCompatDelegate.setApplicationLocales(
+                                            LocaleListCompat.forLanguageTags(code)
+                                        )
+                                    }
+                                    showLangDialog = false
+                                }
+                                .padding(8.dp),
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showLangDialog = false }) {
+                    Text(stringResource(R.string.language_dialog_close))
+                }
+            }
+        )
+    }
 }
+
 
 @Composable
 private fun ProfilePhotoSection(
@@ -692,7 +685,7 @@ private fun OtpDialog(
         containerColor = Color.White,
         title = {
             Text(
-                "Verify Email",
+                text = stringResource(R.string.profile_verify_email_title),
                 fontWeight = FontWeight.Bold,
                 fontSize = 20.sp,
                 color = skyBlue
@@ -701,7 +694,7 @@ private fun OtpDialog(
         text = {
             Column {
                 Text(
-                    "Enter the 6-digit OTP sent to your email.",
+                    text = stringResource(R.string.profile_otp_instruction),
                     color = Color(0xFF6B7280),
                     fontSize = 14.sp
                 )
@@ -709,7 +702,7 @@ private fun OtpDialog(
                 OutlinedTextField(
                     value = otpInput,
                     onValueChange = onOtpChange,
-                    label = { Text("Enter OTP") },
+                    label = { Text(stringResource(R.string.profile_otp_label)) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -732,12 +725,20 @@ private fun OtpDialog(
                     defaultElevation = 0.dp
                 )
             ) {
-                Text("Verify", color = Color.White, fontWeight = FontWeight.SemiBold)
+                Text(
+                    text = stringResource(R.string.profile_verify_button),
+                    color = Color.White,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = Color(0xFF6B7280), fontWeight = FontWeight.Medium)
+                Text(
+                    text = stringResource(R.string.profile_cancel_button),
+                    color = Color(0xFF6B7280),
+                    fontWeight = FontWeight.Medium
+                )
             }
         }
     )

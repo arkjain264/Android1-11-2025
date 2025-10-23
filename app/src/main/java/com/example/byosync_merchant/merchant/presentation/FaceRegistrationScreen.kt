@@ -14,14 +14,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavHostController
 import com.example.byosync_merchant.merchant.utility.CameraXPreview
+import com.example.byosync_merchant.R
 
 @Composable
 fun FaceRegistrationScreen(navController: NavHostController, onFinish: () -> Unit) {
-    Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
         Box(
             modifier = Modifier
                 .size(250.dp)
@@ -35,8 +40,11 @@ fun FaceRegistrationScreen(navController: NavHostController, onFinish: () -> Uni
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        Button(onClick = onFinish, modifier = Modifier.padding(horizontal = 16.dp)) {
-            Text("Proceed to Dashboard")
+        Button(
+            onClick = onFinish,
+            modifier = Modifier.padding(horizontal = 16.dp)
+        ) {
+            Text(stringResource(R.string.face_registration_proceed_button))
         }
     }
 }

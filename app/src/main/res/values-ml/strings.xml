@@ -1,88 +1,260 @@
 <resources>
     <!-- =========================================================
-         🌐 ഭാഷയും പൊതുവായ കാര്യങ്ങളും
+         🌐 General & Language
          ========================================================= -->
-    <string name="app_name">ബയോസിങ്ക് വ്യാപാരി</string>
+    <string name="app_name">ByoSync Merchant</string>
     <string name="change_language">ഭാഷ മാറ്റുക</string>
-    <string name="language_and_accessibility">ഭാഷയും ആക്സസിബിലിറ്റിയും</string>
+    <string name="language_and_accessibility">ഭാഷയും പ്രവേശനക്ഷമതയും</string>
     <string name="languages_toggle">English / हिन्दी / বাংলা / தமிழ் / मराठी / മലയാളം</string>
 
     <!-- =========================================================
-         👤 റോളിന്റെ തിരഞ്ഞെടുപ്പ്
+         👤 Role Selection
          ========================================================= -->
-    <string name="role_select_title">നിങ്ങളുടെ പങ്ക് തിരഞ്ഞെടുക്കുക</string>
+    <string name="role_select_title">നിങ്ങളുടെ റോൾ തിരഞ്ഞെടുക്കുക</string>
     <string name="role_merchant">വ്യാപാരി</string>
     <string name="role_user">ഉപയോക്താവ്</string>
 
     <!-- =========================================================
-         🧾 വ്യാപാരി സമ്മതവും നിബന്ധനകളും
+         🧾 Merchant Consent & Terms
          ========================================================= -->
-    <string name="consent_screen_title">ബയോസിങ്ക് – വ്യാപാരി രജിസ്ട്രേഷൻ സമ്മതവും നിബന്ധനകളും</string>
-    <string name="consent_welcome_title">ബയോസിങ്ക് വ്യാപാരിയിലേക്ക് സ്വാഗതം</string>
-    <string name="consent_subtitle">സുരക്ഷിത UPI പേയ്മെന്റ് സ്വീകരിച്ച് ഉടൻ തീർപ്പാക്കലുകൾ നേടുക.</string>
+    <string name="consent_screen_title">ByoSync - വ്യാപാരി രജിസ്ട്രേഷൻ സമ്മതവും നിബന്ധനകളും</string>
+    <string name="consent_welcome_title">വ്യാപാരികൾക്കായി ByoSync-ലേക്ക് സ്വാഗതം</string>
+    <string name="consent_subtitle">സുരക്ഷിതമായ UPI പേയ്‌മെന്റ് സ്വീകരണവും തൽക്ഷണ സെറ്റിൽമെന്റുകളുമായി ആരംഭിക്കൂ.</string>
 
-    <!-- Section: തുടങ്ങുന്നതിന് മുമ്പ് -->
-    <string name="consent_before_begin_title">തുടങ്ങുന്നതിന് മുമ്പ്</string>
-    <string name="consent_before_begin_text">ദയവായി മുന്നോട്ട് പോകുന്നതിനുമുമ്പ് ഞങ്ങളുടെ വ്യാപാരി നിബന്ധനകളും ഡാറ്റാ സമ്മതവും പരിശോധിച്ച് അംഗീകരിക്കുക.</string>
+    <!-- Section: Before You Begin -->
+    <string name="consent_before_begin_title">നിങ്ങൾ ആരംഭിക്കുന്നതിന് മുമ്പ്</string>
+    <string name="consent_before_begin_text">തുടരുന്നതിന് ഞങ്ങളുടെ വ്യാപാരി നിബന്ധനകളും ഡാറ്റ സമ്മതവും അവലോകനം ചെയ്ത് അംഗീകരിക്കുക.</string>
 
-    <!-- Section: യോഗ്യത -->
+    <!-- Section: Eligibility -->
     <string name="consent_eligibility_title">യോഗ്യത</string>
-    <string name="consent_eligibility_text">നിങ്ങൾക്ക് കുറഞ്ഞത് 18 വയസ്സ് ഉണ്ടായിരിക്കണം കൂടാതെ നിങ്ങളുടെ ബിസിനസിന് വേണ്ടി പ്രവർത്തിക്കാൻ അധികാരമുള്ളവനായിിരിക്കണം. നിങ്ങൾ ഒരു സംഘടനയെ പ്രതിനിധീകരിക്കുകയാണെങ്കിൽ, നിങ്ങളുടെ അധികാരം ഉറപ്പാക്കണം.</string>
+    <string name="consent_eligibility_text">നിങ്ങൾക്ക് 18 വയസ്സോ അതിൽ കൂടുതലോ ഉണ്ടായിരിക്കണം, നിങ്ങളുടെ ബിസിനസ്സിനായി പ്രവർത്തിക്കാൻ അധികാരപ്പെടുത്തിയിരിക്കണം. നിങ്ങൾ ഒരു സ്ഥാപനത്തെ പ്രതിനിധീകരിക്കുന്നുവെങ്കിൽ, അക്കൗണ്ട് രജിസ്റ്റർ ചെയ്യാനും പ്രവർത്തിപ്പിക്കാനുമുള്ള നിങ്ങളുടെ അധികാരം സ്ഥിരീകരിക്കുന്നു.</string>
 
-    <!-- Section: നിങ്ങൾ സമ്മതിക്കുന്ന കാര്യങ്ങൾ -->
-    <string name="consent_agree_title">നിങ്ങൾ സമ്മതിക്കുന്ന കാര്യങ്ങൾ</string>
-    <string name="consent_agree_point1">വ്യാപാര സ്ഥിരീകരണത്തിന് ബിസിനസ് തിരിച്ചറിയൽ രേഖകൾ, PAN, GSTIN, ബാങ്ക് അക്കൗണ്ട് വിശദാംശങ്ങൾ നിങ്ങൾ നൽകേണ്ടതാണ്.</string>
-    <string name="consent_agree_point2">ഞങ്ങൾ ഇടപാട് വിവരങ്ങൾ, തീർപ്പാക്കൽ രേഖകൾ, ചാർജ്ബാക്കുകൾ, ഉപകരണ ഐഡന്റിഫയർസ് എന്നിവ ശേഖരിച്ചു പ്രോസസ്സ് ചെയ്യുന്നു.</string>
-    <string name="consent_agree_point3">നിങ്ങളുടെ വ്യക്തമായ സമ്മതത്തോടുകൂടി മുഖം തിരിച്ചറിയുന്ന ബയോമെട്രിക് ഡാറ്റ തിരിച്ചറിയൽ പരിശോധനയ്ക്കും ലോഗിൻ/പേയ്മെന്റ് ഓതന്റിക്കേഷൻ ആവശ്യങ്ങൾക്കും ഉപയോഗിക്കും.</string>
-    <string name="consent_agree_point4">നിങ്ങളുടെ വ്യാപാരി വിവരങ്ങൾ (ബിസിനസ് പേര്, വിലാസം, UPI ഐഡി) ഉപഭോക്തൃ രസീതുകളിൽ കാണിച്ചേക്കാം.</string>
-    <string name="consent_agree_point5">എല്ലാ ഡാറ്റയും എൻക്രിപ്റ്റ് ചെയ്യപ്പെടുകയും ഇന്ത്യയിൽ മാത്രം സൂക്ഷിക്കപ്പെടുകയും RBI / NPCI സുരക്ഷാ നയങ്ങൾക്കനുസൃതമായി കൈകാര്യം ചെയ്യുകയും ചെയ്യും.</string>
-    <string name="consent_agree_point6">RBI / FIU-IND നിയമാനുസരണം വ്യാപാരി, ബയോമെട്രിക്, KYC ഡാറ്റ 7 വർഷത്തേക്ക് സൂക്ഷിക്കും.</string>
+    <!-- Section: What You Agree To -->
+    <string name="consent_agree_title">നിങ്ങൾ എന്തിനോട് യോജിക്കുന്നു</string>
+    <string name="consent_agree_point1">വ്യാപാരി സ്ഥിരീകരണത്തിനായി നിങ്ങൾ ബിസിനസ് ഐഡന്റിറ്റി രേഖകൾ, PAN, GSTIN, ബാങ്ക് അക്കൗണ്ട് വിശദാംശങ്ങൾ എന്നിവ നൽകും.</string>
+    <string name="consent_agree_point2">റെക്കൺസിലിയേഷനും കംപ്ലയൻസിനുമായി ഞങ്ങൾ ഇടപാട് ഡാറ്റ, സെറ്റിൽമെന്റ് രേഖകൾ, ചാർജ്ബാക്കുകൾ, ഉപകരണ ഐഡന്റിഫയറുകൾ എന്നിവ ശേഖരിക്കുകയും പ്രോസസ്സ് ചെയ്യുകയും ചെയ്യുന്നു.</string>
+    <string name="consent_agree_point3">നിങ്ങളുടെ വ്യക്തമായ സമ്മതത്തോടെ, യൂസർമാരെപ്പോലെ, സുരക്ഷിതമായ വ്യാപാരി ഐഡന്റിറ്റി സ്ഥിരീകരണം, ലോഗിൻ അല്ലെങ്കിൽ പേയ്‌മെന്റ് അംഗീകാരത്തിനായി നിങ്ങളുടെ മുഖ ബയോമെട്രിക് ഡാറ്റ ഉപയോഗിച്ചേക്കാം.</string>
+    <string name="consent_agree_point4">നിങ്ങളുടെ വ്യാപാരി ഡാറ്റ (ബിസിനസ്സ് പേര്, വിലാസം, UPI ID) ഉപഭോക്തൃ രസീതുകളിൽ ദൃശ്യമായേക്കാം.</string>
+    <string name="consent_agree_point5">എല്ലാ ഡാറ്റയും എൻക്രിപ്റ്റ് ചെയ്തിരിക്കുന്നു, ഇന്ത്യയിൽ മാത്രം സംഭരിച്ചിരിക്കുന്നു, RBI / NPCI സുരക്ഷാ നയങ്ങൾക്ക് അനുസൃതമായി കൈകാര്യം ചെയ്യുന്നു.</string>
+    <string name="consent_agree_point6">ഞങ്ങൾ വ്യാപാരി, ബയോമെട്രിക്, KYC ഡാറ്റ 7 വർഷത്തേക്ക് (RBI / FIU-IND നിയമങ്ങൾ പ്രകാരം) സൂക്ഷിക്കുന്നു.</string>
 
-    <!-- Section: KYC, ബയോമെട്രിക്‌സ് & അപകട നിയന്ത്രണം -->
-    <string name="consent_kyc_title">KYC, ബയോമെട്രിക്‌സ് ; അപകട നിയന്ത്രണം (അവിഭാജ്യം)</string>
-    <string name="consent_kyc_text1">നിങ്ങൾ RBI / PSP മാർഗ്ഗനിർദ്ദേശങ്ങൾക്ക് കീഴിൽ KYC ഓൺബോർഡിംഗ്, മുഖം പരിശോധിക്കൽ, ഇടപാട് നിരീക്ഷണം, അപകട അവലോകനം എന്നിവയ്ക്ക് സമ്മതിക്കുന്നു.</string>
-    <string name="consent_kyc_text2">അപകട സൂചനകൾ, തട്ടിപ്പ് സംശയം അല്ലെങ്കിൽ റഗുലേറ്ററി അവലോകനം സംഭവിച്ചാൽ, ബയോസിങ്ക് തീർപ്പാക്കൽ നിലനിർത്തുകയോ പരിശോധിക്കുകയോ ചെയ്യും.</string>
-    <string name="consent_kyc_text3">സമ്മതം നിരസിക്കുകയോ പിൻവലിക്കുകയോ ചെയ്താൽ നിങ്ങളുടെ വ്യാപാരി അക്കൗണ്ട് സസ്പെൻഡ് ചെയ്യുകയോ റദ്ദാക്കുകയോ ചെയ്യും, കൂടാതെ ബയോമെട്രിക് ഓതന്റിക്കേഷൻ പ്രവർത്തിക്കില്ല.</string>
+    <!-- Section: KYC, Biometrics & Risk Controls -->
+    <string name="consent_kyc_title">KYC, ബയോമെട്രിക്‌സ്, റിസ്ക് കൺട്രോളുകൾ (ആവശ്യമാണ്)</string>
+    <string name="consent_kyc_text1">RBI / PSP മാർഗനിർദേശങ്ങൾക്ക് കീഴിൽ KYC ഓൺബോർഡിംഗ്, മുഖം അടിസ്ഥാനമാക്കിയുള്ള ഐഡന്റിറ്റി സ്ഥിരീകരണം, ഇടപാട് നിരീക്ഷണം, റിസ്ക് അവലോകനങ്ങൾ എന്നിവയ്ക്ക് നിങ്ങൾ സമ്മതം നൽകുന്നു.</string>
+    <string name="consent_kyc_text2">റിസ്ക് ഫ്ലാഗുകൾ, വഞ്ചന സംശയം, അല്ലെങ്കിൽ റെഗുലേറ്ററി പരിശോധനകളുടെ സാഹചര്യത്തിൽ ByoSync സെറ്റിൽമെന്റുകൾ ഹോൾഡ് ചെയ്യുകയോ അവലോകനം ചെയ്യുകയോ ചെയ്യാം.</string>
+    <string name="consent_kyc_text3">സമ്മതം നിരസിക്കുകയോ പിൻവലിക്കുകയോ ചെയ്യുന്നത് നിങ്ങളുടെ വ്യാപാരി അക്കൗണ്ട് താൽക്കാലികമായി നിർത്തുകയോ അവസാനിപ്പിക്കുകയോ ചെയ്യുകയും ബയോമെട്രിക് പ്രാമാണീകരണം പ്രവർത്തനരഹിതമാക്കുകയും ചെയ്യും.</string>
 
-    <!-- Section: തീർപ്പാക്കൽ ചക്രം -->
-    <string name="consent_settlement_title">തീർപ്പാക്കൽ ചക്രം</string>
-    <string name="consent_settlement_text1">സ്റ്റാൻഡേർഡ് പേഔട്ട്: T+1 ബാങ്ക് ദിനം (ബിസിനസ് ദിനം അവസാനിച്ചതിനു ശേഷമുള്ള ദിനം).</string>
-    <string name="consent_settlement_text2">പ്രത്യേക സാഹചര്യങ്ങൾ (ബാങ്ക് അവധി, ഡൗൺടൈം അല്ലെങ്കിൽ റിസ്ക് റിവ്യൂ) കാരണം ഡാഷ്‌ബോർഡിൽ വിശദീകരണത്തോടെയും ETAയോടെയും കാണിക്കും.</string>
+    <!-- Section: Settlement Cycle -->
+    <string name="consent_settlement_title">സെറ്റിൽമെന്റ് സൈക്കിൾ</string>
+    <string name="consent_settlement_text1">സ്റ്റാൻഡേർഡ് പേഔട്ട്: T+1 ബാങ്കിംഗ് ദിവസം (ബിസിനസ്സ് ദിവസം അവസാനിച്ചതിന് ശേഷം).</string>
+    <string name="consent_settlement_text2">ഒഴിവാക്കലുകൾ (ഉദാ. ബാങ്ക് അവധി ദിനങ്ങൾ, ഡൗണ്ടൈം, അല്ലെങ്കിൽ റിസ്ക് അവലോകനം) കാരണങ്ങളും ETA യും സഹിതം നിങ്ങളുടെ ഡാഷ്ബോർഡിൽ കാണിക്കും.</string>
 
-    <!-- Section: നിങ്ങളുടെ അവകാശങ്ങൾ & ഡാറ്റ സംരക്ഷണം -->
-    <string name="consent_rights_title">നിങ്ങളുടെ അവകാശങ്ങളും ഡാറ്റ സംരക്ഷണവും</string>
-    <string name="consent_rights_text1">നിങ്ങളുടെ വ്യാപാരി ഡാറ്റ ഏത് സമയത്തും കാണാനും തിരുത്താനും കഴിയും.</string>
-    <string name="consent_rights_text2">ഡാറ്റ 7 വർഷത്തേക്ക് സൂക്ഷിക്കും, തുടർന്ന് DPDP അനുസൃതമായി ഇല്ലാതാക്കുകയോ അജ്ഞാതമാക്കുകയോ ചെയ്യും.</string>
-    <string name="consent_rights_text3">അക്കൗണ്ട് അടച്ചശേഷം, നിയമപ്രകാരം ആവശ്യമായ പരിധിയിൽ ഡാറ്റ ഇല്ലാതാക്കാൻ നിങ്ങൾ അപേക്ഷിക്കാം.</string>
+    <!-- Section: Your Rights & Retention -->
+    <string name="consent_rights_title">നിങ്ങളുടെ അവകാശങ്ങളും നിലനിർത്തലും</string>
+    <string name="consent_rights_text1">നിങ്ങൾക്ക് എപ്പോൾ വേണമെങ്കിലും നിങ്ങളുടെ വ്യാപാരി ഡാറ്റ ആക്സസ് ചെയ്യാനോ ശരിയാക്കാനോ കഴിയും.</string>
+    <string name="consent_rights_text2">ഡാറ്റ 7 വർഷത്തേക്ക് നിലനിർത്തും, തുടർന്ന് DPDP അനുസരണം അനുസരിച്ച് ഇല്ലാതാക്കുകയോ അനോണിമൈസ് ചെയ്യുകയോ ചെയ്യും.</string>
+    <string name="consent_rights_text3">അക്കൗണ്ട് അടച്ചതിന് ശേഷം നിങ്ങൾക്ക് ഇല്ലാതാക്കൽ അഭ്യർത്ഥിക്കാം, നിയമപരമായ നിലനിർത്തൽ ആവശ്യകതകൾക്ക് വിധേയമായി.</string>
 
-    <!-- Section: ഉത്തരവാദിത്തവും അനുസരണവും -->
-    <string name="consent_liability_title">ഉത്തരവാദിത്തവും അനുസരണവും</string>
-    <string name="consent_liability_text1">നിങ്ങളുടെ ഉപകരണം, നെറ്റ്വർക്ക് സുരക്ഷ എന്നിവയുടെ ഉത്തരവാദിത്വം നിങ്ങളുടേതാണ്.</string>
-    <string name="consent_liability_text2">നിങ്ങളുടെ ഭാഗത്ത് നിന്ന് നടക്കുന്ന ചതിയോ ദുരുപയോഗമോ നിങ്ങളുടേതായിരിക്കും.</string>
-    <string name="consent_liability_text3">തെറ്റായ ഡാറ്റയോ ലംഘനങ്ങളോ മൂലം ബയോസിങ്കിന് സംഭവിക്കുന്ന നഷ്ടങ്ങൾക്ക് നിങ്ങൾ ഉത്തരവാദിയായിരിക്കും.</string>
-    <string name="consent_liability_text4">വിവാദങ്ങൾ ഡൽഹിയിലെ അധികാര പരിധിയിലോ അല്ലെങ്കിൽ RBI/NPCI വിധാനങ്ങൾക്കനുസരിച്ചോ പരിഹരിക്കും.</string>
+    <!-- Section: Liability & Compliance -->
+    <string name="consent_liability_title">ബാധ്യതയും അനുസരണവും</string>
+    <string name="consent_liability_text1">നിങ്ങൾ ഉപകരണ, നെറ്റ്‌വർക്ക് സുരക്ഷയ്ക്ക് ഉത്തരവാദിയാണ്.</string>
+    <string name="consent_liability_text2">നിങ്ങളുടെ ഭാഗത്ത് നിന്നുള്ള വഞ്ചനയോ ദുരുപയോഗമോ നിങ്ങളുടെ ബാധ്യതയാണ്.</string>
+    <string name="consent_liability_text3">തെറ്റായ ഡാറ്റയോ ലംഘനങ്ങളോ മൂലമുണ്ടാകുന്ന നഷ്ടങ്ങളോ പിഴകളോ നിങ്ങൾ ByoSync-ന് നഷ്ടപരിഹാരം നൽകുന്നു.</string>
+    <string name="consent_liability_text4">തർക്കങ്ങൾ ഡൽഹി അധികാരപരിധിയാൽ ഭരിക്കപ്പെടുന്നു അല്ലെങ്കിൽ ബാധകമാകുന്നതനുസരിച്ച് RBI/NPCI ചട്ടക്കൂടുകൾക്ക് കീഴിൽ പരിഹരിക്കപ്പെടുന്നു.</string>
 
-    <!-- Section: സേവനം നൽകിയേക്കാൻ ആവശ്യമായത് -->
-    <string name="consent_processing_title">സേവനം നൽകാൻ ആവശ്യമായത്</string>
-    <string name="consent_processing_text1">സുരക്ഷിത വ്യാപാരി ലോഗിൻ, തീർപ്പാക്കൽ, അനുസരണ പരിശോധന എന്നിവയ്ക്കായി ബയോസിങ്ക് താഴെ പറയുന്നവ പ്രോസസ്സ് ചെയ്യും:</string>
-    <string name="consent_processing_text2">• മുഖമുദ്ര ബയോമെട്രിക് ഡാറ്റ (പരിചയ പരിശോധനയ്ക്ക്)</string>
-    <string name="consent_processing_text3">• KYC, സാമ്പത്തിക വിവരങ്ങൾ (നിയമാനുസൃത പാലനത്തിന്)</string>
-    <string name="consent_processing_text4">• ഉപകരണവും ഇടപാടുമായുള്ള വിവരങ്ങൾ</string>
-    <string name="consent_processing_text5">ഈ പ്രോസസ്സിംഗ് ഇല്ലാതെ വ്യാപാരി സേവനം നൽകാൻ സാധിക്കില്ല.</string>
-    <string name="consent_processing_footer">നിങ്ങളുടെ മുഖമുദ്ര ബയോമെട്രിക്, KYC, ബിസിനസ് ഡാറ്റ പരിശോധിക്കുകയും അക്കൗണ്ട് സുരക്ഷിതമാക്കുകയും ചെയ്യുന്നതിനായി ഞങ്ങൾ പ്രോസസ്സ് ചെയ്യുന്നു. ഡാറ്റ ഇന്ത്യയിൽ 7 വർഷത്തേക്ക് സൂക്ഷിക്കും. നിങ്ങള്ക്ക് ഏതു സമയത്തും ഡാറ്റ തിരുത്താനും ഇല്ലാതാക്കാനും കഴിയും. സമ്മതം പിൻവലിച്ചാൽ നിങ്ങളുടെ വ്യാപാരി ആക്സസ് പ്രവർത്തിക്കില്ല. സഹായം: privacy@byosync.com</string>
+    <!-- Section: What We Need to Provide the Service -->
+    <string name="consent_processing_title">സേവനം നൽകാൻ ഞങ്ങൾക്ക് എന്താണ് വേണ്ടത്</string>
+    <string name="consent_processing_text1">സുരക്ഷിതമായ വ്യാപാരി ലോഗിൻ, സെറ്റിൽമെന്റുകൾ, കംപ്ലയൻസ് സ്ഥിരീകരണം എന്നിവ പ്രാപ്തമാക്കാൻ, ByoSync നിങ്ങളുടെ ഇനിപ്പറയുന്നവ പ്രോസസ്സ് ചെയ്യണം:</string>
+    <string name="consent_processing_text2">- മുഖ ബയോമെട്രിക് ഡാറ്റ (ഐഡന്റിറ്റി സ്ഥിരീകരണത്തിന്)</string>
+    <string name="consent_processing_text3">- KYC, ഫിനാൻഷ്യൽ ഡാറ്റ (അനുസരണത്തിന്)</string>
+    <string name="consent_processing_text4">- ഉപകരണം, ഇടപാട് വിവരങ്ങൾ</string>
+    <string name="consent_processing_text5">ഈ പ്രോസസ്സിംഗ് ഇല്ലാതെ, ഞങ്ങൾക്ക് ഓൺബോർഡ് ചെയ്യാനോ വ്യാപാരി സേവനങ്ങൾ നൽകാനോ കഴിയില്ല.</string>
+    <string name="consent_processing_footer">നിങ്ങളുടെ വ്യാപാരി അക്കൗണ്ട് സ്ഥിരീകരിക്കാനും സുരക്ഷിതമാക്കാനും ഞങ്ങൾ മുഖ ബയോമെട്രിക്‌സ്, KYC, ബിസിനസ് ഡാറ്റ പ്രോസസ്സ് ചെയ്യുന്നു. ഡാറ്റ 7 വർഷത്തേക്ക് ഇന്ത്യയിൽ തുടരുന്നു. നിങ്ങൾക്ക് എപ്പോൾ വേണമെങ്കിലും ഡാറ്റ ശരിയാക്കാനോ ഇല്ലാതാക്കാനോ കഴിയും. സമ്മതം പിൻവലിക്കുന്നത് നിങ്ങളുടെ വ്യാപാരി ആക്സസ് പ്രവർത്തനരഹിതമാക്കുന്നു. സഹായം: privacy@byosync.com</string>
 
-    <!-- Section: ലോക്കലൈസേഷനും സഹായവും -->
-    <string name="consent_support_title">തദ്ദേശീയവൽക്കരണവും സഹായവും</string>
-    <string name="consent_support_text1">എല്ലാ വ്യാപാരി, ബയോമെട്രിക്, KYC ഡാറ്റയും ഇന്ത്യയിൽ മാത്രം സൂക്ഷിക്കുകയും പ്രോസസ്സ് ചെയ്യുകയും ചെയ്യുന്നു.</string>
-    <string name="consent_support_text2">സഹായം: privacy@byosync.com</string>
-    <string name="consent_support_text3">വിലാസം: 55, എൻആർഐ കോംപ്ലക്സ്, ജി.കെ.-VI, ഡെൽഹി 110048</string>
+    <!-- Section: Localization & Support -->
+    <string name="consent_support_title">പ്രാദേശികവൽക്കരണവും പിന്തുണയും</string>
+    <string name="consent_support_text1">എല്ലാ വ്യാപാരി, ബയോമെട്രിക്, KYC ഡാറ്റയും ഇന്ത്യയിൽ മാത്രം സംഭരിക്കുകയും പ്രോസസ്സ് ചെയ്യുകയും ചെയ്യുന്നു.</string>
+    <string name="consent_support_text2">പിന്തുണ: privacy@byosync.com</string>
+    <string name="consent_support_text3">വിലാസം: 55, NRI Complex, GK-VI, Delhi 110048</string>
 
-    <!-- Section: വ്യക്തമായ സമ്മതി -->
-    <string name="consent_explicit_title">വ്യക്തമായ സമ്മതി (തുടരാൻ ആവശ്യമാണ്)</string>
-    <string name="consent_explicit_text">ഞാൻ 18 വയസോ അതിൽ കൂടുതലോ പ്രായമുള്ളതും എന്റെ ബിസിനസിന് വേണ്ടി പ്രവർത്തിക്കാൻ അധികാരമുള്ളതുമാണ് എന്ന് സ്ഥിരീകരിക്കുന്നു. ബയോസിങ്ക് എന്റെ മുഖമുദ്ര ബയോമെട്രിക് ഡാറ്റ തിരിച്ചറിയൽ സ്ഥിരീകരണത്തിനും ബിസിനസ്, സാമ്പത്തിക, KYC ഡാറ്റ ഓൺബോർഡിംഗ്, തീർപ്പാക്കൽ, അനുസരണം എന്നിവയ്ക്കായി പ്രോസസ്സ് ചെയ്യുന്നതിന് വ്യക്തമായ സമ്മതി നൽകുന്നു. എന്റെ ഡാറ്റ നിയമാനുസരണമായി ഇന്ത്യയിൽ 7 വർഷത്തേക്ക് സൂക്ഷിക്കപ്പെടുമെന്നും സമ്മതി പിൻവലിച്ചാൽ എന്റെ വ്യാപാരി അക്കൗണ്ട് പ്രവർത്തനരഹിതമാകുമെന്നും ഞാൻ മനസ്സിലാക്കുന്നു.</string>
-    <string name="consent_checkbox_text">ഞാൻ സ്ഥിരീകരിക്കുന്നു, എനിക്ക് 18 വയസോ അതിൽ കൂടുതലോ പ്രായമുണ്ട്, ഈ ബിസിനസിന് വേണ്ടി പ്രവർത്തിക്കുന്നതിനായി അധികാരമുണ്ട്, ബയോസിങ്ക് വ്യാപാരി നിബന്ധനകളും ഡാറ്റ സമ്മതവും അംഗീകരിക്കുന്നു.</string>
+    <!-- Section: Explicit Consent -->
+    <string name="consent_explicit_title">വ്യക്തമായ സമ്മതം (തുടരാൻ ആവശ്യമാണ്)</string>
+    <string name="consent_explicit_text">എനിക്ക് 18 വയസ്സോ അതിൽ കൂടുതലോ ഉണ്ട്, എന്റെ ബിസിനസ്സിന് വേണ്ടി പ്രവർത്തിക്കാൻ അധികാരപ്പെടുത്തിയിട്ടുണ്ട്, ഐഡന്റിറ്റി സ്ഥിരീകരണത്തിനായി എന്റെ ബയോമെട്രിക് (മുഖം) ഡാറ്റയും, ഇന്ത്യൻ നിയമത്തിന് കീഴിൽ ഓൺബോർഡിംഗ്, സെറ്റിൽമെന്റ്, അനുസരണം എന്നിവയ്ക്കായി എന്റെ ബിസിനസ്, ഫിനാൻഷ്യൽ, KYC ഡാറ്റയും പ്രോസസ്സ് ചെയ്യാൻ ByoSync-ന് വ്യക്തമായ സമ്മതം നൽകുന്നു. എന്റെ ഡാറ്റ റെഗുലേഷൻ ആവശ്യപ്പെടുന്നതനുസരിച്ച് 7 വർഷത്തേക്ക് ഇന്ത്യയിൽ സംഭരിക്കപ്പെടുമെന്നും, സമ്മതം പിൻവലിക്കുന്നത് എന്റെ വ്യാപാരി അക്കൗണ്ട് പ്രവർത്തനരഹിതമാക്കുമെന്നും ഞാൻ മനസ്സിലാക്കുന്നു.</string>
+    <string name="consent_checkbox_text">എനിക്ക് 18 വയസ്സോ അതിൽ കൂടുതലോ ഉണ്ടെന്നും, ഈ ബിസിനസ്സിന് അധികാരപ്പെടുത്തിയിട്ടുണ്ടെന്നും, ByoSync വ്യാപാരി നിബന്ധനകളും ഡാറ്റ സമ്മതവും അംഗീകരിക്കുന്നുവെന്നും ഞാൻ സ്ഥിരീകരിക്കുന്നു.</string>
 
-    <!-- ബട്ടണുകൾ -->
+    <!-- Buttons -->
     <string name="consent_accept">അംഗീകരിച്ച് തുടരുക</string>
     <string name="consent_decline">നിരസിക്കുക</string>
+
+    <!-- =========================================================
+         🔐 Authentication & Registration Screens
+         ========================================================= -->
+
+    <!-- Auth Screen -->
+    <string name="auth_welcome_to">സ്വാഗതം</string>
+    <string name="auth_app_name">ByoSync</string>
+    <string name="auth_get_started">ആരംഭിക്കൂ</string>
+    <string name="auth_choose_continue">നിങ്ങൾ എങ്ങനെ തുടരാൻ ആഗ്രഹിക്കുന്നു എന്ന് തിരഞ്ഞെടുക്കുക</string>
+    <string name="auth_login_button">ലോഗിൻ</string>
+    <string name="auth_register_button">രജിസ്റ്റർ</string>
+
+    <!-- Camera Login Screen -->
+    <string name="camera_login_back_button">← തിരികെ</string>
+    <string name="camera_login_title">ഫേസ് സ്കാൻ ലോഗിൻ</string>
+    <string name="camera_login_subtitle">നിങ്ങളുടെ മുഖം ഫ്രെയിമിനോട് വിന്യസിക്കുക</string>
+    <string name="camera_login_enter_name_label">പേര് നൽകുക</string>
+    <string name="camera_login_empty_name_toast">ദയവായി നിങ്ങളുടെ പേര് നൽകുക</string>
+    <string name="camera_login_success_toast">ലോഗിൻ വിജയകരം</string>
+
+    <!-- Login Section (permission) -->
+    <string name="login_permission_title">ക്യാമറ ആക്സസ് ആവശ്യമാണ്</string>
+    <string name="login_permission_description">സുരക്ഷിതമായ ലോഗിനായി നിങ്ങളുടെ മുഖം സ്കാൻ ചെയ്യാൻ ഞങ്ങൾക്ക് ക്യാമറ ആക്സസ് ആവശ്യമാണ്. തുടരാൻ അനുമതി നൽകുക.</string>
+    <string name="login_permission_grant_button">അനുമതി നൽകുക</string>
+    <string name="login_permission_go_back_button">തിരികെ പോകുക</string>
+
+    <!-- Register Form -->
+    <string name="register_form_title">വ്യാപാരി രജിസ്ട്രേഷൻ</string>
+    <string name="register_form_subtitle">നിങ്ങളുടെ ബിസിനസ്സും വ്യക്തിഗത വിശദാംശങ്ങളും പൂരിപ്പിക്കുക</string>
+    <string name="register_form_business_info_title">ബിസിനസ് വിവരങ്ങൾ</string>
+    <string name="register_form_merchant_name_label">വ്യാപാരി പേര് *</string>
+    <string name="register_form_gst_number_label">GST നമ്പർ *</string>
+    <string name="register_form_personal_info_title">വ്യക്തിഗത വിവരങ്ങൾ</string>
+    <string name="register_form_first_name_label">ആദ്യ പേര് *</string>
+    <string name="register_form_last_name_label">അവസാന പേര് *</string>
+    <string name="register_form_email_label">ഇമെയിൽ *</string>
+    <string name="register_form_phone_verified_label">ഫോൺ നമ്പർ (സ്ഥിരീകരിച്ചത്)</string>
+    <string name="register_form_address_title">ബിസിനസ് വിലാസം</string>
+    <string name="register_form_address1_label">വിലാസം ലൈൻ 1 *</string>
+    <string name="register_form_address2_label">വിലാസം ലൈൻ 2 (ഓപ്ഷണൽ)</string>
+    <string name="register_form_city_label">നഗരം *</string>
+    <string name="register_form_state_label">സംസ്ഥാനം *</string>
+    <string name="register_form_pincode_label">പിൻകോഡ് *</string>
+    <string name="register_form_button_text">രജിസ്റ്റർ ചെയ്യുക</string>
+    <string name="register_form_success_toast">വ്യാപാരി വിജയകരമായി രജിസ്റ്റർ ചെയ്തു!</string>
+
+    <!-- =========================================================
+         🔢 OTP Verification Screen
+         ========================================================= -->
+    <string name="otp_screen_back_button">← തിരികെ</string>
+    <string name="otp_screen_title_phone_verification">ഫോൺ സ്ഥിരീകരണം</string>
+    <string name="otp_screen_title_enter_otp">OTP നൽകുക</string>
+    <string name="otp_screen_subtitle_request">ഞങ്ങൾ നിങ്ങൾക്ക് ഒരു സ്ഥിരീകരണ കോഡ് അയയ്ക്കും</string>
+    <string name="otp_screen_subtitle_verify">നിങ്ങളുടെ ഫോണിലേക്ക് അയച്ച 6-അക്ക കോഡ് നൽകുക</string>
+    <string name="otp_screen_label_phone_number">ഫോൺ നമ്പർ</string>
+    <string name="otp_screen_placeholder_phone_number">10-അക്ക നമ്പർ നൽകുക</string>
+    <string name="otp_screen_label_verification_code">സ്ഥിരീകരണ കോഡ്</string>
+    <string name="otp_screen_placeholder_verification_code">000000</string>
+    <string name="otp_screen_button_send_otp">OTP അയയ്ക്കുക</string>
+    <string name="otp_screen_button_verify_code">കോഡ് സ്ഥിരീകരിക്കുക</string>
+
+    <!-- =========================================================
+         🧠 Face Registration Screen
+         ========================================================= -->
+    <string name="face_registration_proceed_button">ഡാഷ്ബോർഡിലേക്ക് പോകുക</string>
+
+    <!-- =========================================================
+         🏠 Home Screen
+         ========================================================= -->
+    <string name="home_app_name">ByoSync</string>
+    <string name="home_notifications_content_description">അറിയിപ്പുകൾ</string>
+    <string name="home_notifications_badge_count">3</string>
+    <string name="home_logged_out_toast">വിജയകരമായി ലോഗ് ഔട്ട് ചെയ്തു</string>
+
+    <!-- =========================================================
+         📋 Drawer (Sidebar)
+         ========================================================= -->
+    <string name="drawer_profile_title">പ്രൊഫൈൽ</string>
+    <string name="drawer_profile_subtitle">നിങ്ങളുടെ അക്കൗണ്ട് നിയന്ത്രിക്കുക</string>
+    <string name="drawer_linked_devices_title">ലിങ്ക് ചെയ്ത ഉപകരണങ്ങൾ</string>
+    <string name="drawer_linked_devices_subtitle">നിങ്ങളുടെ ഉപകരണങ്ങൾ നിയന്ത്രിക്കുക</string>
+    <string name="drawer_logout_title">ലോഗ് ഔട്ട്</string>
+    <string name="drawer_logout_loading_title">ലോഗ് ഔട്ട് ആകുന്നു...</string>
+    <string name="drawer_logout_subtitle">അക്കൗണ്ടിൽ നിന്ന് സൈൻ ഔട്ട് ചെയ്യുക</string>
+    <string name="drawer_version_label">പതിപ്പ് 1.0.0</string>
+    <string name="drawer_default_merchant_name">വ്യാപാരി</string>
+    <string name="drawer_default_email">—</string>
+    <string name="drawer_profile_icon_description">പ്രൊഫൈൽ</string>
+    <string name="drawer_menu_icon_description">മെനു</string>
+
+    <!-- =========================================================
+         💰 Payment Card
+         ========================================================= -->
+    <string name="payment_card_title">തുക നൽകുക</string>
+    <string name="payment_card_button">സ്കാൻ ചെയ്യാൻ തുടരുക</string>
+    <string name="payment_input_currency_symbol">₹</string>
+    <string name="payment_input_placeholder">0</string>
+
+    <!-- =========================================================
+         📊 Analytics Card
+         ========================================================= -->
+    <string name="analytics_card_title">അനലിറ്റിക്സ്</string>
+    <string name="analytics_filter_today">ഇന്ന്</string>
+    <string name="analytics_filter_week">ഈ ആഴ്ച</string>
+
+    <!-- =========================================================
+         ⚠️ Common Toasts / Messages
+         ========================================================= -->
+    <string name="toast_logout_success">വിജയകരമായി ലോഗ് ഔട്ട് ചെയ്തു</string>
+
+    <!-- =========================================================
+         📊 Chart & Filter Components
+         ========================================================= -->
+    <string name="chart_total_earnings_label">മൊത്തം വരുമാനം</string>
+    <string name="chart_currency_symbol">₹</string>
+    <string name="chart_day_mon">തിങ്കൾ</string>
+    <string name="chart_day_tue">ചൊവ്വ</string>
+    <string name="chart_day_wed">ബുധൻ</string>
+    <string name="chart_day_thu">വ്യാഴം</string>
+    <string name="chart_day_fri">വെള്ളി</string>
+    <string name="chart_day_sat">ശനി</string>
+    <string name="chart_day_sun">ഞായർ</string>
+
+    <!-- =========================================================
+         💵 Payment Input & Gradient Button
+         ========================================================= -->
+    <string name="gradient_button_default_text">തുടരുക</string>
+
+    <!-- =========================================================
+         🧾 Profile Screen
+         ========================================================= -->
+    <string name="profile_screen_title">എന്റെ പ്രൊഫൈൽ</string>
+    <string name="profile_section_personal_details">വ്യക്തിഗത വിശദാംശങ്ങൾ</string>
+    <string name="profile_section_business_info">ബിസിനസ് വിവരങ്ങൾ</string>
+
+    <string name="profile_button_edit">എഡിറ്റ് ചെയ്യുക</string>
+    <string name="profile_button_cancel">റദ്ദാക്കുക</string>
+    <string name="profile_button_save_changes">മാറ്റങ്ങൾ സേവ് ചെയ്യുക</string>
+    <string name="profile_button_verify_email">ഇമെയിൽ വിലാസം സ്ഥിരീകരിക്കുക</string>
+
+    <string name="profile_label_first_name">ആദ്യ പേര്</string>
+    <string name="profile_label_last_name">അവസാന പേര്</string>
+    <string name="profile_label_email">ഇമെയിൽ</string>
+    <string name="profile_label_merchant_name">വ്യാപാരി പേര്</string>
+    <string name="profile_label_gst_number">GST നമ്പർ</string>
+    <string name="profile_label_address">വിലാസം</string>
+
+    <string name="profile_status_email_verified">ഇമെയിൽ സ്ഥിരീകരിച്ചു</string>
+    <string name="profile_status_email_not_verified">ഇമെയിൽ സ്ഥിരീകരിച്ചിട്ടില്ല</string>
+
+    <string name="profile_loading_message">ലോഡ് ചെയ്യുന്നു...</string>
+    <string name="profile_error_generic">എന്തോ കുഴപ്പം സംഭവിച്ചു</string>
+    <string name="profile_error_icon_description">പിശക് ഐക്കൺ</string>
+    <string name="profile_uploading_photo">ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുന്നു...</string>
+
+    <!-- =========================================================
+         🧾 Profile Screen – OTP Dialog
+         ========================================================= -->
+    <string name="profile_verify_email_title">ഇമെയിൽ സ്ഥിരീകരിക്കുക</string>
+    <string name="profile_otp_instruction">നിങ്ങളുടെ ഇമെയിലിലേക്ക് അയച്ച 6-അക്ക OTP നൽകുക.</string>
+    <string name="profile_otp_label">OTP നൽകുക</string>
+    <string name="profile_verify_button">സ്ഥിരീകരിക്കുക</string>
+    <string name="profile_cancel_button">റദ്ദാക്കുക</string>
+
+    <!-- =========================================================
+         🌐 Language Selection
+         ========================================================= -->
+    <string name="language_dialog_title">ഭാഷ തിരഞ്ഞെടുക്കുക</string>
+    <string name="language_dialog_close">അടയ്ക്കുക</string>
+    <string name="language_button_description">ഭാഷ മാറ്റുക</string>
+
 </resources>

@@ -26,6 +26,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -40,6 +41,7 @@ import com.example.byosync_merchant.merchant.presentation.RegisterForm
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
+import com.example.byosync_merchant.R
 
 
 @Composable
@@ -135,6 +137,7 @@ fun FilterChip(text: String, isSelected: Boolean, onClick: () -> Unit) {
         }
     }
 }
+
 data class ChartData(
     val label: String,
     val value: Float,
@@ -142,9 +145,7 @@ data class ChartData(
 )
 
 @Composable
-fun LineChart(
-    data: List<ChartData>
-) {
+fun LineChart(data: List<ChartData>) {
     val transitionProgress = remember { Animatable(0f) }
 
     LaunchedEffect(Unit) {
@@ -160,16 +161,17 @@ fun LineChart(
     Column {
         val totalAmount = data.sumOf { it.value.toDouble() }.toFloat()
         Text(
-            text = "₹${"%.2f".format(totalAmount)}",
+            text = stringResource(R.string.chart_currency_symbol) + "%.2f".format(totalAmount),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             color = primaryBlue
         )
         Text(
-            text = "Total earnings",
+            text = stringResource(R.string.chart_total_earnings_label),
             style = MaterialTheme.typography.bodyMedium,
             color = Color(0xFF6B7280)
         )
+
         Spacer(modifier = Modifier.height(24.dp))
         Canvas(
             modifier = Modifier
@@ -200,42 +202,29 @@ fun LineChart(
                 }
             }
 
-            // Draw gradient fill
             fillPath.lineTo(size.width, size.height)
             fillPath.close()
             drawPath(
                 path = fillPath,
                 brush = Brush.verticalGradient(
-                    colors = listOf(
-                        primaryBlue.copy(alpha = 0.15f),
-                        Color.Transparent
-                    )
+                    colors = listOf(primaryBlue.copy(alpha = 0.15f), Color.Transparent)
                 )
             )
 
-            // Draw line
             drawPath(
                 path = path,
                 color = primaryBlue,
                 style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
             )
 
-            // Draw points
             data.forEachIndexed { index, chartData ->
                 val x = size.width * (index.toFloat() / (data.size - 1))
                 val y = size.height - (size.height * (chartData.value / maxValue) * transitionProgress.value)
-                drawCircle(
-                    color = primaryBlue,
-                    radius = pointRadius * transitionProgress.value,
-                    center = Offset(x, y)
-                )
-                drawCircle(
-                    color = surfaceColor,
-                    radius = (pointRadius * 0.6f) * transitionProgress.value,
-                    center = Offset(x, y)
-                )
+                drawCircle(color = primaryBlue, radius = pointRadius * transitionProgress.value, center = Offset(x, y))
+                drawCircle(color = surfaceColor, radius = (pointRadius * 0.6f) * transitionProgress.value, center = Offset(x, y))
             }
         }
+
         Spacer(modifier = Modifier.height(16.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -255,16 +244,17 @@ fun LineChart(
 @Composable
 fun SampleLineChart() {
     val data = listOf(
-        ChartData("Mon", 1220f, "₹"),
-        ChartData("Tue", 1580f, "₹"),
-        ChartData("Wed", 1350f, "₹"),
-        ChartData("Thu", 2150f, "₹"),
-        ChartData("Fri", 1880f, "₹"),
-        ChartData("Sat", 2300f, "₹"),
-        ChartData("Sun", 1750f, "₹")
+        ChartData(stringResource(R.string.chart_day_mon), 1220f, stringResource(R.string.chart_currency_symbol)),
+        ChartData(stringResource(R.string.chart_day_tue), 1580f, stringResource(R.string.chart_currency_symbol)),
+        ChartData(stringResource(R.string.chart_day_wed), 1350f, stringResource(R.string.chart_currency_symbol)),
+        ChartData(stringResource(R.string.chart_day_thu), 2150f, stringResource(R.string.chart_currency_symbol)),
+        ChartData(stringResource(R.string.chart_day_fri), 1880f, stringResource(R.string.chart_currency_symbol)),
+        ChartData(stringResource(R.string.chart_day_sat), 2300f, stringResource(R.string.chart_currency_symbol)),
+        ChartData(stringResource(R.string.chart_day_sun), 1750f, stringResource(R.string.chart_currency_symbol))
     )
     LineChart(data = data)
 }
+
 
 @Composable
 fun AuthChoiceSection(onLoginClick: () -> Unit, onRegisterClick: () -> Unit) {
@@ -276,13 +266,13 @@ fun AuthChoiceSection(onLoginClick: () -> Unit, onRegisterClick: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            "Get Started",
+            text = stringResource(R.string.auth_get_started),
             fontSize = 20.sp,
             color = primaryBlue,
             fontWeight = FontWeight.SemiBold
         )
         Text(
-            "Choose how you'd like to continue",
+            text = stringResource(R.string.auth_choose_continue),
             color = Color(0xFF6B7280),
             fontSize = 14.sp
         )
@@ -291,7 +281,9 @@ fun AuthChoiceSection(onLoginClick: () -> Unit, onRegisterClick: () -> Unit) {
 
         Button(
             onClick = onLoginClick,
-            modifier = Modifier.fillMaxWidth().height(52.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = primaryBlue,
@@ -302,12 +294,18 @@ fun AuthChoiceSection(onLoginClick: () -> Unit, onRegisterClick: () -> Unit) {
                 pressedElevation = 0.dp
             )
         ) {
-            Text("Login", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(
+                text = stringResource(R.string.auth_login_button),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold
+            )
         }
 
         Button(
             onClick = onRegisterClick,
-            modifier = Modifier.fillMaxWidth().height(52.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color.White,
@@ -319,7 +317,11 @@ fun AuthChoiceSection(onLoginClick: () -> Unit, onRegisterClick: () -> Unit) {
                 pressedElevation = 0.dp
             )
         ) {
-            Text("Register", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(
+                text = stringResource(R.string.auth_register_button),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold
+            )
         }
     }
 }
@@ -351,7 +353,7 @@ fun LoginSection(
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "Camera Access Required",
+                text = stringResource(R.string.login_permission_title),
                 style = MaterialTheme.typography.headlineSmall.copy(
                     fontWeight = FontWeight.Bold,
                     color = primaryBlue
@@ -359,7 +361,7 @@ fun LoginSection(
             )
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = "We need camera access to scan your face for a secure login. Please grant the permission to continue.",
+                text = stringResource(R.string.login_permission_description),
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
                 color = Color(0xFF6B7280)
@@ -367,7 +369,9 @@ fun LoginSection(
             Spacer(modifier = Modifier.height(32.dp))
             Button(
                 onClick = { cameraPermissionState.launchPermissionRequest() },
-                modifier = Modifier.fillMaxWidth().height(52.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = primaryBlue,
@@ -378,15 +382,24 @@ fun LoginSection(
                     pressedElevation = 0.dp
                 )
             ) {
-                Text("Grant Permission", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(
+                    text = stringResource(R.string.login_permission_grant_button),
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
             Spacer(modifier = Modifier.height(16.dp))
             TextButton(onClick = onBack) {
-                Text("Go Back", color = primaryBlue, fontWeight = FontWeight.Medium)
+                Text(
+                    text = stringResource(R.string.login_permission_go_back_button),
+                    color = primaryBlue,
+                    fontWeight = FontWeight.Medium
+                )
             }
         }
     }
 }
+
 
 
 @Composable
@@ -404,12 +417,14 @@ fun RegisterFlow(
 
     val context = LocalContext.current
 
+    // 🔁 Navigation trigger from OTP to form
     LaunchedEffect(Unit) {
         phoneOtpViewModel.navigationEvent.collect {
             registrationStep = "form_step"
         }
     }
 
+    // ⚠️ Error toast handling
     uiState.error?.let { message ->
         LaunchedEffect(message) {
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
@@ -431,6 +446,7 @@ fun RegisterFlow(
                 isLoading = uiState.isLoading
             )
         }
+
         "form_step" -> {
             RegisterForm(
                 phoneNumber = phoneNumber,
@@ -440,7 +456,6 @@ fun RegisterFlow(
         }
     }
 }
-
 
 @Composable
 fun OtpScreen(
@@ -467,28 +482,38 @@ fun OtpScreen(
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Back button
+            // 🔙 Back button
             TextButton(
                 onClick = onBack,
                 modifier = Modifier.align(Alignment.Start)
             ) {
-                Text("← Back", color = primaryBlue, fontWeight = FontWeight.Medium)
+                Text(
+                    text = stringResource(R.string.otp_screen_back_button),
+                    color = primaryBlue,
+                    fontWeight = FontWeight.Medium
+                )
             }
 
             Spacer(modifier = Modifier.height(24.dp))
 
+            // 🧾 Titles
             Text(
-                text = if (!otpRequested) "Phone Verification" else "Enter OTP",
+                text = if (!otpRequested)
+                    stringResource(R.string.otp_screen_title_phone_verification)
+                else
+                    stringResource(R.string.otp_screen_title_enter_otp),
                 fontSize = 28.sp,
                 color = primaryBlue,
                 fontWeight = FontWeight.Bold
             )
+
             Spacer(modifier = Modifier.height(8.dp))
+
             Text(
                 text = if (!otpRequested)
-                    "We'll send you a verification code"
+                    stringResource(R.string.otp_screen_subtitle_request)
                 else
-                    "Enter the 6-digit code sent to your phone",
+                    stringResource(R.string.otp_screen_subtitle_verify),
                 color = Color(0xFF6B7280),
                 fontSize = 14.sp,
                 textAlign = TextAlign.Center
@@ -496,15 +521,15 @@ fun OtpScreen(
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // Phone input
+            // 📱 Phone input
             OutlinedTextField(
                 value = phone,
                 onValueChange = {
                     if (!otpRequested && it.length <= 10)
                         onPhoneChange(it.filter { c -> c.isDigit() })
                 },
-                label = { Text("Phone Number") },
-                placeholder = { Text("Enter 10-digit number") },
+                label = { Text(stringResource(R.string.otp_screen_label_phone_number)) },
+                placeholder = { Text(stringResource(R.string.otp_screen_placeholder_phone_number)) },
                 prefix = { Text("+91 ") },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
@@ -527,7 +552,7 @@ fun OtpScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // OTP input
+            // 🔐 OTP input
             if (otpRequested) {
                 OutlinedTextField(
                     value = otp,
@@ -535,8 +560,8 @@ fun OtpScreen(
                         if (it.length <= 6)
                             onOtpChange(it.filter { c -> c.isDigit() })
                     },
-                    label = { Text("Verification Code") },
-                    placeholder = { Text("000000") },
+                    label = { Text(stringResource(R.string.otp_screen_label_verification_code)) },
+                    placeholder = { Text(stringResource(R.string.otp_screen_placeholder_verification_code)) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -553,12 +578,14 @@ fun OtpScreen(
                 Spacer(modifier = Modifier.height(24.dp))
             }
 
-            // Button
+            // 🧩 Action button
             Button(
                 onClick = {
                     if (!otpRequested) onRequestOtp() else onVerifyOtp()
                 },
-                modifier = Modifier.fillMaxWidth().height(52.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
                 shape = RoundedCornerShape(12.dp),
                 enabled = !isLoading && (if (!otpRequested) phone.length == 10 else otp.length == 6),
                 colors = ButtonDefaults.buttonColors(
@@ -580,7 +607,10 @@ fun OtpScreen(
                     )
                 } else {
                     Text(
-                        text = if (!otpRequested) "Send OTP" else "Verify Code",
+                        text = if (!otpRequested)
+                            stringResource(R.string.otp_screen_button_send_otp)
+                        else
+                            stringResource(R.string.otp_screen_button_verify_code),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -589,5 +619,6 @@ fun OtpScreen(
         }
     }
 }
+
 
 
