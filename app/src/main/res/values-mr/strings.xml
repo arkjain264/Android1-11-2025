@@ -1,0 +1,88 @@
+<resources>
+    <!-- =========================================================
+         🌐 सामान्य आणि भाषा
+         ========================================================= -->
+    <string name="app_name">बायोसिंक व्यापारी</string>
+    <string name="change_language">भाषा बदला</string>
+    <string name="language_and_accessibility">भाषा आणि प्रवेशयोग्यता</string>
+    <string name="languages_toggle">English / हिन्दी / বাংলা / தமிழ் / मराठी / മലയാളം</string>
+
+    <!-- =========================================================
+         👤 भूमिका निवड
+         ========================================================= -->
+    <string name="role_select_title">तुमची भूमिका निवडा</string>
+    <string name="role_merchant">व्यापारी</string>
+    <string name="role_user">वापरकर्ता</string>
+
+    <!-- =========================================================
+         🧾 व्यापारी संमती आणि अटी
+         ========================================================= -->
+    <string name="consent_screen_title">बायोसिंक – व्यापारी नोंदणी संमती आणि अटी</string>
+    <string name="consent_welcome_title">बायोसिंक व्यापारी मध्ये आपले स्वागत आहे</string>
+    <string name="consent_subtitle">सुरक्षित UPI पेमेंट स्वीकारा आणि तत्काळ सेटलमेंट मिळवा.</string>
+
+    <!-- Section: सुरू करण्यापूर्वी -->
+    <string name="consent_before_begin_title">सुरू करण्यापूर्वी</string>
+    <string name="consent_before_begin_text">कृपया पुढे जाण्यापूर्वी आमच्या व्यापारी अटी आणि डेटा संमती वाचा आणि मान्य करा.</string>
+
+    <!-- Section: पात्रता -->
+    <string name="consent_eligibility_title">पात्रता</string>
+    <string name="consent_eligibility_text">तुमचे वय 18 वर्षे किंवा त्यापेक्षा अधिक असावे आणि तुम्हाला तुमच्या व्यवसायासाठी कार्य करण्याचा अधिकार असावा. जर तुम्ही एखाद्या संस्थेचे प्रतिनिधित्व करत असाल, तर तुम्ही तुमची अधिकृतता सुनिश्चित करता.</string>
+
+    <!-- Section: तुम्ही काय मान्य करता -->
+    <string name="consent_agree_title">तुम्ही काय मान्य करता</string>
+    <string name="consent_agree_point1">तुम्हाला व्यापारी पडताळणीसाठी व्यवसाय ओळख दस्तऐवज, PAN, GSTIN आणि बँक खात्याची माहिती द्यावी लागेल.</string>
+    <string name="consent_agree_point2">आम्ही व्यवहार डेटा, सेटलमेंट रेकॉर्ड, चार्जबॅक आणि डिव्हाइस आयडेंटिफायर गोळा आणि प्रक्रिया करतो.</string>
+    <string name="consent_agree_point3">तुमच्या स्पष्ट संमतीने तुमचा चेहरा-आधारित बायोमेट्रिक डेटा ओळख पडताळणी, लॉगिन किंवा पेमेंट प्रमाणीकरणासाठी वापरला जाईल.</string>
+    <string name="consent_agree_point4">तुमची व्यापारी माहिती (व्यवसायाचे नाव, पत्ता, UPI आयडी) ग्राहकाच्या पावतीवर दिसू शकते.</string>
+    <string name="consent_agree_point5">सर्व डेटा एन्क्रिप्ट केला जातो, फक्त भारतात साठवला जातो आणि RBI / NPCI सुरक्षा धोरणांनुसार हाताळला जातो.</string>
+    <string name="consent_agree_point6">RBI / FIU-IND नियमांनुसार व्यापारी, बायोमेट्रिक आणि KYC डेटा 7 वर्षे राखला जाईल.</string>
+
+    <!-- Section: KYC, बायोमेट्रिक्स आणि जोखीम नियंत्रण -->
+    <string name="consent_kyc_title">KYC, बायोमेट्रिक्स आणि जोखीम नियंत्रण (आवश्यक)</string>
+    <string name="consent_kyc_text1">तुम्ही RBI / PSP मार्गदर्शक तत्त्वांनुसार KYC ऑनबोर्डिंग, चेहरा पडताळणी, व्यवहार निरीक्षण आणि जोखीम पुनरावलोकनासाठी संमती देता.</string>
+    <string name="consent_kyc_text2">जोखीम संकेत, फसवणूक शंका किंवा नियामक तपासणीच्या प्रकरणात बायोसिंक सेटलमेंट थांबवू शकते किंवा पुनरावलोकन करू शकते.</string>
+    <string name="consent_kyc_text3">संमती नाकारल्यास किंवा मागे घेतल्यास तुमचे व्यापारी खाते निलंबित किंवा समाप्त केले जाईल आणि बायोमेट्रिक प्रमाणीकरण अक्षम केले जाईल.</string>
+
+    <!-- Section: सेटलमेंट सायकल -->
+    <string name="consent_settlement_title">सेटलमेंट सायकल</string>
+    <string name="consent_settlement_text1">मानक पेआउट: T+1 बँकिंग दिवस (व्यवसाय दिवस संपल्यानंतर).</string>
+    <string name="consent_settlement_text2">अपवाद (उदा. बँक सुट्ट्या, डाउनटाइम किंवा जोखीम पुनरावलोकन) तुमच्या डॅशबोर्डवर कारणे आणि अंदाजे वेळेसह दाखवले जातील.</string>
+
+    <!-- Section: तुमचे हक्क आणि डेटा राखणे -->
+    <string name="consent_rights_title">तुमचे हक्क आणि डेटा राखणे</string>
+    <string name="consent_rights_text1">तुम्ही कोणत्याही वेळी तुमचा व्यापारी डेटा पाहू किंवा दुरुस्त करू शकता.</string>
+    <string name="consent_rights_text2">डेटा 7 वर्षे साठवला जाईल आणि नंतर DPDP पालनानुसार हटवला किंवा गुप्त केला जाईल.</string>
+    <string name="consent_rights_text3">खाते बंद झाल्यानंतर तुम्ही कायदेशीर कालावधीनुसार डेटा हटविण्याची विनंती करू शकता.</string>
+
+    <!-- Section: जबाबदारी आणि अनुपालन -->
+    <string name="consent_liability_title">जबाबदारी आणि अनुपालन</string>
+    <string name="consent_liability_text1">तुमच्या डिव्हाइस आणि नेटवर्क सुरक्षिततेची जबाबदारी तुमची आहे.</string>
+    <string name="consent_liability_text2">तुमच्या बाजूने होणारा कोणताही गैरवापर किंवा फसवणूक तुमच्याच जबाबदारीची असेल.</string>
+    <string name="consent_liability_text3">चुकीच्या डेटामुळे किंवा नियमभंगामुळे बायोसिंकला झालेल्या नुकसानासाठी तुम्ही जबाबदार असाल.</string>
+    <string name="consent_liability_text4">वादाचे निराकरण दिल्ली न्यायक्षेत्रात किंवा RBI/NPCI फ्रेमवर्कनुसार केले जाईल.</string>
+
+    <!-- Section: सेवा पुरवण्यासाठी आवश्यक माहिती -->
+    <string name="consent_processing_title">सेवा पुरवण्यासाठी आवश्यक माहिती</string>
+    <string name="consent_processing_text1">सुरक्षित व्यापारी लॉगिन, सेटलमेंट आणि अनुपालन पडताळणी सक्षम करण्यासाठी बायोसिंकला पुढील डेटा प्रक्रिया करावा लागेल:</string>
+    <string name="consent_processing_text2">• चेहरा-आधारित बायोमेट्रिक डेटा (ओळख पडताळणीसाठी)</string>
+    <string name="consent_processing_text3">• KYC आणि आर्थिक डेटा (अनुपालनासाठी)</string>
+    <string name="consent_processing_text4">• डिव्हाइस आणि व्यवहार संबंधित माहिती</string>
+    <string name="consent_processing_text5">या प्रक्रियेविना आम्ही व्यापारी सेवा पुरवू शकत नाही.</string>
+    <string name="consent_processing_footer">आम्ही तुमची चेहरा-आधारित बायोमेट्रिक, KYC आणि व्यवसाय माहिती पडताळणी आणि सुरक्षा उद्देशांसाठी प्रक्रिया करतो. डेटा भारतात 7 वर्षे साठवला जाईल. तुम्ही कोणत्याही वेळी डेटा दुरुस्त किंवा हटवू शकता. संमती मागे घेतल्यास व्यापारी खाते अक्षम होईल. सहाय्यता: privacy@byosync.com</string>
+
+    <!-- Section: स्थानिकीकरण आणि सहाय्यता -->
+    <string name="consent_support_title">स्थानिकीकरण आणि सहाय्यता</string>
+    <string name="consent_support_text1">सर्व व्यापारी, बायोमेट्रिक आणि KYC डेटा फक्त भारतात साठवला आणि प्रक्रिया केला जातो.</string>
+    <string name="consent_support_text2">सहाय्यता: privacy@byosync.com</string>
+    <string name="consent_support_text3">पत्ता: 55, एनआरआय कॉम्प्लेक्स, जी.के.-VI, दिल्ली 110048</string>
+
+    <!-- Section: स्पष्ट संमती -->
+    <string name="consent_explicit_title">स्पष्ट संमती (पुढे जाण्यासाठी आवश्यक)</string>
+    <string name="consent_explicit_text">मी 18 वर्षांचा किंवा त्याहून मोठा आहे, माझ्या व्यवसायाच्या वतीने कार्य करण्यास अधिकृत आहे आणि बायोसिंकला माझ्या बायोमेट्रिक (चेहरा) डेटाची ओळख पडताळणीसाठी तसेच माझ्या व्यवसाय, आर्थिक आणि KYC डेटाची ऑनबोर्डिंग, सेटलमेंट आणि अनुपालनासाठी प्रक्रिया करण्याची स्पष्ट संमती देतो. मला समजते की माझा डेटा भारतात 7 वर्षे साठवला जाईल आणि संमती मागे घेतल्यास माझे व्यापारी खाते निष्क्रिय केले जाईल.</string>
+    <string name="consent_checkbox_text">मी पुष्टी करतो की माझे वय 18 वर्षे किंवा त्याहून अधिक आहे, मी या व्यवसायासाठी अधिकृत आहे आणि बायोसिंक व्यापारी अटी आणि डेटा संमती स्वीकारतो.</string>
+
+    <!-- बटण -->
+    <string name="consent_accept">स्वीकारा आणि पुढे जा</string>
+    <string name="consent_decline">नाकारा</string>
+</resources>

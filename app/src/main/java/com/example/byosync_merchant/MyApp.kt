@@ -2,9 +2,18 @@ package com.example.byosync_merchant
 
 import android.app.Application
 import android.content.pm.ApplicationInfo
+import android.util.Log
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import com.cloudinary.android.MediaManager
+import com.example.byosync_merchant.common.utils.LocaleManager
 import dagger.hilt.android.HiltAndroidApp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import timber.log.Timber
+
+private const val TAG = "LOCALE"
 
 @HiltAndroidApp
 class MyApp : Application() {
@@ -25,6 +34,20 @@ class MyApp : Application() {
 
         MediaManager.init(this, config)
 
+        CoroutineScope(Dispatchers.Default).launch {
+            val saved = LocaleManager.getSavedLanguage(this@MyApp)
+            Log.d(TAG, "onCreate(): saved=$saved")
 
-    }
+            val appLocales = if (saved.isBlank())
+                LocaleListCompat.getEmptyLocaleList()
+            else
+                LocaleListCompat.forLanguageTags(saved)
+
+            AppCompatDelegate.setApplicationLocales(appLocales)
+
+            val applied = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+            Log.d(TAG, "onCreate(): setApplicationLocales -> $applied")
+        }
+
+        }
 }

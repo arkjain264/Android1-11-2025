@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.ByoSync_Merchant" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- ✅ Use an AppCompat-compatible theme -->
+    <style name="Theme.ByoSync_Merchant" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <!-- Optional colors -->
+        <item name="colorPrimary">@android:color/white</item>
+        <item name="colorPrimaryDark">@android:color/black</item>
+        <item name="colorAccent">@android:color/holo_blue_light</item>
+        <item name="android:statusBarColor">@android:color/white</item>
+        <item name="android:navigationBarColor">@android:color/white</item>
+    </style>
+
 </resources>

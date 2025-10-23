@@ -63,7 +63,6 @@ class MerchantProfileViewModel @Inject constructor(
                         }
                     }
 
-
                     Log.d("DECRYPT_FLOW", "Decrypted JSON:\n${Gson().toJson(responseBody)}")
 
 

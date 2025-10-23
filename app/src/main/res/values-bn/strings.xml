@@ -1,0 +1,88 @@
+<resources>
+    <!-- =========================================================
+         🌐 সাধারণ ও ভাষা
+         ========================================================= -->
+    <string name="app_name">বাইওসিঙ্ক মার্চেন্ট</string>
+    <string name="change_language">ভাষা পরিবর্তন করুন</string>
+    <string name="language_and_accessibility">ভাষা ও প্রবেশযোগ্যতা</string>
+    <string name="languages_toggle">English / हिन्दी / বাংলা / தமிழ் / मराठी / മലയാളം</string>
+
+    <!-- =========================================================
+         👤 ভূমিকা নির্বাচন
+         ========================================================= -->
+    <string name="role_select_title">আপনার ভূমিকা নির্বাচন করুন</string>
+    <string name="role_merchant">মার্চেন্ট</string>
+    <string name="role_user">ইউজার</string>
+
+    <!-- =========================================================
+         🧾 মার্চেন্ট সম্মতি ও শর্তাবলী
+         ========================================================= -->
+    <string name="consent_screen_title">বাইওসিঙ্ক – মার্চেন্ট নিবন্ধন সম্মতি ও শর্তাবলী</string>
+    <string name="consent_welcome_title">বাইওসিঙ্ক মার্চেন্টে স্বাগতম</string>
+    <string name="consent_subtitle">সুরক্ষিত UPI পেমেন্ট গ্রহণ ও তাত্ক্ষণিক নিষ্পত্তির সুবিধা নিন।</string>
+
+    <!-- Section: শুরু করার আগে -->
+    <string name="consent_before_begin_title">শুরু করার আগে</string>
+    <string name="consent_before_begin_text">অনুগ্রহ করে আমাদের মার্চেন্টের শর্তাবলী এবং ডাটা সম্মতি পর্যালোচনা করুন এবং গ্রহণ করুন।</string>
+
+    <!-- Section: যোগ্যতা -->
+    <string name="consent_eligibility_title">যোগ্যতা</string>
+    <string name="consent_eligibility_text">আপনার বয়স অবশ্যই ১৮ বছর বা তার বেশি হতে হবে এবং ব্যবসার পক্ষে কাজ করার অনুমতি থাকতে হবে। আপনি যদি কোনো সংস্থার প্রতিনিধি হন, তবে আপনি আপনার ক্ষমতা দ্বারা অ্যাকাউন্ট নিবন্ধন ও পরিচালনার নিশ্চয়তা দেন।</string>
+
+    <!-- Section: আপনি যা সম্মত হন -->
+    <string name="consent_agree_title">আপনি যা সম্মত হন</string>
+    <string name="consent_agree_point1">আপনি ব্যবসার পরিচয়পত্র, PAN, GSTIN এবং ব্যাংক অ্যাকাউন্টের বিবরণ যাচাইয়ের জন্য প্রদান করবেন।</string>
+    <string name="consent_agree_point2">আমরা লেনদেনের তথ্য, নিষ্পত্তি রেকর্ড, চার্জব্যাক এবং ডিভাইস শনাক্তকরণ ডেটা সংগ্রহ ও প্রক্রিয়া করি।</string>
+    <string name="consent_agree_point3">আপনার স্পষ্ট সম্মতির ভিত্তিতে মুখমণ্ডল বায়োমেট্রিক ডেটা ব্যবহার করা হতে পারে মার্চেন্ট পরিচয় যাচাইকরণ, লগইন বা পেমেন্ট অনুমোদনের জন্য।</string>
+    <string name="consent_agree_point4">আপনার মার্চেন্ট তথ্য (ব্যবসার নাম, ঠিকানা, UPI আইডি) গ্রাহকের রসিদে দেখা যেতে পারে।</string>
+    <string name="consent_agree_point5">সমস্ত তথ্য এনক্রিপ্ট করা হয়, শুধুমাত্র ভারতে সংরক্ষিত হয় এবং RBI / NPCI নিরাপত্তা নীতিমালা অনুযায়ী পরিচালিত হয়।</string>
+    <string name="consent_agree_point6">RBI / FIU-IND নিয়ম অনুযায়ী মার্চেন্ট, বায়োমেট্রিক এবং KYC ডেটা ৭ বছর পর্যন্ত সংরক্ষিত থাকবে।</string>
+
+    <!-- Section: KYC, বায়োমেট্রিকস ও ঝুঁকি নিয়ন্ত্রণ -->
+    <string name="consent_kyc_title">KYC, বায়োমেট্রিকস ও ঝুঁকি নিয়ন্ত্রণ (আবশ্যক)</string>
+    <string name="consent_kyc_text1">আপনি RBI / PSP নির্দেশিকা অনুযায়ী KYC অনবোর্ডিং, মুখমণ্ডল-ভিত্তিক পরিচয় যাচাইকরণ, লেনদেন পর্যবেক্ষণ এবং ঝুঁকি পর্যালোচনার জন্য সম্মতি দিচ্ছেন।</string>
+    <string name="consent_kyc_text2">ঝুঁকি সংকেত, প্রতারণা সন্দেহ, বা নিয়ন্ত্রক পর্যালোচনার ক্ষেত্রে বাইওসিঙ্ক নিষ্পত্তি স্থগিত বা পর্যালোচনা করতে পারে।</string>
+    <string name="consent_kyc_text3">সম্মতি প্রত্যাখ্যান বা প্রত্যাহার করলে আপনার মার্চেন্ট অ্যাকাউন্ট স্থগিত বা বন্ধ হয়ে যাবে এবং বায়োমেট্রিক প্রমাণীকরণ অক্ষম হবে।</string>
+
+    <!-- Section: নিষ্পত্তি চক্র -->
+    <string name="consent_settlement_title">নিষ্পত্তি চক্র</string>
+    <string name="consent_settlement_text1">মানক পেআউট: T+1 ব্যাংকিং দিন (ব্যবসা দিনের শেষে পরবর্তী দিন)।</string>
+    <string name="consent_settlement_text2">ব্যতিক্রম (যেমন ব্যাংক ছুটি, সার্ভিস ডাউনটাইম বা ঝুঁকি পর্যালোচনা) আপনার ড্যাশবোর্ডে কারণ ও আনুমানিক সময়সহ প্রদর্শিত হবে।</string>
+
+    <!-- Section: আপনার অধিকার ও রক্ষণ -->
+    <string name="consent_rights_title">আপনার অধিকার ও রক্ষণ</string>
+    <string name="consent_rights_text1">আপনি যেকোনও সময় আপনার মার্চেন্ট তথ্য দেখার বা সংশোধন করার অধিকার রাখেন।</string>
+    <string name="consent_rights_text2">ডেটা ৭ বছর সংরক্ষিত থাকবে, তারপর DPDP মান অনুযায়ী মুছে ফেলা বা অজ্ঞাতকরণ করা হবে।</string>
+    <string name="consent_rights_text3">অ্যাকাউন্ট বন্ধের পরেও আপনি আইনগত প্রয়োজনীয়তার শর্তে ডেটা মুছে ফেলার অনুরোধ করতে পারেন।</string>
+
+    <!-- Section: দায়বদ্ধতা ও সম্মতি -->
+    <string name="consent_liability_title">দায়বদ্ধতা ও সম্মতি</string>
+    <string name="consent_liability_text1">আপনার ডিভাইস ও নেটওয়ার্ক নিরাপত্তার দায় আপনার।</string>
+    <string name="consent_liability_text2">আপনার পক্ষ থেকে কোন প্রতারণা বা অপব্যবহারের দায় আপনার উপরই বর্তাবে।</string>
+    <string name="consent_liability_text3">ভুল তথ্য প্রদান বা নিয়মভঙ্গের ফলে বাইওসিঙ্কের যেকোনো ক্ষতির জন্য আপনি দায়ী থাকবেন।</string>
+    <string name="consent_liability_text4">বিরোধের ক্ষেত্রে দিল্লি অঞ্চলের অধিক্ষেত্র প্রযোজ্য হবে বা RBI/NPCI কাঠামোর অধীনে নিষ্পত্তি করা হবে।</string>
+
+    <!-- Section: সেবা প্রদানের জন্য যা প্রয়োজন -->
+    <string name="consent_processing_title">সেবা প্রদানের জন্য যা প্রয়োজন</string>
+    <string name="consent_processing_text1">নিরাপদ মার্চেন্ট লগইন, নিষ্পত্তি এবং সম্মতি যাচাই সক্রিয় করতে বাইওসিঙ্ককে আপনার নিম্নলিখিত তথ্য প্রক্রিয়া করতে হবে:</string>
+    <string name="consent_processing_text2">• মুখমণ্ডল বায়োমেট্রিক তথ্য (পরিচয় যাচাইয়ের জন্য)</string>
+    <string name="consent_processing_text3">• KYC ও আর্থিক তথ্য (সম্মতির জন্য)</string>
+    <string name="consent_processing_text4">• ডিভাইস ও লেনদেন সংক্রান্ত তথ্য</string>
+    <string name="consent_processing_text5">এই প্রক্রিয়া ছাড়া আমরা আপনাকে অনবোর্ড করতে বা মার্চেন্ট সেবা প্রদান করতে পারব না।</string>
+    <string name="consent_processing_footer">আমরা আপনার মুখমণ্ডল বায়োমেট্রিক, KYC এবং ব্যবসার তথ্য যাচাই ও নিরাপত্তার উদ্দেশ্যে প্রক্রিয়া করি। তথ্য ৭ বছর পর্যন্ত ভারতে সংরক্ষিত থাকবে। আপনি যেকোনও সময় তথ্য সংশোধন বা মুছে ফেলতে পারেন। সম্মতি প্রত্যাহার করলে আপনার মার্চেন্ট অ্যাক্সেস নিষ্ক্রিয় হবে। সহায়তা: privacy@byosync.com</string>
+
+    <!-- Section: স্থানীয়করণ ও সহায়তা -->
+    <string name="consent_support_title">স্থানীয়করণ ও সহায়তা</string>
+    <string name="consent_support_text1">সব মার্চেন্ট, বায়োমেট্রিক ও KYC তথ্য শুধুমাত্র ভারতে সংরক্ষিত ও প্রক্রিয়াকৃত হয়।</string>
+    <string name="consent_support_text2">সহায়তা: privacy@byosync.com</string>
+    <string name="consent_support_text3">ঠিকানা: ৫৫, এনআরআই কমপ্লেক্স, জি.কে.-VI, দিল্লি ১১০০৪৮</string>
+
+    <!-- Section: স্পষ্ট সম্মতি -->
+    <string name="consent_explicit_title">স্পষ্ট সম্মতি (অগ্রসর হতে প্রয়োজনীয়)</string>
+    <string name="consent_explicit_text">আমি ১৮ বছর বা তার বেশি বয়সের এবং আমার ব্যবসার পক্ষে কাজ করার অনুমোদিত প্রতিনিধি। আমি বাইওসিঙ্ককে আমার মুখমণ্ডল বায়োমেট্রিক তথ্য পরিচয় যাচাইয়ের জন্য এবং আমার ব্যবসা, আর্থিক ও KYC তথ্য অনবোর্ডিং, নিষ্পত্তি ও সম্মতি উদ্দেশ্যে প্রক্রিয়া করার স্পষ্ট সম্মতি দিচ্ছি। আমি বুঝতে পারছি যে আমার তথ্য নিয়মানুযায়ী ভারতে ৭ বছর সংরক্ষিত থাকবে এবং সম্মতি প্রত্যাহার করলে আমার মার্চেন্ট অ্যাকাউন্ট নিষ্ক্রিয় হবে।</string>
+    <string name="consent_checkbox_text">আমি নিশ্চিত করছি যে আমার বয়স ১৮ বা তার বেশি, আমি এই ব্যবসার জন্য অনুমোদিত, এবং বাইওসিঙ্ক মার্চেন্ট শর্তাবলী ও ডাটা সম্মতিতে সম্মত আছি।</string>
+
+    <!-- বোতাম -->
+    <string name="consent_accept">গ্রহণ করুন ও চালিয়ে যান</string>
+    <string name="consent_decline">প্রত্যাখ্যান করুন</string>
+</resources>

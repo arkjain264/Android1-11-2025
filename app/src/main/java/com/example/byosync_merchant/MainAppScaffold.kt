@@ -18,8 +18,9 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
-import com.example.byosync_merchant.common.RoleSelectionScreen
+import com.example.byosync_merchant.common.presentation.RoleSelectionScreen
 import com.example.byosync_merchant.merchant.navigation.merchantNavGraph
+import com.example.byosync_merchant.merchant.presentation.MerchantConsentScreen
 import com.example.byosync_merchant.user.navigation.userNavGraph
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -62,15 +63,19 @@ fun MainAppScaffold(rootNavController: NavHostController) {
                 navController = rootNavController,
                 startDestination = "role_selection"
             ) {
-                // 1️⃣ Role selection (entry point)
                 composable("role_selection") {
                     RoleSelectionScreen(navController = rootNavController)
                 }
 
-                // 2️⃣ Merchant and User full graphs
+                // 🆕 Consent screen route
+                composable("merchant_consent") {
+                    MerchantConsentScreen(navController = rootNavController)
+                }
+
                 merchantNavGraph(rootNavController)
                 userNavGraph(rootNavController)
             }
+
         }
     }
 }

@@ -1,3 +1,88 @@
 <resources>
-    <string name="app_name">ByoSync_Merchant</string>
+    <!-- =========================================================
+         🌐 General & Language
+         ========================================================= -->
+    <string name="app_name">ByoSync Merchant</string>
+    <string name="change_language">Change Language</string>
+    <string name="language_and_accessibility">Language &amp; Accessibility</string>
+    <string name="languages_toggle">English / हिन्दी / বাংলা / தமிழ் / मराठी / മലയാളം</string>
+
+    <!-- =========================================================
+         👤 Role Selection
+         ========================================================= -->
+    <string name="role_select_title">Select Your Role</string>
+    <string name="role_merchant">Merchant</string>
+    <string name="role_user">User</string>
+
+    <!-- =========================================================
+         🧾 Merchant Consent & Terms
+         ========================================================= -->
+    <string name="consent_screen_title">ByoSync – Merchant Registration Consent &amp; Terms</string>
+    <string name="consent_welcome_title">Welcome to ByoSync for Merchants</string>
+    <string name="consent_subtitle">Get started with secure UPI payment acceptance and instant settlements.</string>
+
+    <!-- Section: Before You Begin -->
+    <string name="consent_before_begin_title">Before You Begin</string>
+    <string name="consent_before_begin_text">Please review and accept our Merchant Terms and Data Consent to continue.</string>
+
+    <!-- Section: Eligibility -->
+    <string name="consent_eligibility_title">Eligibility</string>
+    <string name="consent_eligibility_text">You must be 18 years or older and authorized to act for your business. If you represent an organization, you confirm your authority to register and operate the account.</string>
+
+    <!-- Section: What You Agree To -->
+    <string name="consent_agree_title">What You Agree To</string>
+    <string name="consent_agree_point1">You will provide business identity documents, PAN, GSTIN, and bank account details for merchant verification.</string>
+    <string name="consent_agree_point2">We collect and process transaction data, settlement records, chargebacks, and device identifiers for reconciliation and compliance.</string>
+    <string name="consent_agree_point3">We may use your face biometric data for secure merchant identity verification, login, or payment authorization, similar to users, with your explicit consent.</string>
+    <string name="consent_agree_point4">Your merchant data (business name, address, UPI ID) may appear on customer receipts.</string>
+    <string name="consent_agree_point5">All data is encrypted, stored only in India, and handled per RBI / NPCI security policies.</string>
+    <string name="consent_agree_point6">We retain merchant, biometric, and KYC data for 7 years (as per RBI / FIU-IND rules).</string>
+
+    <!-- Section: KYC, Biometrics & Risk Controls -->
+    <string name="consent_kyc_title">KYC, Biometrics &amp; Risk Controls (Required)</string>
+    <string name="consent_kyc_text1">You consent to KYC onboarding, face-based identity verification, transaction monitoring, and risk reviews under RBI / PSP guidelines.</string>
+    <string name="consent_kyc_text2">ByoSync may hold or review settlements in case of risk flags, fraud suspicion, or regulatory checks.</string>
+    <string name="consent_kyc_text3">Refusing or withdrawing consent will suspend or terminate your merchant account and disable biometric authentication.</string>
+
+    <!-- Section: Settlement Cycle -->
+    <string name="consent_settlement_title">Settlement Cycle</string>
+    <string name="consent_settlement_text1">Standard payout: T+1 banking day (after end of business day).</string>
+    <string name="consent_settlement_text2">Exceptions (e.g., bank holidays, downtime, or risk review) will be shown in your dashboard with reasons and ETA.</string>
+
+    <!-- Section: Your Rights & Retention -->
+    <string name="consent_rights_title">Your Rights &amp; Retention</string>
+    <string name="consent_rights_text1">You can access or correct your merchant data anytime.</string>
+    <string name="consent_rights_text2">Data will be retained for 7 years, then deleted or anonymized as per DPDP compliance.</string>
+    <string name="consent_rights_text3">You may request deletion after account closure, subject to legal retention requirements.</string>
+
+    <!-- Section: Liability & Compliance -->
+    <string name="consent_liability_title">Liability &amp; Compliance</string>
+    <string name="consent_liability_text1">You are responsible for device and network security.</string>
+    <string name="consent_liability_text2">Fraud or misuse from your end is your liability.</string>
+    <string name="consent_liability_text3">You indemnify ByoSync for any losses or penalties caused by false data or violations.</string>
+    <string name="consent_liability_text4">Disputes are governed by Delhi jurisdiction or resolved under RBI/NPCI frameworks as applicable.</string>
+
+    <!-- Section: What We Need to Provide the Service -->
+    <string name="consent_processing_title">What We Need to Provide the Service</string>
+    <string name="consent_processing_text1">To enable secure merchant login, settlements, and compliance verification, ByoSync must process your:</string>
+    <string name="consent_processing_text2">• Face biometric data (for identity verification)</string>
+    <string name="consent_processing_text3">• KYC and financial data (for compliance)</string>
+    <string name="consent_processing_text4">• Device and transaction information</string>
+    <string name="consent_processing_text5">Without this processing, we cannot onboard or provide merchant services.</string>
+    <string name="consent_processing_footer">We process face biometrics, KYC, and business data to verify and secure your merchant account. Data stays in India for 7 years. You can correct or delete data anytime. Withdrawing consent disables your merchant access. Help: privacy@byosync.com</string>
+
+    <!-- Section: Localization & Support -->
+    <string name="consent_support_title">Localization &amp; Support</string>
+    <string name="consent_support_text1">All merchant, biometric, and KYC data are stored and processed in India only.</string>
+    <string name="consent_support_text2">Support: privacy@byosync.com</string>
+    <string name="consent_support_text3">Address: 55, NRI Complex, GK-VI, Delhi 110048</string>
+
+    <!-- Section: Explicit Consent -->
+    <string name="consent_explicit_title">Explicit Consent (Required to Continue)</string>
+    <string name="consent_explicit_text">I am 18 years or older, authorized to act on behalf of my business, and I give explicit consent to ByoSync to process my biometric (face) data for identity verification, and my business, financial, and KYC data for onboarding, settlement, and compliance under Indian law. I understand my data will be stored in India for 7 years as required by regulation, and that withdrawing consent will disable my merchant account.</string>
+    <string name="consent_checkbox_text">I confirm that I am 18 years or older, authorized for this business, and agree to the ByoSync Merchant Terms &amp; Data Consent.</string>
+
+    <!-- Buttons -->
+    <string name="consent_accept">Accept &amp; Continue</string>
+    <string name="consent_decline">Decline</string>
 </resources>
