@@ -4,14 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.cloudinary.android.MediaManager
-import com.cloudinary.android.callback.ErrorInfo
-import com.cloudinary.android.callback.UploadCallback
-import com.example.byosync_merchant.merchant.models.ChangeMerchantDetailsRequest
-import com.example.byosync_merchant.merchant.models.ChangeProfilePicRequest
-import com.example.byosync_merchant.merchant.models.SendEmailOtpRequest
-import com.example.byosync_merchant.merchant.models.VerifyEmailOtpRequest
-import com.example.byosync_merchant.merchant.retro.MerchantApiService
+import com.example.byosync_merchant.merchant.repository.MerchantProfileUpdateRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,7 +25,7 @@ sealed class ProfileUpdateState {
 
 @HiltViewModel
 class MerchantProfileUpdateViewModel @Inject constructor(
-    private val apiService: MerchantApiService
+    private val repository: MerchantProfileUpdateRepository
 ) : ViewModel() {
 
     private val _updateState = MutableStateFlow<ProfileUpdateState>(ProfileUpdateState.Idle)
@@ -44,143 +37,70 @@ class MerchantProfileUpdateViewModel @Inject constructor(
     fun uploadProfileImageAndUpdate(context: Context, uri: Uri) {
         _updateState.value = ProfileUpdateState.Uploading
 
-        try {
-            MediaManager.get().upload(uri)
-                // ⚠️ REMOVE upload_preset if you're using api_key/api_secret config
-                // OR use "unsigned" preset if that’s how your Cloudinary account is set
-                .option("resource_type", "image")
-                .callback(object : UploadCallback {
-                    override fun onStart(requestId: String) {
-                        Timber.d("Cloudinary upload started")
-                    }
-
-                    override fun onProgress(requestId: String, bytes: Long, totalBytes: Long) {
-                        val progress = (bytes.toDouble() / totalBytes * 100).toInt()
-                        Timber.d("Cloudinary upload progress: $progress%")
-                    }
-
-                    override fun onSuccess(requestId: String, resultData: Map<*, *>) {
-                        val imageUrl = resultData["secure_url"] as? String
-                        Timber.d("Cloudinary upload success: $imageUrl")
-                        if (imageUrl != null) {
-                            updateProfilePic(imageUrl)
-                        } else {
-                            _updateState.value = ProfileUpdateState.Error("Upload succeeded but URL missing.")
-                        }
-                    }
-
-                    override fun onError(requestId: String, error: ErrorInfo) {
-                        Timber.e("Cloudinary upload error: ${error.description}")
-                        _updateState.value = ProfileUpdateState.Error("Upload failed: ${error.description}")
-                    }
-
-                    override fun onReschedule(requestId: String, error: ErrorInfo) {}
-                })
-                .dispatch()
-
-        } catch (e: Exception) {
-            Timber.e(e, "Unexpected Cloudinary init or upload failure")
-            _updateState.value = ProfileUpdateState.Error("Cloudinary init failed: ${e.localizedMessage}")
-        }
-    }
-
-    // --------------------------------------------------------------------
-    // 2️⃣ Update profile picture URL on backend
-    // --------------------------------------------------------------------
-    private fun updateProfilePic(imageUrl: String) {
-        _updateState.value = ProfileUpdateState.Updating
-
         viewModelScope.launch {
-            try {
-                val response = apiService.changeProfilePic(ChangeProfilePicRequest(profilePicUrl = imageUrl))
-
-                if (response.isSuccessful && response.body() != null) {
-                    val msg = response.body()?.message ?: "Profile picture updated successfully!"
+            val uploadResult = repository.uploadProfileImage(context, uri)
+            uploadResult.onSuccess { imageUrl ->
+                _updateState.value = ProfileUpdateState.Updating
+                val updateResult = repository.updateProfilePicture(imageUrl)
+                updateResult.onSuccess { msg ->
                     _updateState.value = ProfileUpdateState.Success(msg)
-                } else {
-                    val msg = response.errorBody()?.string() ?: "Unknown error"
-                    _updateState.value = ProfileUpdateState.Error("Backend update failed: $msg")
+                }.onFailure { e ->
+                    _updateState.value = ProfileUpdateState.Error(e.message ?: "Failed to update backend")
                 }
-            } catch (e: Exception) {
-                Timber.e(e, "Network error during backend update")
-                _updateState.value = ProfileUpdateState.Error("Network error: ${e.localizedMessage}")
+            }.onFailure { e ->
+                Timber.e(e, "Upload failed")
+                _updateState.value = ProfileUpdateState.Error(e.message ?: "Upload failed")
             }
         }
     }
 
-
     // --------------------------------------------------------------------
-    // 3️⃣ Update Merchant Details (firstName, lastName, email)
+    // 2️⃣ Update Merchant Details (firstName, lastName, email)
     // --------------------------------------------------------------------
     fun updateMerchantDetails(firstName: String, lastName: String, email: String) {
         _updateState.value = ProfileUpdateState.Updating
-
         viewModelScope.launch {
-            try {
-                val body = ChangeMerchantDetailsRequest(firstName, lastName, email)
-                val response = apiService.changeMerchantDetails(body)
-
-                if (response.isSuccessful && response.body() != null) {
-                    _updateState.value = ProfileUpdateState.Success("Merchant details updated successfully!")
-                } else {
-                    val msg = response.errorBody()?.string() ?: "Unknown error"
-                    _updateState.value = ProfileUpdateState.Error("Failed to update details: $msg")
-                }
-            } catch (e: Exception) {
-                Timber.e(e, "Error updating merchant details")
-                _updateState.value = ProfileUpdateState.Error(e.localizedMessage ?: "Network error")
+            val result = repository.updateMerchantDetails(firstName, lastName, email)
+            result.onSuccess {
+                _updateState.value = ProfileUpdateState.Success(it)
+            }.onFailure {
+                _updateState.value = ProfileUpdateState.Error(it.message ?: "Update failed")
             }
         }
     }
 
     // --------------------------------------------------------------------
-    // 4️⃣ Send Email OTP
+    // 3️⃣ Send Email OTP
     // --------------------------------------------------------------------
     fun sendEmailOtp(email: String) {
         _updateState.value = ProfileUpdateState.Updating
-
         viewModelScope.launch {
-            try {
-                val response = apiService.sendEmailOtp(SendEmailOtpRequest(email))
-                if (response.isSuccessful && response.body() != null) {
-                    val msg = response.body()?.message ?: "OTP sent successfully"
-                    _updateState.value = ProfileUpdateState.Success(msg)
-                } else {
-                    val msg = response.errorBody()?.string() ?: "Unknown error"
-                    _updateState.value = ProfileUpdateState.Error("Failed to send OTP: $msg")
-                }
-            } catch (e: Exception) {
-                Timber.e(e, "Error sending email OTP")
-                _updateState.value = ProfileUpdateState.Error(e.localizedMessage ?: "Network error")
+            val result = repository.sendEmailOtp(email)
+            result.onSuccess {
+                _updateState.value = ProfileUpdateState.Success(it)
+            }.onFailure {
+                _updateState.value = ProfileUpdateState.Error(it.message ?: "Failed to send OTP")
             }
         }
     }
 
     // --------------------------------------------------------------------
-    // 5️⃣ Verify Email OTP
+    // 4️⃣ Verify Email OTP
     // --------------------------------------------------------------------
     fun verifyEmailOtp(otp: String) {
         _updateState.value = ProfileUpdateState.Updating
-
         viewModelScope.launch {
-            try {
-                val response = apiService.verifyEmailOtp(VerifyEmailOtpRequest(otp))
-                if (response.isSuccessful && response.body() != null) {
-                    val msg = response.body()?.message ?: "Email verified successfully"
-                    _updateState.value = ProfileUpdateState.Success(msg)
-                } else {
-                    val msg = response.errorBody()?.string() ?: "Unknown error"
-                    _updateState.value = ProfileUpdateState.Error("Failed to verify email: $msg")
-                }
-            } catch (e: Exception) {
-                Timber.e(e, "Error verifying email OTP")
-                _updateState.value = ProfileUpdateState.Error(e.localizedMessage ?: "Network error")
+            val result = repository.verifyEmailOtp(otp)
+            result.onSuccess {
+                _updateState.value = ProfileUpdateState.Success(it)
+            }.onFailure {
+                _updateState.value = ProfileUpdateState.Error(it.message ?: "Failed to verify OTP")
             }
         }
     }
 
     // --------------------------------------------------------------------
-    // 6️⃣ Reset state helper
+    // 5️⃣ Reset state helper
     // --------------------------------------------------------------------
     fun resetState() {
         _updateState.value = ProfileUpdateState.Idle

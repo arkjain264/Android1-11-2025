@@ -2,14 +2,12 @@ package com.example.byosync_merchant.merchant.ViewModels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.byosync_merchant.merchant.models.LoginRequest
 import com.example.byosync_merchant.merchant.models.MerchantRegisterResponse
-import com.example.byosync_merchant.merchant.retro.MerchantApiService
+import com.example.byosync_merchant.merchant.repository.LoginRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import retrofit2.Response
 import javax.inject.Inject
 
 sealed class LoginState {
@@ -21,7 +19,7 @@ sealed class LoginState {
 
 @HiltViewModel
 class LoginViewModel @Inject constructor(
-    private val apiService: MerchantApiService
+    private val repository: LoginRepository
 ) : ViewModel() {
 
     private val _loginState = MutableStateFlow<LoginState>(LoginState.Idle)
@@ -30,20 +28,11 @@ class LoginViewModel @Inject constructor(
     fun loginUser(name: String) {
         viewModelScope.launch {
             _loginState.value = LoginState.Loading
-            try {
-                val response: Response<MerchantRegisterResponse> =
-                    apiService.loginUser(LoginRequest(name = name))
-
-                if (response.isSuccessful && response.body() != null) {
-                    _loginState.value = LoginState.Success(response.body()!!)
-                } else {
-                    val errorBody = response.errorBody()?.string()
-                    _loginState.value = LoginState.Error(
-                        errorBody ?: "Login failed with unknown error"
-                    )
-                }
-            } catch (e: Exception) {
-                _loginState.value = LoginState.Error(e.localizedMessage ?: "Network error")
+            val result = repository.loginUser(name)
+            result.onSuccess { response ->
+                _loginState.value = LoginState.Success(response)
+            }.onFailure { e ->
+                _loginState.value = LoginState.Error(e.message ?: "Unknown error")
             }
         }
     }

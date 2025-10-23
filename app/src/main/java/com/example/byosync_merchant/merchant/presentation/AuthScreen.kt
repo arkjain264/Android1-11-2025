@@ -64,7 +64,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.byosync_merchant.merchant.ViewModels.LoginState
 import com.example.byosync_merchant.merchant.ViewModels.LoginViewModel
-import com.example.byosync_merchant.merchant.ViewModels.MerchantViewModel
+import com.example.byosync_merchant.merchant.ViewModels.MerchantRegisterViewModel
 import com.example.byosync_merchant.merchant.ViewModels.PhoneOtpViewModel
 import com.example.byosync_merchant.merchant.ViewModels.RegisterState
 import com.example.byosync_merchant.merchant.utility.AuthChoiceSection
@@ -77,7 +77,7 @@ import com.example.byosync_merchant.R
 @Composable
 fun AuthScreen(
     phoneOtpViewModel: PhoneOtpViewModel,
-    merchantViewModel: MerchantViewModel,
+    merchantRegisterViewModel: MerchantRegisterViewModel,
     loginViewModel: LoginViewModel,
     onRegisterSuccess: () -> Unit,
     onLoginSuccess: () -> Unit
@@ -223,7 +223,7 @@ fun AuthScreen(
                             onBack = { showRegister = false },
                             onRegisterSuccess = onRegisterSuccess,
                             phoneOtpViewModel = phoneOtpViewModel,
-                            merchantViewModel = merchantViewModel
+                            merchantRegisterViewModel = merchantRegisterViewModel
                         )
                     }
                 }
@@ -376,35 +376,35 @@ fun CameraLoginScreen(
 fun RegisterForm(
     phoneNumber: String,
     onRegisterSuccess: () -> Unit,
-    merchantViewModel: MerchantViewModel
+    merchantRegisterViewModel: MerchantRegisterViewModel
 ) {
-    val merchantName by merchantViewModel.merchantName.collectAsStateWithLifecycle()
-    val firstName by merchantViewModel.firstName.collectAsStateWithLifecycle()
-    val lastName by merchantViewModel.lastName.collectAsStateWithLifecycle()
-    val email by merchantViewModel.email.collectAsStateWithLifecycle()
-    val gstNumber by merchantViewModel.gstNumber.collectAsStateWithLifecycle()
-    val address1 by merchantViewModel.address1.collectAsStateWithLifecycle()
-    val address2 by merchantViewModel.address2.collectAsStateWithLifecycle()
-    val city by merchantViewModel.city.collectAsStateWithLifecycle()
-    val state by merchantViewModel.state.collectAsStateWithLifecycle()
-    val pincode by merchantViewModel.pincode.collectAsStateWithLifecycle()
-    val emailError by merchantViewModel.emailError.collectAsStateWithLifecycle()
-    val gstError by merchantViewModel.gstError.collectAsStateWithLifecycle()
-    val registerState by merchantViewModel.registerState.collectAsStateWithLifecycle()
+    val merchantName by merchantRegisterViewModel.merchantName.collectAsStateWithLifecycle()
+    val firstName by merchantRegisterViewModel.firstName.collectAsStateWithLifecycle()
+    val lastName by merchantRegisterViewModel.lastName.collectAsStateWithLifecycle()
+    val email by merchantRegisterViewModel.email.collectAsStateWithLifecycle()
+    val gstNumber by merchantRegisterViewModel.gstNumber.collectAsStateWithLifecycle()
+    val address1 by merchantRegisterViewModel.address1.collectAsStateWithLifecycle()
+    val address2 by merchantRegisterViewModel.address2.collectAsStateWithLifecycle()
+    val city by merchantRegisterViewModel.city.collectAsStateWithLifecycle()
+    val state by merchantRegisterViewModel.state.collectAsStateWithLifecycle()
+    val pincode by merchantRegisterViewModel.pincode.collectAsStateWithLifecycle()
+    val emailError by merchantRegisterViewModel.emailError.collectAsStateWithLifecycle()
+    val gstError by merchantRegisterViewModel.gstError.collectAsStateWithLifecycle()
+    val registerState by merchantRegisterViewModel.registerState.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
     val successToast = context.getString(R.string.register_form_success_toast)
     val primaryBlue = Color(0xFF4B548D)
 
     LaunchedEffect(phoneNumber) {
-        merchantViewModel.onPhoneChange(phoneNumber)
+        merchantRegisterViewModel.onPhoneChange(phoneNumber)
     }
 
     LaunchedEffect(registerState) {
         if (registerState is RegisterState.Success) {
             Toast.makeText(context, successToast, Toast.LENGTH_SHORT).show()
             onRegisterSuccess()
-            merchantViewModel.resetRegisterState()
+            merchantRegisterViewModel.resetRegisterState()
         }
     }
 
@@ -438,12 +438,12 @@ fun RegisterForm(
             SectionTitle(stringResource(R.string.register_form_business_info_title))
             SimpleTextField(
                 value = merchantName,
-                onValueChange = merchantViewModel::onMerchantNameChange,
+                onValueChange = merchantRegisterViewModel::onMerchantNameChange,
                 label = stringResource(R.string.register_form_merchant_name_label)
             )
             SimpleTextField(
                 value = gstNumber,
-                onValueChange = merchantViewModel::onGstChange,
+                onValueChange = merchantRegisterViewModel::onGstChange,
                 label = stringResource(R.string.register_form_gst_number_label),
                 isError = gstError != null,
                 errorMessage = gstError
@@ -454,17 +454,17 @@ fun RegisterForm(
             SectionTitle(stringResource(R.string.register_form_personal_info_title))
             SimpleTextField(
                 value = firstName,
-                onValueChange = merchantViewModel::onFirstNameChange,
+                onValueChange = merchantRegisterViewModel::onFirstNameChange,
                 label = stringResource(R.string.register_form_first_name_label)
             )
             SimpleTextField(
                 value = lastName,
-                onValueChange = merchantViewModel::onLastNameChange,
+                onValueChange = merchantRegisterViewModel::onLastNameChange,
                 label = stringResource(R.string.register_form_last_name_label)
             )
             SimpleTextField(
                 value = email,
-                onValueChange = merchantViewModel::onEmailChange,
+                onValueChange = merchantRegisterViewModel::onEmailChange,
                 label = stringResource(R.string.register_form_email_label),
                 isError = emailError != null,
                 errorMessage = emailError
@@ -491,25 +491,25 @@ fun RegisterForm(
             SectionTitle(stringResource(R.string.register_form_address_title))
             SimpleTextField(
                 value = address1,
-                onValueChange = merchantViewModel::onAddress1Change,
+                onValueChange = merchantRegisterViewModel::onAddress1Change,
                 label = stringResource(R.string.register_form_address1_label)
             )
             SimpleTextField(
                 value = address2,
-                onValueChange = merchantViewModel::onAddress2Change,
+                onValueChange = merchantRegisterViewModel::onAddress2Change,
                 label = stringResource(R.string.register_form_address2_label)
             )
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 SimpleTextField(
                     value = city,
-                    onValueChange = merchantViewModel::onCityChange,
+                    onValueChange = merchantRegisterViewModel::onCityChange,
                     label = stringResource(R.string.register_form_city_label),
                     modifier = Modifier.weight(1f)
                 )
                 SimpleTextField(
                     value = state,
-                    onValueChange = merchantViewModel::onStateChange,
+                    onValueChange = merchantRegisterViewModel::onStateChange,
                     label = stringResource(R.string.register_form_state_label),
                     modifier = Modifier.weight(1f)
                 )
@@ -517,7 +517,7 @@ fun RegisterForm(
 
             SimpleTextField(
                 value = pincode,
-                onValueChange = merchantViewModel::onPincodeChange,
+                onValueChange = merchantRegisterViewModel::onPincodeChange,
                 label = stringResource(R.string.register_form_pincode_label),
                 keyboardType = KeyboardType.Number
             )
@@ -525,7 +525,7 @@ fun RegisterForm(
             Spacer(modifier = Modifier.height(32.dp))
 
             Button(
-                onClick = { merchantViewModel.submitRegistration() },
+                onClick = { merchantRegisterViewModel.submitRegistration() },
                 enabled = registerState !is RegisterState.Loading,
                 modifier = Modifier
                     .fillMaxWidth()

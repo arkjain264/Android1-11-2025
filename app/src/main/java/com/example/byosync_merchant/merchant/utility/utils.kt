@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.byosync_merchant.merchant.ViewModels.LoginViewModel
-import com.example.byosync_merchant.merchant.ViewModels.MerchantViewModel
+import com.example.byosync_merchant.merchant.ViewModels.MerchantRegisterViewModel
 import com.example.byosync_merchant.merchant.ViewModels.PhoneOtpViewModel
 import com.example.byosync_merchant.merchant.presentation.CameraLoginScreen
 import com.example.byosync_merchant.merchant.presentation.RegisterForm
@@ -407,7 +407,7 @@ fun RegisterFlow(
     onBack: () -> Unit,
     onRegisterSuccess: () -> Unit,
     phoneOtpViewModel: PhoneOtpViewModel,
-    merchantViewModel: MerchantViewModel
+    merchantRegisterViewModel: MerchantRegisterViewModel
 ) {
     var registrationStep by remember { mutableStateOf("otp_step") }
 
@@ -451,7 +451,7 @@ fun RegisterFlow(
             RegisterForm(
                 phoneNumber = phoneNumber,
                 onRegisterSuccess = onRegisterSuccess,
-                merchantViewModel = merchantViewModel
+                merchantRegisterViewModel = merchantRegisterViewModel
             )
         }
     }

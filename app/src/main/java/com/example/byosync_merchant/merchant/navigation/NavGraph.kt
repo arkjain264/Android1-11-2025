@@ -26,13 +26,13 @@ fun NavGraphBuilder.merchantNavGraph(rootNavController: NavHostController) {
         // Auth
         composable(Screen.Auth.route) {
             val phoneOtpVM: PhoneOtpViewModel = hiltViewModel()
-            val merchantVM: MerchantViewModel = hiltViewModel()
+            val merchantVM: MerchantRegisterViewModel = hiltViewModel()
             val loginVM: LoginViewModel = hiltViewModel()
             val linkedDevicesVM: LinkedDevicesViewModel = hiltViewModel()
 
             AuthScreen(
                 phoneOtpViewModel = phoneOtpVM,
-                merchantViewModel = merchantVM,
+                merchantRegisterViewModel = merchantVM,
                 loginViewModel = loginVM,
                 onRegisterSuccess = {
                     linkedDevicesVM.fetchDevices()
