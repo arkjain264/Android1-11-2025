@@ -27,4 +27,13 @@ class SessionManager(private val context: Context) {
     fun logout() {
         sharedPrefs.edit().clear().apply()
     }
+
+    // ✅ Optional helper for explicit login flag
+    fun markLoggedIn() {
+        sharedPrefs.edit().putBoolean("is_logged_in", true).apply()
+    }
+
+    fun clearLoginFlag() {
+        sharedPrefs.edit().remove("is_logged_in").apply()
+    }
 }

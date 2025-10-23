@@ -1,11 +1,7 @@
 package com.example.byosync_merchant.common.presentation
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.util.Log
-import android.widget.Toast
-import androidx.activity.compose.BackHandler
-import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -34,119 +30,132 @@ import androidx.compose.ui.unit.sp
 import androidx.core.os.LocaleListCompat
 import androidx.navigation.NavController
 import com.example.byosync_merchant.R
+import com.example.byosync_merchant.SessionManager
 import com.example.byosync_merchant.common.utils.LocaleManager
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-private const val TAG = "LOCALE"
+
+private const val TAG = "RoleSelection"
 
 @SuppressLint("LocalContextConfigurationRead")
 @Composable
 fun RoleSelectionScreen(navController: NavController) {
     val context = LocalContext.current
+    val sessionManager = remember { SessionManager(context) }
     val scope = rememberCoroutineScope()
 
-    // 🌐 Language dialog
     var showLangDialog by remember { mutableStateOf(false) }
+    var checkedSession by remember { mutableStateOf(false) }
 
+    // 🔹 Auto-check login session when the screen launches
     LaunchedEffect(Unit) {
-        try {
-            val config = context.resources.configuration
-            val localeTags = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
-                config.locales.toLanguageTags()
-            } else {
-                @Suppress("DEPRECATION")
-                config.locale.language
+        if (sessionManager.isLoggedIn()) {
+            Log.d(TAG, "Session found → Navigating to merchant_home")
+            delay(600) // optional tiny delay for smooth transition
+            navController.navigate("merchant_nav") {
+                popUpTo("role_selection") { inclusive = true }
             }
-            Log.d(TAG, "RoleSelection current locale(s): $localeTags")
-        } catch (e: Exception) {
-            Log.e(TAG, "Error reading configuration: ${e.message}")
+        } else {
+            checkedSession = true // show UI only if not logged in
         }
     }
 
-
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(Color(0xFF1C1F3B), Color(0xFF3C4CA3))
-                )
-            )
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+    if (!checkedSession) {
+        // 🌀 Optional simple loading view
+        Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp)
-                .statusBarsPadding()
+                .fillMaxSize()
+                .background(Color(0xFF1C1F3B)),
+            contentAlignment = Alignment.Center
         ) {
-            // 🌐 Language button (top-right)
-            Box(
+            CircularProgressIndicator(color = Color.White)
+        }
+    } else {
+        // 🌈 Normal Role Selection UI
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(Color(0xFF1C1F3B), Color(0xFF3C4CA3))
+                    )
+                )
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
                 modifier = Modifier
-                    .align(Alignment.End)
-                    .padding(top = 24.dp, end = 16.dp)
-                    .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.15f))
-                    .padding(10.dp)
-                    .clickable { showLangDialog = true }
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+                    .statusBarsPadding()
             ) {
-                Icon(
-                    imageVector = Icons.Default.Language,
-                    contentDescription = "Change Language",
-                    tint = Color.White
+                // 🌐 Language button (top-right)
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.End)
+                        .padding(top = 24.dp, end = 16.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.15f))
+                        .padding(10.dp)
+                        .clickable { showLangDialog = true }
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Language,
+                        contentDescription = "Change Language",
+                        tint = Color.White
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(40.dp))
+
+                // 🧿 Logo
+                Image(
+                    painter = painterResource(id = R.drawable.byosync_logo),
+                    contentDescription = "ByoSync Logo",
+                    modifier = Modifier
+                        .size(120.dp)
+                        .padding(bottom = 32.dp),
+                    contentScale = ContentScale.Fit
+                )
+
+                // ✨ Title
+                Text(
+                    text = stringResource(R.string.role_select_title),
+                    color = Color.White,
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(bottom = 36.dp)
+                )
+
+                // 👤 User Button
+                RoleButton(
+                    title = stringResource(R.string.role_user),
+                    gradient = Brush.horizontalGradient(
+                        listOf(Color(0xFF6C63FF), Color(0xFF8F84FF))
+                    ),
+                    onClick = { navController.navigate("user_nav") }
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // 🏪 Merchant Button
+                RoleButton(
+                    title = stringResource(R.string.role_merchant),
+                    gradient = Brush.horizontalGradient(
+                        listOf(Color(0xFF00BFA5), Color(0xFF00E0C0))
+                    ),
+                    onClick = { navController.navigate("merchant_consent") }
+                )
+
+                Spacer(modifier = Modifier.height(48.dp))
+
+                Text(
+                    text = "Face • Pay • Sync — Securely",
+                    color = Color.White.copy(alpha = 0.7f),
+                    fontSize = 14.sp,
+                    modifier = Modifier.alpha(0.8f)
                 )
             }
-
-            Spacer(modifier = Modifier.height(40.dp))
-
-            // 🧿 Logo
-            Image(
-                painter = painterResource(id = R.drawable.byosync_logo),
-                contentDescription = "ByoSync Logo",
-                modifier = Modifier
-                    .size(120.dp)
-                    .padding(bottom = 32.dp),
-                contentScale = ContentScale.Fit
-            )
-
-            // ✨ Title
-            Text(
-                text = stringResource(R.string.role_select_title),
-                color = Color.White,
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(bottom = 36.dp)
-            )
-
-            // 👤 User
-            RoleButton(
-                title = stringResource(R.string.role_user),
-                gradient = Brush.horizontalGradient(
-                    listOf(Color(0xFF6C63FF), Color(0xFF8F84FF))
-                ),
-                onClick = { navController.navigate("user_nav") }
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // 🏪 Merchant
-            RoleButton(
-                title = stringResource(R.string.role_merchant),
-                gradient = Brush.horizontalGradient(
-                    listOf(Color(0xFF00BFA5), Color(0xFF00E0C0))
-                ),
-                onClick = { navController.navigate("merchant_consent") } // 👈 NEW route
-            )
-
-            Spacer(modifier = Modifier.height(48.dp))
-
-            Text(
-                text = "Face • Pay • Sync — Securely",
-                color = Color.White.copy(alpha = 0.7f),
-                fontSize = 14.sp,
-                modifier = Modifier.alpha(0.8f)
-            )
         }
     }
 
@@ -185,7 +194,6 @@ fun RoleSelectionScreen(navController: NavController) {
         )
     }
 }
-
 
 @Composable
 fun RoleButton(

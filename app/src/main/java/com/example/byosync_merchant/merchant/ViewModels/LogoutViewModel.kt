@@ -3,8 +3,10 @@ package com.example.byosync_merchant.merchant.ViewModels
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.byosync_merchant.SessionManager
 import com.example.byosync_merchant.merchant.repository.LogoutRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -12,6 +14,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class LogoutViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val repository: LogoutRepository
 ) : ViewModel() {
 
@@ -23,6 +26,9 @@ class LogoutViewModel @Inject constructor(
 
     private val _isLoggedOut = MutableStateFlow(false)
     val isLoggedOut: StateFlow<Boolean> = _isLoggedOut
+
+    val sessionManager = SessionManager(context)
+
 
     /**
      * Logs out user → calls API → clears session → updates state
@@ -40,6 +46,7 @@ class LogoutViewModel @Inject constructor(
                     } else {
                         // Successful logout
                         repository.clearLocalSession(context)
+                        sessionManager.logout() // ✅ Clears cookies & session flags
                         _logoutMessage.value = message
                         _isLoggedOut.value = true
                     }

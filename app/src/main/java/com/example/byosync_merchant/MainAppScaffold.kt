@@ -19,6 +19,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.byosync_merchant.common.presentation.RoleSelectionScreen
+import com.example.byosync_merchant.merchant.navigation.Screen
 import com.example.byosync_merchant.merchant.navigation.merchantNavGraph
 import com.example.byosync_merchant.merchant.presentation.MerchantConsentScreen
 import com.example.byosync_merchant.user.navigation.userNavGraph
@@ -32,6 +33,8 @@ fun MainAppScaffold(rootNavController: NavHostController) {
 
     val navBackStackEntry by rootNavController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+    val sessionManager = remember { SessionManager(context) }
+
 
     // 🔙 Back press logic
     BackHandler {
@@ -72,7 +75,14 @@ fun MainAppScaffold(rootNavController: NavHostController) {
                     MerchantConsentScreen(navController = rootNavController)
                 }
 
-                merchantNavGraph(rootNavController)
+                val merchantStartDestination =
+                    if (sessionManager.isLoggedIn()) Screen.Main.route else Screen.Auth.route
+
+                merchantNavGraph(
+                    rootNavController = rootNavController,
+                    startDestination = merchantStartDestination
+                )
+
                 userNavGraph(rootNavController)
             }
 

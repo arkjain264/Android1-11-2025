@@ -12,13 +12,15 @@ import com.example.byosync_merchant.merchant.ViewModels.*
 import com.example.byosync_merchant.merchant.presentation.*
 
 @RequiresApi(Build.VERSION_CODES.O)
-fun NavGraphBuilder.merchantNavGraph(rootNavController: NavHostController) {
-
+fun NavGraphBuilder.merchantNavGraph(
+    rootNavController: NavHostController,
+    startDestination: String = Screen.Auth.route // default fallback
+) {
     navigation(
-        startDestination = Screen.Auth.route,
+        startDestination = startDestination,
         route = "merchant_nav"
     ) {
-        // Splash (optional, entry)
+        // Splash
         composable(Screen.Splash.route) {
             SplashScreen(navController = rootNavController)
         }
@@ -60,7 +62,7 @@ fun NavGraphBuilder.merchantNavGraph(rootNavController: NavHostController) {
             )
         }
 
-        // 🧱 Main Merchant Area (bottom nav lives inside)
+        // Main Merchant Area
         composable(Screen.Main.route) {
             MerchantMainScaffold(rootNavController)
         }

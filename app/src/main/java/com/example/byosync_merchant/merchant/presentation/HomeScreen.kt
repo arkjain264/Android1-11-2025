@@ -70,31 +70,37 @@ fun HomeScreen(
 
     val primaryBlue = Color(0xFF4B548D)
 
+    // 🟦 Fetch merchant data once
     LaunchedEffect(Unit) {
         if (merchantProfileViewModel.userState.value !is MerchantProfileDataState.Success) {
             merchantProfileViewModel.fetchUserData()
         }
     }
 
+    // 🟨 Show logout messages as toasts
     LaunchedEffect(logoutMessage) {
         logoutMessage?.let { msg ->
-            Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
-            if (isLoggedOut) {
-                PersistentCookieJar(context).clearCookies()
-                context.getSharedPreferences("byosync_cookie_store", android.content.Context.MODE_PRIVATE)
-                    .edit().clear().apply()
-                Toast.makeText(
-                    context,
-                    context.getString(R.string.toast_logout_success),
-                    Toast.LENGTH_SHORT
-                ).show()
-                navController.navigate(Screen.Auth.route) {
-                    popUpTo(0) { inclusive = true }
-                }
-            }
+            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
             logoutViewModel.clearMessage()
         }
     }
+
+    // 🟩 Navigate when logout completes
+    LaunchedEffect(isLoggedOut) {
+        if (isLoggedOut) {
+            Toast.makeText(
+                context,
+                context.getString(R.string.toast_logout_success),
+                Toast.LENGTH_SHORT
+            ).show()
+
+            // ✅ pop up to the merchant_nav graph instead of merchant_home
+            navController.navigate("role_selection") {
+                popUpTo("merchant_nav") { inclusive = true }
+            }
+        }
+    }
+
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -167,6 +173,7 @@ fun HomeScreen(
             }
         }
 
+        // 🩶 Drawer Background Overlay
         AnimatedVisibility(
             visible = drawerOpen,
             enter = fadeIn(animationSpec = tween(300)),
@@ -180,6 +187,7 @@ fun HomeScreen(
             )
         }
 
+        // 🧭 Modern Drawer
         ModernDrawer(
             isOpen = drawerOpen,
             onClose = { drawerOpen = false },
@@ -190,6 +198,7 @@ fun HomeScreen(
         )
     }
 }
+
 
 
 /* ================================
@@ -215,9 +224,6 @@ fun ModernDrawer(
         ),
         label = "drawer_animation"
     )
-
-    val windowInsets = WindowInsets.safeDrawing
-    val bottomInset = windowInsets.asPaddingValues().calculateBottomPadding()
 
     Box(
         modifier = Modifier
@@ -272,8 +278,9 @@ fun ModernDrawer(
 
             Divider(color = Color(0xFFE5E7EB), modifier = Modifier.padding(vertical = 16.dp))
 
+            // 🔴 Logout item with modern loading animation
             DrawerMenuItem(
-                icon = Icons.Filled.Logout,
+                icon = if (isLogoutLoading) Icons.Default.HourglassTop else Icons.Filled.Logout,
                 title = if (isLogoutLoading)
                     stringResource(R.string.drawer_logout_loading_title)
                 else
@@ -284,6 +291,7 @@ fun ModernDrawer(
                 iconTint = Color(0xFFEF4444),
                 onClick = { if (!isLogoutLoading) onLogout() }
             )
+
 
             if (isLogoutLoading) {
                 Spacer(modifier = Modifier.height(12.dp))
