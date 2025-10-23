@@ -1,18 +1,23 @@
 package com.example.byosync_merchant.merchant.ViewModels
 
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.byosync_merchant.merchant.utility.SecurityUtils
 import com.example.byosync_merchant.merchant.models.Address
 import com.example.byosync_merchant.merchant.models.Merchant
 import com.example.byosync_merchant.merchant.models.MerchantRegisterResponse
 import com.example.byosync_merchant.merchant.retro.MerchantApiService
+import com.example.byosync_merchant.merchant.utility.AppConfig
 import com.example.byosync_merchant.merchant.utility.HmacUtils
 import com.google.gson.Gson
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 // In MerchantViewModel.kt
@@ -106,9 +111,11 @@ class MerchantViewModel @Inject constructor(private val api: MerchantApiService)
     fun submitRegistration() {
         if (!validateForm()) return
 
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             _registerState.value = RegisterState.Loading
             try {
+                Log.d("REGISTER_FLOW", "Step 1: Building merchant")
+
                 val merchant = Merchant(
                     merchantName = merchantName.value,
                     firstName = firstName.value,
@@ -126,22 +133,56 @@ class MerchantViewModel @Inject constructor(private val api: MerchantApiService)
                     )
                 )
 
-                val headers = HmacUtils.generateHeaders(Gson().toJson(merchant))
-                val response = api.createMerchant(merchant, headers)
+                Log.d("REGISTER_FLOW", "Step 2: Encrypting fields")
+                val encryptedMerchant = if (AppConfig.ENCRYPTION_ENABLED) {
+                    SecurityUtils.encryptFields(merchant)
+                } else {
+                    val type = object : com.google.gson.reflect.TypeToken<Map<String, Any?>>() {}.type
+                    Gson().fromJson(Gson().toJson(merchant), type)
+                }
 
-                if (response.isSuccessful && response.body() != null) {
-                    lastRegisteredDeviceId = response.body()!!.data.newDevice._id
-                    _registerState.value = RegisterState.Success(response.body()!!.message)
+                Log.d("REGISTER_FLOW", "Step 3: Generating HMAC")
+                val jsonEncryptedBody = Gson().toJsonTree(encryptedMerchant).asJsonObject
+                val headers = HmacUtils.generateHeaders(Gson().toJson(encryptedMerchant))
+
+                Log.d("REGISTER_FLOW", "Step 4: Calling API")
+                val encryptedBody = encryptedMerchant as? Map<String, Any?>
+                    ?: throw IllegalStateException("Encryption failed to produce a valid map")
+                val response = api.createMerchant(jsonEncryptedBody, headers)
+
+                Log.d("REGISTER_FLOW", "Step 5: Response received ${response.code()}")
+
+                withContext(Dispatchers.Main) {
+                    if (response.isSuccessful && response.body() != null) {
+                        Log.d("REGISTER_FLOW", "API success: ${response.code()} body: ${response.body()}")
+                        val body = response.body()!!
+                        val finalResponse: MerchantRegisterResponse =
+                            if (AppConfig.ENCRYPTION_ENABLED) {
+                                val decryptedMap = SecurityUtils.decryptFields(body)
+                                val json = Gson().toJson(decryptedMap)
+                                Gson().fromJson(json, MerchantRegisterResponse::class.java)
+                            } else {
+                                body
+                            }
+
+                        _registerState.value =
+                            RegisterState.Success("✅ Registration success: ${finalResponse.message}")
+                    } else {
+                        val error = response.errorBody()?.string() ?: "Unknown registration error"
+                        _registerState.value = RegisterState.Error(error)
+                    }
                 }
-                else {
-                    val error = response.errorBody()?.string() ?: "Unknown registration error"
-                    _registerState.value = RegisterState.Error(error)
-                }
+
             } catch (e: Exception) {
-                _registerState.value = RegisterState.Error(e.message ?: "Network error")
+                Log.e("REGISTER_FLOW", "Exception: ${e.message}", e)
+                withContext(Dispatchers.Main) {
+                    _registerState.value = RegisterState.Error(e.message ?: "Network error")
+                }
             }
         }
     }
+
+
 
 
     fun resetRegisterState() {

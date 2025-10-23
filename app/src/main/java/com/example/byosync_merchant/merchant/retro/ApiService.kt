@@ -9,7 +9,6 @@ import com.example.byosync_merchant.merchant.models.ChangeProfilePicResponse
 import com.example.byosync_merchant.merchant.models.DeviceResponse
 import com.example.byosync_merchant.merchant.models.GenericMessageResponse
 import com.example.byosync_merchant.merchant.models.LoginRequest
-import com.example.byosync_merchant.merchant.models.Merchant
 import com.example.byosync_merchant.merchant.models.MerchantRegisterResponse
 import com.example.byosync_merchant.merchant.models.MessageResponse
 import com.example.byosync_merchant.merchant.models.OtpVerify
@@ -28,9 +27,12 @@ interface MerchantApiService {
 
     @POST("api/v1/users/merchant-register")
     suspend fun createMerchant(
-        @Body merchant: Merchant,
+        @Body body: com.google.gson.JsonObject,
         @HeaderMap headers: Map<String, String>
     ): Response<MerchantRegisterResponse>
+
+
+
 
     @GET("/api/v1/users/get-user-link-devices")
     suspend fun getUserDevices(): Response<DeviceResponse>

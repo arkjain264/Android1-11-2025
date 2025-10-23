@@ -3,9 +3,12 @@ package com.example.byosync_merchant.merchant.ViewModels
 import MerchantAddress
 import MerchantProfileData
 import MerchantProfileResponse
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.byosync_merchant.merchant.utility.SecurityUtils
 import com.example.byosync_merchant.merchant.retro.MerchantApiService
+import com.example.byosync_merchant.merchant.utility.AppConfig
 import com.google.gson.Gson
 import com.google.gson.JsonElement
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -41,14 +44,34 @@ class MerchantProfileViewModel @Inject constructor(
             _userState.value = MerchantProfileDataState.Loading
             try {
                 val response: Response<MerchantProfileResponse> = apiService.getUserData()
-                if (response.isSuccessful && response.body() != null) {
 
-                    // Convert response body to Json for flexible parsing
-                    val jsonBody = gson.toJsonTree(response.body())
+                if (response.isSuccessful && response.body() != null) {
+                    var responseBody = response.body()!!
+
+                    // 🔐 Step 1: Decrypt all fields recursively
+                    if (AppConfig.ENCRYPTION_ENABLED) {
+                        try {
+                            val decryptedMap = SecurityUtils.decryptFields(responseBody)
+                            val decryptedJson = if (decryptedMap is Map<*, *>) {
+                                Gson().toJson(decryptedMap)
+                            } else {
+                                Gson().toJson(responseBody) // fallback
+                            }
+                            responseBody = Gson().fromJson(decryptedJson, MerchantProfileResponse::class.java)
+                        } catch (e: Exception) {
+                            Log.e("DECRYPT_FLOW", "Failed to decrypt: ${e.message}")
+                        }
+                    }
+
+
+                    Log.d("DECRYPT_FLOW", "Decrypted JSON:\n${Gson().toJson(responseBody)}")
+
+
+                    // 🔎 Step 2: Parse address safely
+                    val jsonBody = gson.toJsonTree(responseBody)
                     val dataElement = jsonBody.asJsonObject["data"]
                     val addressElement: JsonElement? = dataElement?.asJsonObject?.get("address")
 
-                    // Safely parse address regardless of shape
                     val fixedAddress = when {
                         addressElement == null || addressElement.isJsonNull -> null
                         addressElement.isJsonObject -> gson.fromJson(addressElement, MerchantAddress::class.java)
@@ -58,15 +81,14 @@ class MerchantProfileViewModel @Inject constructor(
                         else -> null
                     }
 
-                    // Deserialize the main data
+                    // ✅ Step 3: Rebuild safe, decrypted model
                     val safeData = gson.fromJson(dataElement, MerchantProfileData::class.java)
                         .copy(address = fixedAddress)
 
-                    // Build safe final response
                     val safeResponse = MerchantProfileResponse(
-                        statusCode = response.body()!!.statusCode,
+                        statusCode = responseBody.statusCode,
                         data = safeData,
-                        message = response.body()!!.message
+                        message = responseBody.message
                     )
 
                     _userState.value = MerchantProfileDataState.Success(safeResponse)
@@ -74,11 +96,12 @@ class MerchantProfileViewModel @Inject constructor(
                     val errorMsg = response.errorBody()?.string() ?: "Unknown error"
                     _userState.value = MerchantProfileDataState.Error(errorMsg)
                 }
+
             } catch (e: Exception) {
-                _userState.value = MerchantProfileDataState.Error(
-                    e.localizedMessage ?: "Network error"
-                )
+                _userState.value = MerchantProfileDataState.Error(e.localizedMessage ?: "Network error")
             }
         }
     }
+
+
 }
