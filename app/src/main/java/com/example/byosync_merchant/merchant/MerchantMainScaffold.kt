@@ -96,9 +96,11 @@ fun MerchantMainScaffold(rootNavController: NavHostController) {
                 val logoutViewModel: LogoutViewModel = hiltViewModel()
                 HomeScreen(
                     navController = innerNavController,
+                    rootNavController = rootNavController,     // ✅ Important
                     logoutViewModel = logoutViewModel,
                     merchantProfileViewModel = merchantProfileVM
                 )
+
             }
 
             composable(Screen.Transaction.route) {

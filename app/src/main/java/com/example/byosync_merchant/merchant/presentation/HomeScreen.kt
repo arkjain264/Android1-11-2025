@@ -52,10 +52,12 @@ import com.example.byosync_merchant.R
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    navController: NavController,
+    navController: NavController,          // for local screens (profile, scan, etc.)
+    rootNavController: NavController,           // ✅ for global navigation (logout)
     logoutViewModel: LogoutViewModel,
     merchantProfileViewModel: MerchantProfileViewModel
-) {
+)
+ {
     val context = LocalContext.current
     val logoutMessage by logoutViewModel.logoutMessage.collectAsState()
     val isLoggedOut by logoutViewModel.isLoggedOut.collectAsState()
@@ -86,23 +88,24 @@ fun HomeScreen(
     }
 
     // 🟩 Navigate when logout completes
-    LaunchedEffect(isLoggedOut) {
-        if (isLoggedOut) {
-            Toast.makeText(
-                context,
-                context.getString(R.string.toast_logout_success),
-                Toast.LENGTH_SHORT
-            ).show()
+     LaunchedEffect(isLoggedOut) {
+         if (isLoggedOut) {
+             Toast.makeText(
+                 context,
+                 context.getString(R.string.toast_logout_success),
+                 Toast.LENGTH_SHORT
+             ).show()
 
-            // ✅ pop up to the merchant_nav graph instead of merchant_home
-            navController.navigate("role_selection") {
-                popUpTo("merchant_nav") { inclusive = true }
-            }
-        }
-    }
+             // ✅ clean navigation to role selection using the ROOT NavController
+             rootNavController.navigate("role_selection") {
+                 popUpTo("merchant_nav") { inclusive = true }
+             }
+         }
+     }
 
 
-    Box(modifier = Modifier.fillMaxSize()) {
+
+     Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -192,10 +195,13 @@ fun HomeScreen(
             isOpen = drawerOpen,
             onClose = { drawerOpen = false },
             navController = navController,
-            onLogout = { logoutViewModel.logout(context) },
+            onLogout = {
+                logoutViewModel.logout(context)
+            },
             isLogoutLoading = isLogoutLoading,
             merchantData = merchantData
         )
+
     }
 }
 
