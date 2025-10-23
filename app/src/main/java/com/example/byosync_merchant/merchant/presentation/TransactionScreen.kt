@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -28,33 +29,39 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.*
 
-// Data class for a single transaction
-
-
 @OptIn(ExperimentalFoundationApi::class)
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun TransactionHistoryScreen(navController: NavController) {
     var selectedFilter by remember { mutableStateOf("Today") }
+
     val groupedTransactions = mockTransactions.groupBy {
         ZonedDateTime.parse(it.timestamp).toLocalDate()
     }
 
+    val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(
+                brush = Brush.verticalGradient(
+                    colors = listOf(Color(0xFFF0F7FF), Color.White)
+                )
+            )
             .statusBarsPadding()
+        // ❌ Removed .statusBarsPadding(), TopAppBar or Scaffold handles it
     ) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(bottom = bottomInset + 32.dp)
         ) {
-            // Header - Transaction History Title
+            // --- HEADER ---
             item {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 16.dp),
+                        .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 16.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -63,23 +70,22 @@ fun TransactionHistoryScreen(navController: NavController) {
                             text = "Transaction History",
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onBackground
+                            color = Color(0xFF2D3748)
                         )
                         Text(
                             text = "${mockTransactions.size} transactions",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = Color(0xFF64748B),
                             modifier = Modifier.padding(top = 4.dp)
                         )
                     }
 
-                    // Floating Download Button
                     FilledTonalIconButton(
-                        onClick = { /* Handle download */ },
+                        onClick = { /* TODO: download PDF */ },
                         modifier = Modifier.size(48.dp),
                         colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            containerColor = Color(0xFFE6F0FF),
+                            contentColor = Color(0xFF4B548D)
                         )
                     ) {
                         Icon(
@@ -90,11 +96,11 @@ fun TransactionHistoryScreen(navController: NavController) {
                 }
             }
 
-            // Sticky Filter Row
+            // --- FILTER BAR ---
             stickyHeader {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.background
+                    color = Color(0xFFF0F7FF) // fully opaque for visual stability
                 ) {
                     LazyRow(
                         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
@@ -112,23 +118,24 @@ fun TransactionHistoryScreen(navController: NavController) {
                 }
             }
 
-            // Transaction Groups
+            // --- GROUPED TRANSACTIONS ---
             groupedTransactions.forEach { (date, transactions) ->
                 stickyHeader {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.background)
+                            .background(Color(0xFFF0F7FF))
                             .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 8.dp)
                     ) {
                         Text(
                             text = date.format(DateTimeFormatter.ofPattern("MMMM d, yyyy")),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = Color(0xFF4B548D)
                         )
                     }
                 }
+
                 items(transactions, key = { it.id }) { transaction ->
                     TransactionItem(
                         transaction = transaction,
@@ -137,13 +144,11 @@ fun TransactionHistoryScreen(navController: NavController) {
                 }
             }
 
-            // Bottom spacing
-            item {
-                Spacer(modifier = Modifier.height(24.dp))
-            }
+            item { Spacer(modifier = Modifier.height(16.dp)) }
         }
     }
 }
+
 
 @Composable
 fun GlassmorphicFilterChip(
@@ -155,20 +160,20 @@ fun GlassmorphicFilterChip(
         onClick = onClick,
         shape = RoundedCornerShape(16.dp),
         color = if (selected) {
-            MaterialTheme.colorScheme.primaryContainer
+            Color(0xFF4B548D)
         } else {
-            MaterialTheme.colorScheme.surfaceVariant
+            Color.White
         },
-        tonalElevation = if (selected) 3.dp else 0.dp
+        tonalElevation = if (selected) 3.dp else 1.dp
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
             color = if (selected) {
-                MaterialTheme.colorScheme.onPrimaryContainer
+                Color.White
             } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
+                Color(0xFF64748B)
             },
             modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)
         )
@@ -185,8 +190,9 @@ fun TransactionItem(transaction: Transaction, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        tonalElevation = 1.dp
+        color = Color.White,
+        tonalElevation = 2.dp,
+        shadowElevation = 1.dp
     ) {
         Row(
             modifier = Modifier
@@ -202,8 +208,8 @@ fun TransactionItem(transaction: Transaction, modifier: Modifier = Modifier) {
                     .background(
                         brush = Brush.linearGradient(
                             colors = listOf(
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
-                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
+                                Color(0xFF4B548D).copy(alpha = 0.15f),
+                                Color(0xFF5B6DAF).copy(alpha = 0.25f)
                             )
                         )
                     ),
@@ -212,7 +218,7 @@ fun TransactionItem(transaction: Transaction, modifier: Modifier = Modifier) {
                 Icon(
                     imageVector = Icons.Default.ArrowUpward,
                     contentDescription = "Credit",
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = Color(0xFF4B548D),
                     modifier = Modifier.size(22.dp)
                 )
             }
@@ -226,12 +232,12 @@ fun TransactionItem(transaction: Transaction, modifier: Modifier = Modifier) {
                     text = transaction.userName,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = Color(0xFF2D3748)
                 )
                 Text(
                     text = formattedTime,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = Color(0xFF64748B),
                     modifier = Modifier.padding(top = 2.dp)
                 )
             }
@@ -241,7 +247,7 @@ fun TransactionItem(transaction: Transaction, modifier: Modifier = Modifier) {
                 text = String.format(Locale.ENGLISH, "+ ₹%.2f", transaction.amount),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                color = Color(0xFF4B548D)
             )
         }
     }

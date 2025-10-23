@@ -1,5 +1,6 @@
 package com.example.byosync_merchant.merchant.presentation
 
+import MerchantProfileData
 import android.widget.Toast
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
@@ -26,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -34,23 +36,31 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import coil.compose.AsyncImage
 import com.example.byosync_merchant.merchant.ViewModels.LogoutViewModel
+import com.example.byosync_merchant.merchant.ViewModels.MerchantProfileDataState
+import com.example.byosync_merchant.merchant.ViewModels.MerchantProfileViewModel
 import com.example.byosync_merchant.merchant.navigation.Screen
 import com.example.byosync_merchant.merchant.utility.FilterChip
 import com.example.byosync_merchant.merchant.utility.PersistentCookieJar
 import com.example.byosync_merchant.merchant.utility.SampleLineChart
 import kotlinx.coroutines.delay
 
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     navController: NavController,
-    logoutViewModel: LogoutViewModel
+    logoutViewModel: LogoutViewModel,
+    merchantProfileViewModel: MerchantProfileViewModel
 ) {
     val context = LocalContext.current
     val logoutMessage by logoutViewModel.logoutMessage.collectAsState()
     val isLoggedOut by logoutViewModel.isLoggedOut.collectAsState()
     val isLogoutLoading by logoutViewModel.isLoading.collectAsState()
+
+    val userState by merchantProfileViewModel.userState.collectAsState()
+    val merchantData = (userState as? MerchantProfileDataState.Success)?.user?.data
 
     var amount by remember { mutableStateOf("") }
     var selectedFilter by remember { mutableStateOf("Today") }
@@ -58,7 +68,12 @@ fun HomeScreen(
 
     val primaryBlue = Color(0xFF4B548D)
 
-    // ✅ Handle logout results securely
+    LaunchedEffect(Unit) {
+        if (merchantProfileViewModel.userState.value !is MerchantProfileDataState.Success) {
+            merchantProfileViewModel.fetchUserData()
+        }
+    }
+
     LaunchedEffect(logoutMessage) {
         logoutMessage?.let { msg ->
             Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
@@ -75,11 +90,7 @@ fun HomeScreen(
         }
     }
 
-    // ✅ Pull system insets so we can pad for bottom nav dynamically
-    val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-
     Box(modifier = Modifier.fillMaxSize()) {
-        // --- MAIN CONTENT ---
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -88,10 +99,8 @@ fun HomeScreen(
                         colors = listOf(Color(0xFFF0F7FF), Color.White)
                     )
                 )
-                .statusBarsPadding()
-                .padding(bottom = bottomInset + 80.dp) // 👈 accounts for BottomNavBar height + safe inset
-        ) {
-            // Top App Bar
+            )
+        {
             CenterAlignedTopAppBar(
                 title = {
                     Text(
@@ -129,12 +138,9 @@ fun HomeScreen(
                         }
                     }
                 },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = Color.Transparent
-                )
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color.Transparent)
             )
 
-            // Scrollable Content
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -147,15 +153,11 @@ fun HomeScreen(
                     navController.navigate(Screen.Scan.createRoute(parsedAmount.toString()))
                 }
                 Spacer(modifier = Modifier.height(20.dp))
-                AnalyticsCard(
-                    selectedFilter = selectedFilter,
-                    onFilterSelected = { selectedFilter = it }
-                )
+                AnalyticsCard(selectedFilter = selectedFilter, onFilterSelected = { selectedFilter = it })
                 Spacer(modifier = Modifier.height(32.dp))
             }
         }
 
-        // --- SCRIM OVERLAY ---
         AnimatedVisibility(
             visible = drawerOpen,
             enter = fadeIn(animationSpec = tween(300)),
@@ -169,21 +171,20 @@ fun HomeScreen(
             )
         }
 
-        // --- UPDATED DRAWER ---
         ModernDrawer(
             isOpen = drawerOpen,
             onClose = { drawerOpen = false },
             navController = navController,
             onLogout = { logoutViewModel.logout(context) },
-            isLogoutLoading = isLogoutLoading
+            isLogoutLoading = isLogoutLoading,
+            merchantData = merchantData
         )
     }
 }
 
 
-
 // ============================================
-// MODERN SIDEBAR WITH SKY BLUE THEME
+// MODERN SIDEBAR WITH MERCHANT INFO
 // ============================================
 
 @Composable
@@ -192,11 +193,13 @@ fun ModernDrawer(
     onClose: () -> Unit,
     navController: NavController,
     onLogout: () -> Unit,
-    isLogoutLoading: Boolean
+    isLogoutLoading: Boolean,
+    merchantData: MerchantProfileData?
 ) {
     val drawerWidth = 300.dp
     val primaryBlue = Color(0xFF4B548D)
 
+    // 🎯 Animated slide-in offset
     val offsetX by animateDpAsState(
         targetValue = if (isOpen) 0.dp else -drawerWidth,
         animationSpec = spring(
@@ -206,10 +209,9 @@ fun ModernDrawer(
         label = "drawer_animation"
     )
 
-    // ✅ Get system bar height for safe bottom spacing
-    val bottomInset = WindowInsets.navigationBars
-        .asPaddingValues()
-        .calculateBottomPadding()
+    // ✅ Safe inset padding for nav bars (avoid manual constants)
+    val windowInsets = WindowInsets.safeDrawing
+    val bottomInset = windowInsets.asPaddingValues().calculateBottomPadding()
 
     Box(
         modifier = Modifier
@@ -220,20 +222,23 @@ fun ModernDrawer(
                 elevation = 16.dp,
                 shape = RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp)
             )
-            .background(
-                Color.White,
-                shape = RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp)
-            )
+            .background(Color.White, shape = RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp))
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
-                .padding(horizontal = 20.dp )
-                // 👇 Add bottom padding equal to system nav + extra margin
-                .padding(bottom = bottomInset + 50.dp)
+                .statusBarsPadding() // ✅ respect status bar
+                .navigationBarsPadding() // ✅ respect gesture/nav bar
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 24.dp)
         ) {
-            DrawerHeader()
+            // Header section
+            DrawerHeader(
+                name = merchantData?.firstName + " " + (merchantData?.lastName ?: ""),
+                email = merchantData?.email ?: "—",
+                profileImageUrl = merchantData?.profilePic
+            )
+
             Spacer(modifier = Modifier.height(32.dp))
 
             DrawerMenuItem(
@@ -260,20 +265,14 @@ fun ModernDrawer(
 
             Spacer(modifier = Modifier.weight(1f))
 
-            Divider(
-                color = Color(0xFFE5E7EB),
-                modifier = Modifier.padding(vertical = 16.dp)
-            )
+            Divider(color = Color(0xFFE5E7EB), modifier = Modifier.padding(vertical = 16.dp))
 
-            // ✅ Logout button (now lifted above system nav)
             DrawerMenuItem(
                 icon = Icons.Filled.Logout,
                 title = if (isLogoutLoading) "Logging out..." else "Logout",
                 subtitle = if (!isLogoutLoading) "Sign out of account" else null,
                 iconTint = Color(0xFFEF4444),
-                onClick = {
-                    if (!isLogoutLoading) onLogout()
-                }
+                onClick = { if (!isLogoutLoading) onLogout() }
             )
 
             if (isLogoutLoading) {
@@ -290,7 +289,8 @@ fun ModernDrawer(
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(16.dp))
+
             Text(
                 text = "Version 1.0.0",
                 fontSize = 11.sp,
@@ -302,27 +302,32 @@ fun ModernDrawer(
 }
 
 
+
 // ============================================
-// DRAWER HEADER WITH PROFILE
+// UPDATED DRAWER HEADER WITH LIVE DATA
 // ============================================
 
 @Composable
-fun DrawerHeader() {
+fun DrawerHeader(
+    name: String?,
+    email: String?,
+    profileImageUrl: String?
+) {
     val primaryBlue = Color(0xFF4B548D)
     val skyBlue = Color(0xFF60A5FA)
 
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Profile Picture with gradient border
+        // 🟦 Profile Picture
         Box(
             modifier = Modifier
-                .size(80.dp)
+                .size(82.dp)
                 .background(
-                    brush = Brush.linearGradient(
-                        colors = listOf(skyBlue, primaryBlue)
-                    ),
+                    brush = Brush.linearGradient(colors = listOf(skyBlue, primaryBlue)),
                     shape = CircleShape
                 )
                 .padding(3.dp)
@@ -333,20 +338,31 @@ fun DrawerHeader() {
                     .background(Color(0xFFF0F7FF), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = Icons.Filled.Person,
-                    contentDescription = "Profile",
-                    modifier = Modifier.size(40.dp),
-                    tint = primaryBlue
-                )
+                if (!profileImageUrl.isNullOrEmpty()) {
+                    AsyncImage(
+                        model = profileImageUrl,
+                        contentDescription = "Profile",
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(CircleShape),
+
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Filled.Person,
+                        contentDescription = "Profile",
+                        modifier = Modifier.size(42.dp),
+                        tint = primaryBlue
+                    )
+                }
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(14.dp))
 
-        // Merchant Name
         Text(
-            text = "John's Store",
+            text = name?.takeIf { it.isNotBlank() } ?: "Merchant",
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
             color = primaryBlue
@@ -354,14 +370,15 @@ fun DrawerHeader() {
 
         Spacer(modifier = Modifier.height(4.dp))
 
-        // Email
         Text(
-            text = "john@example.com",
+            text = email ?: "",
             fontSize = 13.sp,
             color = Color(0xFF6B7280)
         )
     }
 }
+
+
 
 // ============================================
 // MODERN DRAWER MENU ITEM
@@ -443,7 +460,7 @@ fun DrawerMenuItem(
                     imageVector = icon,
                     contentDescription = title,
                     modifier = Modifier.size(22.dp),
-                    tint = iconTint
+                    tint = iconTint,
                 )
             }
 
@@ -669,26 +686,3 @@ fun AnalyticsCard(
     }
 }
 
-@Composable
-fun GlassmorphicCard(
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
-) {
-    val primaryBlue = Color(0xFF4B548D)
-
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .shadow(
-                elevation = 8.dp,
-                shape = RoundedCornerShape(20.dp),
-                spotColor = primaryBlue.copy(alpha = 0.1f)
-            ),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        )
-    ) {
-        content()
-    }
-}

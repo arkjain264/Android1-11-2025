@@ -22,138 +22,141 @@ import androidx.navigation.NavController
 import com.example.byosync_merchant.R
 import com.example.byosync_merchant.merchant.navigation.Screen
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScanScreen(
     navController: NavController,
     amount: Double
 ) {
+    val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(
                 brush = Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFF1E293B),
-                        Color(0xFF0F172A)
-                    )
+                    colors = listOf(Color(0xFFF0F7FF), Color.White)
                 )
             )
     ) {
         Column(
             modifier = Modifier
-                .fillMaxSize() // Fill the whole screen
-                .statusBarsPadding() // <-- Added status bar padding
-                .verticalScroll(rememberScrollState()) // Make content scrollable
-                .padding(bottom = 100.dp), // Padding for the fixed button
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                // leave room at the very end so the button isn't obscured by BottomNavBar
+                .padding(bottom = bottomInset + 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Header
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = { navController.popBackStack() }) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
-                        tint = Color.White
+            // Top bar (handles status bar itself)
+            CenterAlignedTopAppBar(
+                title = {
+                    Text(
+                        text = "Scan to Pay",
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color(0xFF2D3748)
                     )
-                }
-                Text(
-                    text = "Scan to Pay",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFFF1F5F9)
+                },
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            tint = Color(0xFF4B548D)
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                    containerColor = Color.Transparent
                 )
-                // Spacer for alignment
-                Spacer(modifier = Modifier.size(48.dp))
-            }
+            )
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-            // Camera Preview Placeholder
+            // Camera preview placeholder
             Box(
                 modifier = Modifier
                     .fillMaxWidth(0.8f)
                     .aspectRatio(1f)
                     .clip(RoundedCornerShape(24.dp))
-                    .background(Color(0xFF0F172A)),
+                    .background(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(Color(0xFFE6F0FF), Color(0xFFF5F9FF))
+                        )
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(id = R.drawable.ic_scan),
                     contentDescription = "Camera Preview Area",
-                    tint = Color(0xFF334155),
+                    tint = Color(0xFF4B548D).copy(alpha = 0.3f),
                     modifier = Modifier.size(80.dp)
                 )
             }
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // Amount Display
+            // Amount + instructions
             Text(
                 text = "Amount to be paid",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
-                color = Color(0xFF94A3B8)
+                color = Color(0xFF64748B)
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "₹${String.format("%.2f", amount)}",
                 fontSize = 40.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFFF1F5F9)
+                color = Color(0xFF4B548D)
             )
-
             Spacer(modifier = Modifier.height(24.dp))
-
-            // Instructions
             Text(
                 text = "Position the customer's face or QR code within the frame.",
                 fontSize = 15.sp,
                 color = Color(0xFF64748B),
-                modifier = Modifier.padding(horizontal = 40.dp)
+                modifier = Modifier.padding(horizontal = 40.dp),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
-        }
 
-        // The Button is a direct child of the Box, aligned to the bottom.
-        Button(
-            onClick = {
-                navController.navigate(
-                    Screen.PaymentSuccess.createRoute(amount, "Rajat Sharma")
-                )
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.BottomCenter)
-                .padding(horizontal = 20.dp, vertical = 20.dp)
-                .height(56.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color.Transparent
-            ),
-            contentPadding = PaddingValues(),
-            shape = RoundedCornerShape(16.dp)
-        ) {
-            Box(
+            Spacer(modifier = Modifier.height(28.dp))
+
+            // ✅ Scrollable button (part of content)
+            Button(
+                onClick = {
+                    navController.navigate(
+                        Screen.PaymentSuccess.createRoute(amount, "Rajat Sharma")
+                    )
+                },
                 modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        brush = Brush.horizontalGradient(
-                            colors = listOf(Color(0xFF4F46E5), Color(0xFF7C3AED))
-                        )
-                    ),
-                contentAlignment = Alignment.Center
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .height(56.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+                contentPadding = PaddingValues(),
+                shape = RoundedCornerShape(16.dp)
             ) {
-                Text(
-                    text = "Complete Scan",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color.White
-                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            brush = Brush.horizontalGradient(
+                                colors = listOf(Color(0xFF4B548D), Color(0xFF5B6DAF))
+                            )
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Complete Scan",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White
+                    )
+                }
             }
+
+            // tiny spacer so the button has breathing room above nav bar
+            Spacer(modifier = Modifier.height(8.dp))
         }
     }
 }

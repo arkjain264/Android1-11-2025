@@ -60,18 +60,13 @@ fun ProfileScreen(
     var otpInput by remember { mutableStateOf("") }
     val isUploading = updateState is ProfileUpdateState.Uploading
 
-    // Image picker launcher
+    // Image picker
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent(),
         onResult = { uri -> profileUri = uri }
     )
 
-    // Fetch user data initially
-    LaunchedEffect(Unit) {
-        merchantProfileViewModel.fetchUserData()
-    }
-
-    // Observe profile update states
+    // ✅ Observe profile update results
     LaunchedEffect(updateState) {
         when (val state = updateState) {
             is ProfileUpdateState.Uploading -> {
@@ -79,6 +74,7 @@ fun ProfileScreen(
             }
             is ProfileUpdateState.Success -> {
                 Toast.makeText(context, state.message, Toast.LENGTH_SHORT).show()
+                // ✅ Refresh shared merchant profile to reflect updates in drawer
                 merchantProfileViewModel.fetchUserData()
                 merchantProfileUpdateViewModel.resetState()
             }
@@ -95,11 +91,9 @@ fun ProfileScreen(
         is MerchantProfileDataState.Error -> ErrorScreen(state.message)
         is MerchantProfileDataState.Success -> {
             val user = state.user.data
-
-            val address = user.address
-            val addressText = if (address != null)
-                "${address.address1}, ${address.city}, ${address.state} - ${address.pincode}"
-            else "No address available"
+            val addressText = user.address?.let {
+                "${it.address1}, ${it.city}, ${it.state} - ${it.pincode}"
+            } ?: "No address available"
 
             var firstName by remember { mutableStateOf(user.firstName) }
             var lastName by remember { mutableStateOf(user.lastName) }
@@ -107,13 +101,12 @@ fun ProfileScreen(
             var emailVerified by remember { mutableStateOf(user.emailVerified) }
             var isEditing by remember { mutableStateOf(false) }
 
-            // Trigger upload when new image selected
+            // ✅ Trigger upload if image picked
             if (profileUri != null) {
                 merchantProfileUpdateViewModel.uploadProfileImageAndUpdate(context, profileUri!!)
                 profileUri = null
             }
 
-            // --- UI ---
             ProfileContent(
                 navController = navController,
                 merchantProfileViewModel = merchantProfileViewModel,
@@ -145,7 +138,7 @@ fun ProfileScreen(
                     merchantProfileUpdateViewModel.sendEmailOtp(email)
                     showOtpDialog = true
                 },
-                isUploading = isUploading // ✅ passed properly
+                isUploading = isUploading
             )
 
             if (showOtpDialog) {
@@ -206,8 +199,7 @@ private fun ProfileContent(
                 isRefreshing = false
             }
         },
-        modifier = Modifier.fillMaxSize(),
-        indicatorPadding = PaddingValues(top = 8.dp)
+        modifier = Modifier.fillMaxSize()
     ) {
         Column(
             modifier = Modifier

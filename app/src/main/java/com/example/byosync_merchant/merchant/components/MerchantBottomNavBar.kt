@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Receipt
@@ -18,6 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -25,32 +27,46 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.byosync_merchant.R
 import com.example.byosync_merchant.merchant.navigation.Screen
-import com.example.byosync_merchant.merchant.presentation.GlassmorphicCard
 
 @Composable
 fun MerchantBottomNavBar(navController: NavController) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
-
-    // ✅ Dynamically measure bottom inset (3-button vs gesture)
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            // ⬇️ instead of shrinking, we *extend* height dynamically
+            .background(Color.White)
             .height(70.dp + bottomInset)
-            .navigationBarsPadding() // ensures correct safe-area layout
+            .navigationBarsPadding()
     ) {
-        GlassmorphicCard(
+        // 🩶 Top border divider
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(Color(0x33000000)) // subtle translucent black line
+        )
+
+        // 🧊 Bottom bar surface (no rounded corners)
+        Card(
             modifier = Modifier
                 .fillMaxWidth()
                 .align(Alignment.BottomCenter)
-                .height(70.dp)
+                .height(70.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = Color.White
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
             NavigationBar(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.White, shape = RectangleShape), // ⬅️ this flattens the corners
                 containerColor = Color.Transparent,
+                tonalElevation = 0.dp,
                 contentColor = MaterialTheme.colorScheme.onSurface,
             ) {
                 BottomNavItem(

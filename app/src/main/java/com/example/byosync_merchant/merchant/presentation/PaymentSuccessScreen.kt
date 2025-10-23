@@ -26,13 +26,12 @@ fun PaymentSuccessScreen(
     userName: String
 ) {
     var animationPlayed by remember { mutableStateOf(false) }
+    val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    // This is the key fix. The navigation logic now correctly clears the back stack.
     LaunchedEffect(Unit) {
         animationPlayed = true
-        delay(2500L) // A 2.5-second delay
+        delay(2500L)
         navController.navigate(Screen.Dashboard.route) {
-            // Pop up to the start of the main navigation graph, clearing everything else.
             popUpTo(Screen.Main.route)
         }
     }
@@ -43,12 +42,13 @@ fun PaymentSuccessScreen(
             .background(
                 brush = Brush.verticalGradient(
                     colors = listOf(
-                        Color(0xFF1E293B),
-                        Color(0xFF0F172A)
+                        Color(0xFFF0F7FF),
+                        Color.White
                     )
                 )
             )
-            .statusBarsPadding(),
+            .statusBarsPadding()
+            .padding(bottom = bottomInset + 80.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -58,7 +58,14 @@ fun PaymentSuccessScreen(
                 .padding(top = 30.dp)
                 .size(120.dp)
                 .clip(CircleShape)
-                .background(Color(0xFF10B981).copy(alpha = 0.1f)),
+                .background(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            Color(0xFF10B981).copy(alpha = 0.15f),
+                            Color(0xFF10B981).copy(alpha = 0.05f)
+                        )
+                    )
+                ),
             contentAlignment = Alignment.Center
         ) {
             AnimatedCheckmark(isPlayed = animationPlayed)
@@ -71,7 +78,7 @@ fun PaymentSuccessScreen(
             text = "Payment Successful!",
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
-            color = Color(0xFFF1F5F9)
+            color = Color(0xFF2D3748)
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -81,7 +88,7 @@ fun PaymentSuccessScreen(
             text = "₹${String.format("%.2f", amount)} received from\n$userName",
             fontSize = 18.sp,
             fontWeight = FontWeight.Medium,
-            color = Color(0xFF94A3B8),
+            color = Color(0xFF4B548D),
             textAlign = TextAlign.Center,
             lineHeight = 26.sp
         )
@@ -92,8 +99,7 @@ fun PaymentSuccessScreen(
         Text(
             text = "Redirecting to dashboard...",
             fontSize = 14.sp,
-            color = Color(0xFF475569)
+            color = Color(0xFF64748B)
         )
     }
 }
-
