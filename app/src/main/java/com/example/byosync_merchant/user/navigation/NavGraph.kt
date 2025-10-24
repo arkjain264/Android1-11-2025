@@ -7,27 +7,31 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
-import com.example.byosync_merchant.merchant.presentation.SplashScreen
 import com.example.byosync_merchant.user.presentation.*
 import com.example.byosync_merchant.user.viewmodels.*
+import com.example.byosyncuser.navigation.Screen_User
 
 @RequiresApi(Build.VERSION_CODES.O)
-fun NavGraphBuilder.userNavGraph(rootNavController: NavHostController) {
-
+fun NavGraphBuilder.userNavGraph(
+    rootNavController: NavHostController,
+    startDestination: String = Screen_User.Auth.route
+) {
     navigation(
-        startDestination = "user_auth",
+        startDestination = startDestination,
         route = "user_nav"
     ) {
-        composable("user_splash") {
-            SplashScreen(navController = rootNavController)
-        }
 
-        composable("user_auth") {
+        // Auth
+        composable(Screen_User.Auth.route) {
             val phoneViewModel: PhoneViewModel = hiltViewModel()
-            AuthScreen(navController = rootNavController, phoneViewModel = phoneViewModel)
+            AuthScreen(
+                navController = rootNavController,
+                phoneViewModel = phoneViewModel
+            )
         }
 
-        composable("user_registration/{phone}") { backStackEntry ->
+        // Registration (with phone argument)
+        composable(Screen_User.Registration.route) { backStackEntry ->
             val phone = backStackEntry.arguments?.getString("phone") ?: ""
             val registrationViewModel: RegistrationViewModel = hiltViewModel()
             RegistrationScreen(
@@ -37,15 +41,10 @@ fun NavGraphBuilder.userNavGraph(rootNavController: NavHostController) {
             )
         }
 
-
-
-
-        navigation(startDestination = "user_home", route = "user_main") {
-            composable("user_home") { HomeScreen(navController = rootNavController) }
-            composable("user_profile") {
-                val profileViewModel: ProfileViewModel = hiltViewModel()
-                ProfileScreen(navController = rootNavController, viewModel = profileViewModel)
-            }
+        // ✅ MAIN user area — same concept as MerchantMainScaffold
+        composable(Screen_User.Main.route) {
+            UserMainScaffold(rootNavController)
         }
     }
 }
+

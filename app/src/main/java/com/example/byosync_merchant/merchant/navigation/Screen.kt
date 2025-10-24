@@ -1,27 +1,29 @@
 package com.example.byosync_merchant.merchant.navigation
 
 sealed class Screen(val route: String) {
-    // App-level routes
-    object Splash : Screen("splash")
-    object Auth : Screen("auth")
+    // App-level routes (merchant-prefixed)
+    object Splash : Screen("merchant_splash")
+    object Auth : Screen("merchant_auth")
 
     // Main navigation graph route
-    object Main : Screen("main_graph")
+    object Main : Screen("merchant_main_graph")
 
     // Screens within the main graph
-    object Dashboard : Screen("dashboard")
-    object Transaction : Screen("transaction")
-    object Profile : Screen("profile")
+    object Dashboard : Screen("merchant_dashboard")
+    object Transaction : Screen("merchant_transaction")
+    object Profile : Screen("merchant_profile")
 
-    object FaceRegistration : Screen("face_registration") // ✅ New
+    // New Face Registration
+    object FaceRegistration : Screen("merchant_face_registration")
 
-    object LinkedDevices : Screen("linked_devices")
+    object LinkedDevices : Screen("merchant_linked_devices")
 
-    object Scan : Screen("scan/{amount}") {
-        fun createRoute(amount: String) = "scan/$amount"
+    object Scan : Screen("merchant_scan/{amount}") {
+        fun createRoute(amount: String) = "merchant_scan/$amount"
     }
 
-    object PaymentSuccess : Screen("payment_success/{amount}/{userName}") {
-        fun createRoute(amount: Double, userName: String) = "payment_success/$amount/$userName"
+    object PaymentSuccess : Screen("merchant_payment_success/{amount}/{userName}") {
+        fun createRoute(amount: Double, userName: String) =
+            "merchant_payment_success/$amount/$userName"
     }
 }

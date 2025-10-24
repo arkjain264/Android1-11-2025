@@ -5,7 +5,9 @@ sealed class Screen_User(val route: String) {
     // App-level routes
     object Splash : Screen_User("splash")
     object Auth: Screen_User("auth")
-    object Registration : Screen_User("registration")
+    object Registration : Screen_User("registration/{phone}") {
+        fun createRoute(phone: String) = "registration/$phone"
+    }
     object Consent : Screen_User("consent")
 
 

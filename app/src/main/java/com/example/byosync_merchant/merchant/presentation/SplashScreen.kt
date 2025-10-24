@@ -14,13 +14,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import kotlinx.coroutines.delay
-import com.example.byosync_merchant.SessionManager
 import com.example.byosync_merchant.merchant.navigation.Screen
+// import com.example.byosync_merchant.SessionManager // 🔕 disabled for now
 
 @Composable
 fun SplashScreen(navController: NavController) {
     val context = LocalContext.current
-    val sessionManager = remember { SessionManager(context) }
+    // val sessionManager = remember { SessionManager(context) } // 🔕 temporarily disabled
     var isNavigated by remember { mutableStateOf(false) }
 
     // 🌈 Background Gradient Colors
@@ -33,16 +33,23 @@ fun SplashScreen(navController: NavController) {
         delay(1500) // smoother delay for branding
         if (!isNavigated) {
             isNavigated = true
-            if (sessionManager.isLoggedIn()) {
-                // ✅ Go to main dashboard if cookies exist
-                navController.navigate(Screen.Main.route) {
-                    popUpTo(Screen.Splash.route) { inclusive = true }
-                }
-            } else {
-                // 🚪 Go to auth screen if no cookies
-                navController.navigate(Screen.Auth.route) {
-                    popUpTo(Screen.Splash.route) { inclusive = true }
-                }
+
+            // 🔕 Disabled session check — always go to Auth for now
+            // if (sessionManager.isLoggedIn()) {
+            //     // ✅ Go to main dashboard if cookies exist
+            //     navController.navigate(Screen.Main.route) {
+            //         popUpTo(Screen.Splash.route) { inclusive = true }
+            //     }
+            // } else {
+            //     // 🚪 Go to auth screen if no cookies
+            //     navController.navigate(Screen.Auth.route) {
+            //         popUpTo(Screen.Splash.route) { inclusive = true }
+            //     }
+            // }
+
+            // 🚪 Always start fresh
+            navController.navigate(Screen.Auth.route) {
+                popUpTo(Screen.Splash.route) { inclusive = true }
             }
         }
     }

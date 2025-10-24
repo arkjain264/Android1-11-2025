@@ -3,7 +3,6 @@ package com.example.byosync_merchant.merchant.ViewModels
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.byosync_merchant.SessionManager
 import com.example.byosync_merchant.merchant.models.MerchantRegisterResponse
 import com.example.byosync_merchant.merchant.repository.LoginRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -25,7 +24,7 @@ class LoginViewModel @Inject constructor(
     private val repository: LoginRepository,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
-    val sessionManager = SessionManager(context)
+//    val sessionManager = SessionManager(context)
 
 
     private val _loginState = MutableStateFlow<LoginState>(LoginState.Idle)
@@ -37,7 +36,7 @@ class LoginViewModel @Inject constructor(
             val result = repository.loginUser(name)
 
             result.onSuccess { response ->
-                sessionManager.markLoggedIn() // ✅ Persist session flag
+//                sessionManager.markLoggedIn() // ✅ Persist session flag
                 _loginState.value = LoginState.Success(response)
             }.onFailure { e ->
                 _loginState.value = LoginState.Error(e.message ?: "Unknown error")

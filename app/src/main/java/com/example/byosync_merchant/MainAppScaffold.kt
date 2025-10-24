@@ -33,7 +33,7 @@ fun MainAppScaffold(rootNavController: NavHostController) {
 
     val navBackStackEntry by rootNavController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
-    val sessionManager = remember { SessionManager(context) }
+//    val sessionManager = remember { SessionManager(context) }
 
 
     // 🔙 Back press logic
@@ -75,8 +75,8 @@ fun MainAppScaffold(rootNavController: NavHostController) {
                     MerchantConsentScreen(navController = rootNavController)
                 }
 
-                val merchantStartDestination =
-                    if (sessionManager.isLoggedIn()) Screen.Main.route else Screen.Auth.route
+                val merchantStartDestination =  Screen.Auth.route
+//                    if (sessionManager.isLoggedIn()) Screen.Main.route else Screen.Auth.route
 
                 merchantNavGraph(
                     rootNavController = rootNavController,

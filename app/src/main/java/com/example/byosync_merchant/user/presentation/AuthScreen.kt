@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.byosync_merchant.user.viewmodels.PhoneViewModel
+import com.example.byosyncuser.navigation.Screen_User
 import kotlinx.coroutines.launch
 
 @Composable
@@ -50,8 +51,8 @@ fun AuthScreen(navController: NavController, phoneViewModel: PhoneViewModel) {
     LaunchedEffect(otpVerified) {
         if (otpVerified && isRegisterFlow) {
             val fullNumber = "+91$mobileNumber"
-            navController.navigate("user_registration/$fullNumber") {
-                popUpTo("user_auth") { inclusive = true }  // optional: clear Auth from backstack
+            navController.navigate(Screen_User.Registration.createRoute(fullNumber)) {
+                popUpTo(Screen_User.Auth.route) { inclusive = true }
                 launchSingleTop = true
             }
             phoneViewModel.resetOtpState() // prevent re-trigger

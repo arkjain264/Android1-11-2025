@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.example.byosync_merchant.user.AppLogger
 import com.example.byosync_merchant.user.viewmodels.RegistrationViewModel
 import com.example.byosyncuser.navigation.Screen_User
 
@@ -24,9 +25,9 @@ import com.example.byosyncuser.navigation.Screen_User
 fun RegistrationScreen(
     navController: NavController,
     registrationViewModel: RegistrationViewModel = hiltViewModel(),
-    phoneNumber: String
-)
-{
+    phoneNumber: String = ""
+
+) {
     val context = LocalContext.current
 
     var firstName by remember { mutableStateOf("") }
@@ -67,26 +68,6 @@ fun RegistrationScreen(
         CustomTextField("Email", email, KeyboardType.Email) { email = it }
 
         Spacer(modifier = Modifier.height(32.dp))
-        Text(
-            text = "Registered Mobile Number",
-            fontSize = 14.sp,
-            color = Color.Gray,
-            modifier = Modifier.padding(bottom = 6.dp)
-        )
-        OutlinedTextField(
-            value = phoneNumber,
-            onValueChange = {},
-            modifier = Modifier.fillMaxWidth(),
-            enabled = false,
-            shape = RoundedCornerShape(8.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                disabledTextColor = Color.Black,
-                disabledContainerColor = Color(0xFFF7F7F7),
-                disabledBorderColor = Color.LightGray
-            ),
-            singleLine = true
-        )
-
 
 
         Button(
@@ -96,9 +77,8 @@ fun RegistrationScreen(
                         firstName = firstName.trim(),
                         lastName = lastName.trim(),
                         email = email.trim(),
-                        phoneNumber = phoneNumber // ✅ dynamic from Auth screen
+                        phoneNumber = phoneNumber.trim()
                     )
-
                 } else {
                     Toast.makeText(context, "Please fill all fields", Toast.LENGTH_SHORT).show()
                 }
@@ -120,22 +100,27 @@ fun RegistrationScreen(
                     strokeWidth = 2.dp
                 )
             } else {
-                Text("Continue", color = Color.White, fontWeight = FontWeight.SemiBold)
+                Text("Continue", color = Color.Black, fontWeight = FontWeight.SemiBold)
             }
         }
 
         // ✅ Show messages
         when {
             state.isSuccess -> {
-                LaunchedEffect(state.isSuccess) {
+                LaunchedEffect(Unit) {
+                    AppLogger.d("RegistrationScreen", "🎉 Registration success triggered")
+
                     Toast.makeText(
                         context,
                         state.successMessage ?: "Registration successful ✅",
                         Toast.LENGTH_SHORT
                     ).show()
+
                     registrationViewModel.resetState()
-                    navController.navigate("user_main") {
-                        popUpTo("user_auth") { inclusive = true }
+
+                    AppLogger.d("RegistrationScreen", "Navigating to main_graph")
+                    navController.navigate(Screen_User.Main.route) {
+                        popUpTo(Screen_User.Auth.route) { inclusive = true }
                         launchSingleTop = true
                     }
                 }
@@ -163,7 +148,10 @@ private fun CustomTextField(
     onValueChange: (String) -> Unit
 ) {
     Column {
-        Text(label, fontSize = 14.sp, color = Color.Gray, modifier = Modifier.padding(bottom = 6.dp))
+        Text(label,
+            fontSize = 14.sp,
+            color = Color.Gray,
+            modifier = Modifier.padding(bottom = 6.dp))
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
@@ -171,8 +159,8 @@ private fun CustomTextField(
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
             shape = RoundedCornerShape(8.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Color(0xFF7D6AFD),
-                unfocusedBorderColor = Color.LightGray
+                focusedBorderColor = Color.Black,
+                unfocusedBorderColor = Color.Black
             ),
             singleLine = true
         )

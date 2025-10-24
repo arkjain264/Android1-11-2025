@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.os.LocaleListCompat
 import androidx.navigation.NavController
 import com.example.byosync_merchant.R
-import com.example.byosync_merchant.SessionManager
+// import com.example.byosync_merchant.SessionManager // 🔕 Disabled for now
 import com.example.byosync_merchant.common.utils.LocaleManager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -41,23 +41,24 @@ private const val TAG = "RoleSelection"
 @Composable
 fun RoleSelectionScreen(navController: NavController) {
     val context = LocalContext.current
-    val sessionManager = remember { SessionManager(context) }
+    // val sessionManager = remember { SessionManager(context) } // 🔕 Temporarily disabled
     val scope = rememberCoroutineScope()
 
     var showLangDialog by remember { mutableStateOf(false) }
     var checkedSession by remember { mutableStateOf(false) }
 
-    // 🔹 Auto-check login session when the screen launches
+    // 🔹 Skip session check for now (always show UI)
     LaunchedEffect(Unit) {
-        if (sessionManager.isLoggedIn()) {
-            Log.d(TAG, "Session found → Navigating to merchant_home")
-            delay(600) // optional tiny delay for smooth transition
-            navController.navigate("merchant_nav") {
-                popUpTo("role_selection") { inclusive = true }
-            }
-        } else {
-            checkedSession = true // show UI only if not logged in
-        }
+        // if (sessionManager.isLoggedIn()) {
+        //     Log.d(TAG, "Session found → Navigating to merchant_home")
+        //     delay(600)
+        //     navController.navigate("merchant_nav") {
+        //         popUpTo("role_selection") { inclusive = true }
+        //     }
+        // } else {
+        //     checkedSession = true
+        // }
+        checkedSession = true // ✅ Always show role selection directly
     }
 
     if (!checkedSession) {
@@ -180,8 +181,11 @@ fun RoleSelectionScreen(navController: NavController) {
                             scope.launch {
                                 Log.d(TAG, "picker(): userSelected=$code")
                                 LocaleManager.saveLanguage(context, code)
-                                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(code))
-                                val applied = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+                                AppCompatDelegate.setApplicationLocales(
+                                    LocaleListCompat.forLanguageTags(code)
+                                )
+                                val applied =
+                                    AppCompatDelegate.getApplicationLocales().toLanguageTags()
                                 Log.d(TAG, "picker(): appliedLocalesNow=$applied")
                                 showLangDialog = false
                             }

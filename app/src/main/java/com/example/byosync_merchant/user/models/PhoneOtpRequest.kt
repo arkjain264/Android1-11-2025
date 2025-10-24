@@ -1,5 +1,6 @@
 package com.example.byosync_merchant.user.models
 
+
 data class PhoneOtpRequest(
     val number: String
 )
