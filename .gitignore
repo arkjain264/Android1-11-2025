@@ -1,15 +1,28 @@
+# === Android / Gradle ===
 *.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
+.gradle/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# === IDE / Android Studio ===
+.idea/
 .DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+
+# === Local configuration (do NOT commit these) ===
 local.properties
+.env
+.env.*
+*.keystore
+*.jks
+
+# === Logs & Reports ===
+*.log
+lint-report.html
+lint-results.xml
+
+# === Misc ===
+/.gradle
+!gradle-wrapper.jar  # keep wrapper jar committed

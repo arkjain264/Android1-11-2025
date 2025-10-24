@@ -3,6 +3,7 @@ package com.example.byosync_merchant.common
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import com.example.byosync_merchant.BuildConfig
 import com.example.byosync_merchant.merchant.utility.PersistentCookieJar
 import dagger.Module
 import dagger.Provides
@@ -16,12 +17,13 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
+
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
     // ✅ Single base URL for both flows
-    private const val BASE_URL = "https://leanne-uncaring-overmasterfully.ngrok-free.dev/"
+    private const val BASE_URL = BuildConfig.API_BASE_URL
 
     /** ===============================
      *  Common OkHttp + Logging

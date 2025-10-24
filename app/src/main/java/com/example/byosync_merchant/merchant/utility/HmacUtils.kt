@@ -1,11 +1,12 @@
 package com.example.byosync_merchant.merchant.utility
 
+import com.example.byosync_merchant.BuildConfig
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 import java.util.*
 
 object HmacUtils {
-    private const val SECRET = "ByoSyncPayWithFace"
+    private const val SECRET = BuildConfig.HMAC_SECRET_KEY
 
     fun generateHeaders(jsonBody: String): Map<String, String> {
         val timestamp = System.currentTimeMillis()

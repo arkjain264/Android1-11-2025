@@ -29,8 +29,9 @@ class MyApp : Application() {
 
         val config: MutableMap<String, String> = HashMap()
         config["cloud_name"] = "dqy77alt5"
-        config["api_key"] = "756393637175478"        // from Cloudinary dashboard
-        config["api_secret"] = "1LNFCAI7YW79H7NUqpVl1QRAl0A"  // from Cloudinary dashboard
+
+        config["api_key"] = BuildConfig.CLOUDINARY_API_KEY
+        config["api_secret"] = BuildConfig.CLOUDINARY_API_SECRET
 
         MediaManager.init(this, config)
 
@@ -49,5 +50,5 @@ class MyApp : Application() {
             Log.d(TAG, "onCreate(): setApplicationLocales -> $applied")
         }
 
-        }
+    }
 }

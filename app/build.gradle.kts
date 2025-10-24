@@ -1,3 +1,6 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -6,7 +9,16 @@ plugins {
     id("com.google.dagger.hilt.android")
 }
 
-android {
+
+// 🔐 Load local.properties
+val localProps = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) load(FileInputStream(file))
+}
+
+
+
+        android {
     namespace = "com.example.byosync_merchant"
     compileSdk {
         version = release(36)
@@ -20,6 +32,13 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // --- Custom Build Config (sensitive values) ---
+        buildConfigField("String", "API_BASE_URL", "\"${localProps["API_BASE_URL"] ?: ""}\"")
+        buildConfigField("String", "CLOUDINARY_API_KEY", "\"${localProps["CLOUDINARY_API_KEY"] ?: ""}\"")
+        buildConfigField("String", "CLOUDINARY_API_SECRET", "\"${localProps["CLOUDINARY_API_SECRET"] ?: ""}\"")
+        buildConfigField("String", "HMAC_SECRET_KEY", "\"${localProps["HMAC_SECRET_KEY"] ?: ""}\"")
+
     }
 
     buildTypes {
@@ -45,6 +64,8 @@ android {
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.4"
     }
+
+
 }
 
 dependencies {
