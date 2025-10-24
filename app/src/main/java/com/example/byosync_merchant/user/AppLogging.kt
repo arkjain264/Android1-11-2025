@@ -2,7 +2,7 @@ package com.example.byosync_merchant.user
 
 import android.util.Log
 
-object AppLogger {
+object AppLogging {
     private const val DEBUG_MODE = true  // 🔹 Toggle off in production
 
     fun d(tag: String, message: String) {

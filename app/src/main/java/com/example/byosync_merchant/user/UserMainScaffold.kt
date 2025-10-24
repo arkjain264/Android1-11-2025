@@ -23,10 +23,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.byosync_merchant.user.AppLogger
+import com.example.byosync_merchant.user.AppLogging
 import com.example.byosync_merchant.user.components.UserBottomNavBar
 import com.example.byosync_merchant.user.viewmodels.*
-import com.example.byosync_merchant.user.presentation.*
 import com.example.byosyncuser.navigation.Screen_User
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -39,15 +38,15 @@ fun UserMainScaffold(rootNavController: NavHostController) {
     val currentRoute = navBackStackEntry?.destination?.route
     var backPressedTime by remember { mutableStateOf(0L) }
 
-    AppLogger.d(TAG, "✅ UserMainScaffold initialized.")
-    AppLogger.d(TAG, "Current route: $currentRoute")
+    AppLogging.d(TAG, "✅ UserMainScaffold initialized.")
+    AppLogging.d(TAG, "Current route: $currentRoute")
 
     /** 🔙 Handle back presses — double tap to exit */
     BackHandler(enabled = true) {
-        AppLogger.d(TAG, "Back pressed at route: $currentRoute")
+        AppLogging.d(TAG, "Back pressed at route: $currentRoute")
 
         if (currentRoute != Screen_User.HomeScreen.route) {
-            AppLogger.d(TAG, "Navigating back to HomeScreen.")
+            AppLogging.d(TAG, "Navigating back to HomeScreen.")
             innerNavController.navigate(Screen_User.HomeScreen.route) {
                 popUpTo(0) { inclusive = true }
                 launchSingleTop = true
@@ -55,7 +54,7 @@ fun UserMainScaffold(rootNavController: NavHostController) {
         } else {
             val currentTime = System.currentTimeMillis()
             if (currentTime - backPressedTime < 2000) {
-                AppLogger.d(TAG, "Exiting app on double press.")
+                AppLogging.d(TAG, "Exiting app on double press.")
                 (context as? Activity)?.finish()
             } else {
                 Toast.makeText(context, "Press again to exit", Toast.LENGTH_SHORT).show()
@@ -68,7 +67,7 @@ fun UserMainScaffold(rootNavController: NavHostController) {
                         it.vibrate(50)
                     }
                 }
-                AppLogger.d(TAG, "Prompted double press exit.")
+                AppLogging.d(TAG, "Prompted double press exit.")
                 backPressedTime = currentTime
             }
         }
@@ -90,10 +89,10 @@ fun UserMainScaffold(rootNavController: NavHostController) {
         contentWindowInsets = WindowInsets.navigationBars,
         bottomBar = {
             if (currentRoute in routesWithBottomBar) {
-                AppLogger.d(TAG, "Displaying BottomNavBar for route: $currentRoute")
+                AppLogging.d(TAG, "Displaying BottomNavBar for route: $currentRoute")
                 UserBottomNavBar(innerNavController)
             } else {
-                AppLogger.d(TAG, "BottomNavBar hidden for route: $currentRoute")
+                AppLogging.d(TAG, "BottomNavBar hidden for route: $currentRoute")
             }
         }
     ) { innerPadding ->
@@ -105,17 +104,17 @@ fun UserMainScaffold(rootNavController: NavHostController) {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(Screen_User.HomeScreen.route) {
-                AppLogger.d(TAG, "➡️ Entered HomeScreen")
+                AppLogging.d(TAG, "➡️ Entered HomeScreen")
                 HomeScreen(navController = innerNavController)
             }
 
             composable(Screen_User.Transaction.route) {
-                AppLogger.d(TAG, "➡️ Entered TransactionScreen")
+                AppLogging.d(TAG, "➡️ Entered TransactionScreen")
                 TransactionHistoryScreen(navController = innerNavController)
             }
 
             composable(Screen_User.Profile.route) {
-                AppLogger.d(TAG, "➡️ Entered ProfileScreen")
+                AppLogging.d(TAG, "➡️ Entered ProfileScreen")
                 val profileVM: ProfileViewModel = hiltViewModel()
                 ProfileScreen(
                     navController = innerNavController,

@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.example.byosync_merchant.user.AppLogger
+import com.example.byosync_merchant.user.AppLogging
 import com.example.byosync_merchant.user.viewmodels.RegistrationViewModel
 import com.example.byosyncuser.navigation.Screen_User
 
@@ -108,7 +108,7 @@ fun RegistrationScreen(
         when {
             state.isSuccess -> {
                 LaunchedEffect(Unit) {
-                    AppLogger.d("RegistrationScreen", "🎉 Registration success triggered")
+                    AppLogging.d("RegistrationScreen", "🎉 Registration success triggered")
 
                     Toast.makeText(
                         context,
@@ -118,7 +118,7 @@ fun RegistrationScreen(
 
                     registrationViewModel.resetState()
 
-                    AppLogger.d("RegistrationScreen", "Navigating to main_graph")
+                    AppLogging.d("RegistrationScreen", "Navigating to main_graph")
                     navController.navigate(Screen_User.Main.route) {
                         popUpTo(Screen_User.Auth.route) { inclusive = true }
                         launchSingleTop = true
