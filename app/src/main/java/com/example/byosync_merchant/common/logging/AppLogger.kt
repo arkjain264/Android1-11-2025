@@ -2,6 +2,7 @@ package com.example.byosync_merchant.common.logging
 
 import android.os.Environment
 import android.util.Log
+import com.example.byosync_merchant.MyApp
 import timber.log.Timber
 import java.io.File
 import java.io.FileWriter
@@ -28,7 +29,14 @@ import kotlin.concurrent.withLock
  */
 object AppLogger {
 
-    private val logDir = File(Environment.getExternalStorageDirectory(), "ByoSyncLogs")
+    private val logDir: File by lazy {
+        val context = MyApp.context // use the real initialized context
+        val dir = File(context.getExternalFilesDir(null), "ByoSyncLogs")
+        if (!dir.exists()) dir.mkdirs()
+        Log.d("AppLoggerCheck", "📁 Using log directory: ${dir.absolutePath}")
+        dir
+    }
+
     private val lock = ReentrantLock()
 
     // Date formatter for timestamps and filenames
@@ -113,5 +121,30 @@ object AppLogger {
             }
         }
     }
+
+    // region === Debug Self-Check ===
+    fun verifyLoggingPath() {
+        try {
+            Log.d("AppLoggerCheck", "🔍 Log directory absolute path: ${logDir.absolutePath}")
+            if (!logDir.exists()) {
+                logDir.mkdirs()
+                Log.d("AppLoggerCheck", "📁 Log directory created at: ${logDir.absolutePath}")
+            } else {
+                Log.d("AppLoggerCheck", "✅ Log directory already exists.")
+            }
+
+            // Write a quick test line
+            val testFile = File(logDir, "byosync_log_test.txt")
+            FileWriter(testFile, true).use { fw ->
+                fw.append("[${dateFormat.format(Date())}] [TEST] AppLogger path verification successful.\n")
+            }
+
+            Log.d("AppLoggerCheck", "📝 Test log written to: ${testFile.absolutePath}")
+        } catch (e: Exception) {
+            Log.e("AppLoggerCheck", "❌ Log path verification failed: ${e.message}")
+        }
+    }
+// endregion
+
     // endregion
 }

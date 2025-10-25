@@ -26,12 +26,14 @@ import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
 import androidx.navigation.NavController
 import com.example.byosync_merchant.R
+import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.common.utils.LocaleManager
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MerchantConsentScreen(navController: NavController) {
+    val TAG = "MerchantConsentScreen"
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -47,10 +49,14 @@ fun MerchantConsentScreen(navController: NavController) {
         "മലയാളം" to "ml"
     )
 
-    // 🌐 Debug log for current locale
+    // 🔹 Lifecycle logs
+    LaunchedEffect(Unit) { AppLogger.screen(TAG, "MerchantConsentScreen", "Opened") }
+    DisposableEffect(Unit) { onDispose { AppLogger.screen(TAG, "MerchantConsentScreen", "Closed") } }
+
+    // 🌐 Debug locale info
     LaunchedEffect(Unit) {
         val localeTags = context.resources.configuration.locales.toLanguageTags()
-        Log.d("LOCALE", "ConsentScreen current locales=$localeTags")
+        AppLogger.i(TAG, "[DEBUG] Current locales: $localeTags")
     }
 
     Scaffold(
@@ -71,8 +77,10 @@ fun MerchantConsentScreen(navController: NavController) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                // 🔙 Back Button
-                IconButton(onClick = { navController.popBackStack() }) {
+                IconButton(onClick = {
+                    AppLogger.i(TAG, "[UI] Back button clicked → popBackStack()")
+                    navController.popBackStack()
+                }) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Back",
@@ -80,7 +88,6 @@ fun MerchantConsentScreen(navController: NavController) {
                     )
                 }
 
-                // 🧾 Title — centered nicely, expands automatically
                 Text(
                     text = stringResource(R.string.consent_screen_title),
                     color = Color.White,
@@ -91,8 +98,10 @@ fun MerchantConsentScreen(navController: NavController) {
                     maxLines = 1
                 )
 
-                // 🌐 Language Toggle
-                IconButton(onClick = { showLangDialog = true }) {
+                IconButton(onClick = {
+                    AppLogger.i(TAG, "[UI] Language change button clicked")
+                    showLangDialog = true
+                }) {
                     Icon(
                         imageVector = Icons.Default.Language,
                         contentDescription = "Change Language",
@@ -100,7 +109,6 @@ fun MerchantConsentScreen(navController: NavController) {
                     )
                 }
             }
-
         }
     ) { inner ->
         Column(
@@ -111,7 +119,6 @@ fun MerchantConsentScreen(navController: NavController) {
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // 🧾 Consent Card
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -121,7 +128,6 @@ fun MerchantConsentScreen(navController: NavController) {
                     .padding(18.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-
                     Text(
                         text = stringResource(R.string.consent_welcome_title),
                         style = MaterialTheme.typography.titleMedium.copy(
@@ -135,16 +141,13 @@ fun MerchantConsentScreen(navController: NavController) {
                     )
 
                     Spacer(Modifier.height(10.dp))
-
-                    // 🧩 Consent Sections
+                    // 🔹 Consent sections (unchanged for readability)
                     ConsentSection(stringResource(R.string.consent_before_begin_title)) {
                         Bullet(stringResource(R.string.consent_before_begin_text))
                     }
-
                     ConsentSection(stringResource(R.string.consent_eligibility_title)) {
                         Bullet(stringResource(R.string.consent_eligibility_text))
                     }
-
                     ConsentSection(stringResource(R.string.consent_agree_title)) {
                         Bullet(stringResource(R.string.consent_agree_point1))
                         Bullet(stringResource(R.string.consent_agree_point2))
@@ -153,31 +156,26 @@ fun MerchantConsentScreen(navController: NavController) {
                         Bullet(stringResource(R.string.consent_agree_point5))
                         Bullet(stringResource(R.string.consent_agree_point6))
                     }
-
                     ConsentSection(stringResource(R.string.consent_kyc_title)) {
                         Bullet(stringResource(R.string.consent_kyc_text1))
                         Bullet(stringResource(R.string.consent_kyc_text2))
                         Bullet(stringResource(R.string.consent_kyc_text3))
                     }
-
                     ConsentSection(stringResource(R.string.consent_settlement_title)) {
                         Bullet(stringResource(R.string.consent_settlement_text1))
                         Bullet(stringResource(R.string.consent_settlement_text2))
                     }
-
                     ConsentSection(stringResource(R.string.consent_rights_title)) {
                         Bullet(stringResource(R.string.consent_rights_text1))
                         Bullet(stringResource(R.string.consent_rights_text2))
                         Bullet(stringResource(R.string.consent_rights_text3))
                     }
-
                     ConsentSection(stringResource(R.string.consent_liability_title)) {
                         Bullet(stringResource(R.string.consent_liability_text1))
                         Bullet(stringResource(R.string.consent_liability_text2))
                         Bullet(stringResource(R.string.consent_liability_text3))
                         Bullet(stringResource(R.string.consent_liability_text4))
                     }
-
                     ConsentSection(stringResource(R.string.consent_processing_title)) {
                         Bullet(stringResource(R.string.consent_processing_text2))
                         Bullet(stringResource(R.string.consent_processing_text3))
@@ -187,7 +185,6 @@ fun MerchantConsentScreen(navController: NavController) {
                             style = MaterialTheme.typography.bodySmall.copy(color = Color.Gray)
                         )
                     }
-
                     ConsentSection(stringResource(R.string.consent_support_title)) {
                         Bullet(stringResource(R.string.consent_support_text1))
                         Bullet(stringResource(R.string.consent_support_text2))
@@ -206,9 +203,17 @@ fun MerchantConsentScreen(navController: NavController) {
                     )
 
                     Spacer(Modifier.height(8.dp))
-
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = checked, onCheckedChange = { checked = it })
+                        Checkbox(
+                            checked = checked,
+                            onCheckedChange = {
+                                checked = it
+                                AppLogger.i(
+                                    TAG,
+                                    "[UI] Checkbox toggled: checked=$checked"
+                                )
+                            }
+                        )
                         Spacer(Modifier.width(8.dp))
                         Text(
                             stringResource(R.string.consent_checkbox_text),
@@ -223,7 +228,10 @@ fun MerchantConsentScreen(navController: NavController) {
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         OutlinedButton(
-                            onClick = { navController.popBackStack() },
+                            onClick = {
+                                AppLogger.i(TAG, "[UI] Decline clicked → popBackStack()")
+                                navController.popBackStack()
+                            },
                             modifier = Modifier.weight(1f),
                             border = BorderStroke(1.dp, Color(0xFF1C1F3B))
                         ) {
@@ -231,7 +239,15 @@ fun MerchantConsentScreen(navController: NavController) {
                         }
 
                         Button(
-                            onClick = { if (checked) navController.navigate("merchant_nav") },
+                            onClick = {
+                                AppLogger.i(TAG, "[UI] Accept clicked (checked=$checked)")
+                                if (checked) {
+                                    navController.navigate("merchant_nav")
+                                    AppLogger.screen(TAG, "MerchantConsentScreen", "Proceed to merchant_nav")
+                                } else {
+                                    AppLogger.i(TAG, "[WARN] Accept clicked without consent checkbox")
+                                }
+                            },
                             enabled = checked,
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFF3C4CA3),
@@ -247,10 +263,12 @@ fun MerchantConsentScreen(navController: NavController) {
         }
     }
 
-    // 🌐 Language Dialog
     if (showLangDialog) {
         AlertDialog(
-            onDismissRequest = { showLangDialog = false },
+            onDismissRequest = {
+                showLangDialog = false
+                AppLogger.i(TAG, "[UI] Language dialog dismissed")
+            },
             title = { Text("Select Language") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -260,6 +278,7 @@ fun MerchantConsentScreen(navController: NavController) {
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable {
+                                    AppLogger.i(TAG, "[UI] Language selected: $code ($name)")
                                     scope.launch {
                                         LocaleManager.saveLanguage(context, code)
                                         AppCompatDelegate.setApplicationLocales(
@@ -275,7 +294,10 @@ fun MerchantConsentScreen(navController: NavController) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showLangDialog = false }) {
+                TextButton(onClick = {
+                    AppLogger.i(TAG, "[UI] Language dialog closed manually")
+                    showLangDialog = false
+                }) {
                     Text("Close")
                 }
             }

@@ -11,6 +11,7 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Receipt
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,13 +27,20 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.byosync_merchant.R
+import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.merchant.navigation.Screen
 
 @Composable
 fun MerchantBottomNavBar(navController: NavController) {
+    val TAG = "MerchantBottomNavBar"
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+    // 🔹 Lifecycle log
+    LaunchedEffect(Unit) {
+        AppLogger.screen(TAG, "BottomNavBar", "Rendered")
+    }
 
     Box(
         modifier = Modifier
@@ -56,9 +64,7 @@ fun MerchantBottomNavBar(navController: NavController) {
                 .fillMaxWidth()
                 .align(Alignment.BottomCenter)
                 .height(70.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = Color.White
-            ),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
             NavigationBar(
@@ -69,12 +75,14 @@ fun MerchantBottomNavBar(navController: NavController) {
                 tonalElevation = 0.dp,
                 contentColor = MaterialTheme.colorScheme.onSurface,
             ) {
+                // 🏠 Home tab
                 BottomNavItem(
                     label = stringResource(R.string.bottom_nav_home),
                     iconSelected = Icons.Filled.Home,
                     iconUnselected = Icons.Outlined.Home,
                     selected = currentRoute == Screen.Dashboard.route,
                     onClick = {
+                        AppLogger.i(TAG, "[NAV] Home clicked → navigating to Dashboard")
                         navController.navigate(Screen.Dashboard.route) {
                             popUpTo(Screen.Dashboard.route) { inclusive = false }
                             launchSingleTop = true
@@ -85,12 +93,14 @@ fun MerchantBottomNavBar(navController: NavController) {
 
                 Spacer(modifier = Modifier.width(80.dp))
 
+                // 📜 History tab
                 BottomNavItem(
                     label = stringResource(R.string.bottom_nav_history),
                     iconSelected = Icons.Filled.Receipt,
                     iconUnselected = Icons.Outlined.Receipt,
                     selected = currentRoute == Screen.Transaction.route,
                     onClick = {
+                        AppLogger.i(TAG, "[NAV] History clicked → navigating to Transaction")
                         navController.navigate(Screen.Transaction.route) {
                             popUpTo(Screen.Main.route)
                             launchSingleTop = true
@@ -117,6 +127,7 @@ fun MerchantBottomNavBar(navController: NavController) {
                     )
                 )
                 .clickable {
+                    AppLogger.i(TAG, "[NAV] Scan clicked → navigating to ScanScreen")
                     navController.navigate(Screen.Scan.createRoute("0.0"))
                 },
             contentAlignment = Alignment.Center
@@ -127,6 +138,11 @@ fun MerchantBottomNavBar(navController: NavController) {
                 tint = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.size(30.dp)
             )
+        }
+
+        // 🪄 Debug active route
+        LaunchedEffect(currentRoute) {
+            AppLogger.d(TAG, "Active route: ${currentRoute ?: "null"}")
         }
     }
 }
@@ -159,3 +175,4 @@ fun RowScope.BottomNavItem(
         )
     )
 }
+

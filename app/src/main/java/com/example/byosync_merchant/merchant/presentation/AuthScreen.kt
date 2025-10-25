@@ -1,5 +1,6 @@
 package com.example.byosync_merchant.merchant.presentation
 
+import android.Manifest
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -14,6 +15,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -41,6 +43,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -58,6 +61,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -67,11 +71,12 @@ import com.example.byosync_merchant.merchant.ViewModels.LoginViewModel
 import com.example.byosync_merchant.merchant.ViewModels.MerchantRegisterViewModel
 import com.example.byosync_merchant.merchant.ViewModels.PhoneOtpViewModel
 import com.example.byosync_merchant.merchant.ViewModels.RegisterState
-import com.example.byosync_merchant.merchant.utility.AuthChoiceSection
 import com.example.byosync_merchant.merchant.utility.CameraXPreview
-import com.example.byosync_merchant.merchant.utility.LoginSection
-import com.example.byosync_merchant.merchant.utility.RegisterFlow
 import com.example.byosync_merchant.R
+import com.example.byosync_merchant.common.logging.AppLogger
+import com.google.accompanist.permissions.ExperimentalPermissionsApi
+import com.google.accompanist.permissions.isGranted
+import com.google.accompanist.permissions.rememberPermissionState
 
 
 @Composable
@@ -82,13 +87,14 @@ fun AuthScreen(
     onRegisterSuccess: () -> Unit,
     onLoginSuccess: () -> Unit
 ) {
+    val TAG = "AuthScreen"
     var showLogin by remember { mutableStateOf(false) }
     var showRegister by remember { mutableStateOf(false) }
 
+    LaunchedEffect(Unit) { AppLogger.screen(TAG, "AuthScreen", "Opened") }
+    DisposableEffect(Unit) { onDispose { AppLogger.screen(TAG, "AuthScreen", "Closed") } }
+
     val primaryBlue = Color(0xFF4B548D)
-    val lightBlue = Color(0xFF7B82B8)
-    val deepIndigo = Color(0xFF3D4470)
-    val accentBlue = Color(0xFF5B6BC4)
 
     Box(
         modifier = Modifier
@@ -181,8 +187,12 @@ fun AuthScreen(
                                 shrinkVertically(animationSpec = tween(150))
                     ) {
                         AuthChoiceSection(
-                            onLoginClick = { showLogin = true },
-                            onRegisterClick = { showRegister = true }
+                            onLoginClick = {
+                                AppLogger.i(TAG, "[UI] Button clicked: Login")
+                                showLogin = true },
+                            onRegisterClick = {
+                                AppLogger.i(TAG, "[UI] Button clicked: Register")
+                                showRegister = true }
                         )
                     }
 
@@ -200,8 +210,12 @@ fun AuthScreen(
                                 )
                     ) {
                         LoginSection(
-                            onBack = { showLogin = false },
-                            onLoginSuccess = onLoginSuccess,
+                            onBack = {
+                                AppLogger.i(TAG, "[UI] Back clicked in LoginSection")
+                                showLogin = false },
+                            onLoginSuccess = {
+                                AppLogger.i(TAG, "[NAV] Login success → HomeScreen")
+                                onLoginSuccess() },
                             loginViewModel = loginViewModel
                         )
                     }
@@ -220,12 +234,421 @@ fun AuthScreen(
                                 )
                     ) {
                         RegisterFlow(
-                            onBack = { showRegister = false },
-                            onRegisterSuccess = onRegisterSuccess,
+                            onBack = {
+                                AppLogger.i(TAG, "[UI] Back clicked in RegisterFlow")
+                                showRegister = false },
+                            onRegisterSuccess = {
+                                AppLogger.i(TAG, "[NAV] Registration success → MainGraph")
+                                onRegisterSuccess() },
                             phoneOtpViewModel = phoneOtpViewModel,
                             merchantRegisterViewModel = merchantRegisterViewModel
                         )
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun AuthChoiceSection(onLoginClick: () -> Unit, onRegisterClick: () -> Unit) {
+    val primaryBlue = Color(0xFF4B548D)
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.auth_get_started),
+            fontSize = 20.sp,
+            color = primaryBlue,
+            fontWeight = FontWeight.SemiBold
+        )
+        Text(
+            text = stringResource(R.string.auth_choose_continue),
+            color = Color(0xFF6B7280),
+            fontSize = 14.sp
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Button(
+            onClick = onLoginClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+            shape = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = primaryBlue,
+                contentColor = Color.White
+            ),
+            elevation = ButtonDefaults.buttonElevation(
+                defaultElevation = 0.dp,
+                pressedElevation = 0.dp
+            )
+        ) {
+            Text(
+                text = stringResource(R.string.auth_login_button),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+
+        Button(
+            onClick = onRegisterClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+            shape = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.White,
+                contentColor = primaryBlue
+            ),
+            border = BorderStroke(2.dp, primaryBlue),
+            elevation = ButtonDefaults.buttonElevation(
+                defaultElevation = 0.dp,
+                pressedElevation = 0.dp
+            )
+        ) {
+            Text(
+                text = stringResource(R.string.auth_register_button),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+    }
+}
+
+
+
+@OptIn(ExperimentalPermissionsApi::class)
+@Composable
+fun LoginSection(
+    onBack: () -> Unit,
+    onLoginSuccess: () -> Unit,
+    loginViewModel: LoginViewModel
+) {
+    val TAG = "LoginSection"
+    val primaryBlue = Color(0xFF4B548D)
+    val cameraPermissionState = rememberPermissionState(Manifest.permission.CAMERA)
+
+    LaunchedEffect(Unit) { AppLogger.screen(TAG, "LoginSection", "Opened") }
+    DisposableEffect(Unit) { onDispose { AppLogger.screen(TAG, "LoginSection", "Closed") } }
+
+    if (cameraPermissionState.status.isGranted) {
+        AppLogger.i(TAG, "[PERMISSION] Camera granted")
+        CameraLoginScreen(onBack, onLoginSuccess, loginViewModel)
+    } else {
+        AppLogger.i(TAG, "[PERMISSION] Camera not granted")
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = stringResource(R.string.login_permission_title),
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = primaryBlue
+                )
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = stringResource(R.string.login_permission_description),
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                color = Color(0xFF6B7280)
+            )
+            Spacer(modifier = Modifier.height(32.dp))
+            Button(
+                onClick = {
+                    AppLogger.i(TAG, "[UI] Requesting camera permission")
+                    cameraPermissionState.launchPermissionRequest() },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = primaryBlue,
+                    contentColor = Color.White
+                ),
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 0.dp,
+                    pressedElevation = 0.dp
+                )
+            ) {
+                Text(
+                    text = stringResource(R.string.login_permission_grant_button),
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+            TextButton(onClick = {
+                AppLogger.i(TAG, "[UI] Go Back clicked")
+                onBack }) {
+                Text(
+                    text = stringResource(R.string.login_permission_go_back_button),
+                    color = primaryBlue,
+                    fontWeight = FontWeight.Medium
+                )
+            }
+        }
+    }
+}
+
+
+
+@Composable
+fun RegisterFlow(
+    onBack: () -> Unit,
+    onRegisterSuccess: () -> Unit,
+    phoneOtpViewModel: PhoneOtpViewModel,
+    merchantRegisterViewModel: MerchantRegisterViewModel
+) {
+    val TAG = "RegisterFlow"
+    var registrationStep by remember { mutableStateOf("otp_step") }
+
+    LaunchedEffect(Unit) { AppLogger.screen(TAG, "RegisterFlow", "Opened") }
+    DisposableEffect(Unit) { onDispose { AppLogger.screen(TAG, "RegisterFlow", "Closed") } }
+
+    val uiState by phoneOtpViewModel.uiState.collectAsStateWithLifecycle()
+    val phoneNumber by phoneOtpViewModel.phoneNumber.collectAsStateWithLifecycle()
+    val otp by phoneOtpViewModel.otp.collectAsStateWithLifecycle()
+
+    val context = LocalContext.current
+
+    // 🔁 Navigation trigger from OTP to form
+    LaunchedEffect(Unit) {
+        phoneOtpViewModel.navigationEvent.collect {
+            AppLogger.i(TAG, "[NAV] OTP verified → Form Step")
+            registrationStep = "form_step"
+        }
+    }
+
+    // ⚠️ Error toast handling
+    uiState.error?.let { message ->
+        LaunchedEffect(message) {
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            phoneOtpViewModel.clearError()
+        }
+    }
+
+    when (registrationStep) {
+        "otp_step" -> {
+            OtpScreen(
+
+                phone = phoneNumber,
+                onPhoneChange = {
+                    AppLogger.i(TAG, "[UI] Phone changed")
+                    phoneOtpViewModel::onPhoneNumberChanged },
+                otp = otp,
+                onOtpChange = {
+                    AppLogger.i(TAG, "[UI] OTP input changed")
+                    phoneOtpViewModel::onOtpChanged },
+                onRequestOtp = {
+                    AppLogger.i(TAG, "[UI] Request OTP clicked")
+                    phoneOtpViewModel::requestOtp },
+                onVerifyOtp = {
+                    AppLogger.i(TAG, "[UI] Verify OTP clicked")
+                    phoneOtpViewModel::verifyOtp },
+                onBack = {
+                    AppLogger.i(TAG, "[UI] Back clicked (OTP step)")
+                    onBack },
+                otpRequested = uiState.currentStage == 2,
+                isLoading = uiState.isLoading
+            )
+        }
+
+        "form_step" -> {
+            AppLogger.screen(TAG, "RegisterForm", "Opened")
+            RegisterForm(
+                phoneNumber = phoneNumber,
+                onRegisterSuccess = {
+                    AppLogger.i(TAG, "[NAV] Registration success → Home")
+                    onRegisterSuccess },
+                merchantRegisterViewModel = merchantRegisterViewModel
+            )
+        }
+    }
+}
+
+@Composable
+fun OtpScreen(
+    phone: String,
+    onPhoneChange: (String) -> Unit,
+    otp: String,
+    onOtpChange: (String) -> Unit,
+    onRequestOtp: () -> Unit,
+    onVerifyOtp: () -> Unit,
+    onBack: () -> Unit,
+    otpRequested: Boolean,
+    isLoading: Boolean
+) {
+    val TAG = "OtpScreen"
+    val primaryBlue = Color(0xFF4B548D)
+
+    LaunchedEffect(Unit) { AppLogger.screen(TAG, "OtpScreen", "Opened") }
+    DisposableEffect(Unit) { onDispose { AppLogger.screen(TAG, "OtpScreen", "Closed") } }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.White)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            // 🔙 Back button
+            TextButton(
+                onClick = { AppLogger.i(TAG, "[UI] Back clicked")
+                    onBack },
+                modifier = Modifier.align(Alignment.Start)
+            ) {
+                Text(
+                    text = stringResource(R.string.otp_screen_back_button),
+                    color = primaryBlue,
+                    fontWeight = FontWeight.Medium
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // 🧾 Titles
+            Text(
+                text = if (!otpRequested)
+                    stringResource(R.string.otp_screen_title_phone_verification)
+                else
+                    stringResource(R.string.otp_screen_title_enter_otp),
+                fontSize = 28.sp,
+                color = primaryBlue,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = if (!otpRequested)
+                    stringResource(R.string.otp_screen_subtitle_request)
+                else
+                    stringResource(R.string.otp_screen_subtitle_verify),
+                color = Color(0xFF6B7280),
+                fontSize = 14.sp,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            // 📱 Phone input
+            OutlinedTextField(
+                value = phone,
+                onValueChange = {
+                    if (!otpRequested && it.length <= 10) {
+                        AppLogger.i(TAG, "[UI] Phone input changed")
+                        onPhoneChange(it.filter { c -> c.isDigit() })
+                    }
+                },
+                label = { Text(stringResource(R.string.otp_screen_label_phone_number)) },
+                placeholder = { Text(stringResource(R.string.otp_screen_placeholder_phone_number)) },
+                prefix = { Text("+91 ") },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                enabled = !otpRequested,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = Color(0xFF1F2937),
+                    unfocusedTextColor = Color(0xFF1F2937),
+                    disabledTextColor = Color(0xFF6B7280),
+                    focusedBorderColor = primaryBlue,
+                    unfocusedBorderColor = Color(0xFFE5E7EB),
+                    disabledBorderColor = Color(0xFFE5E7EB),
+                    focusedLabelColor = primaryBlue,
+                    unfocusedLabelColor = Color(0xFF6B7280),
+                    disabledLabelColor = Color(0xFF6B7280),
+                    cursorColor = primaryBlue,
+                    disabledContainerColor = Color(0xFFF9FAFB)
+                )
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // 🔐 OTP input
+            if (otpRequested) {
+                OutlinedTextField(
+                    value = otp,
+                    onValueChange = {
+                        if (it.length <= 6) {
+                            AppLogger.i(TAG, "[UI] OTP input changed")
+                            onOtpChange(it.filter { c -> c.isDigit() })
+                        }
+                    },
+                    label = { Text(stringResource(R.string.otp_screen_label_verification_code)) },
+                    placeholder = { Text(stringResource(R.string.otp_screen_placeholder_verification_code)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color(0xFF1F2937),
+                        unfocusedTextColor = Color(0xFF1F2937),
+                        focusedBorderColor = primaryBlue,
+                        unfocusedBorderColor = Color(0xFFE5E7EB),
+                        focusedLabelColor = primaryBlue,
+                        unfocusedLabelColor = Color(0xFF6B7280),
+                        cursorColor = primaryBlue
+                    )
+                )
+                Spacer(modifier = Modifier.height(24.dp))
+            }
+
+            // 🧩 Action button
+            Button(
+                onClick = {
+                    if (!otpRequested) {
+                        AppLogger.i(TAG, "[UI] Request OTP clicked")
+                        onRequestOtp()
+                    } else {
+                        AppLogger.i(TAG, "[UI] Verify OTP clicked")
+                        onVerifyOtp()
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                shape = RoundedCornerShape(12.dp),
+                enabled = !isLoading && (if (!otpRequested) phone.length == 10 else otp.length == 6),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = primaryBlue,
+                    contentColor = Color.White,
+                    disabledContainerColor = primaryBlue.copy(alpha = 0.5f),
+                    disabledContentColor = Color.White.copy(alpha = 0.7f)
+                ),
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 0.dp,
+                    pressedElevation = 0.dp
+                )
+            ) {
+                if (isLoading) {
+                    AppLogger.i(TAG, "[STATE] Loading OTP action")
+                    CircularProgressIndicator(
+                        color = Color.White,
+                        strokeWidth = 2.dp,
+                        modifier = Modifier.size(20.dp)
+                    )
+                } else {
+                    Text(
+                        text = if (!otpRequested)
+                            stringResource(R.string.otp_screen_button_send_otp)
+                        else
+                            stringResource(R.string.otp_screen_button_verify_code),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
             }
         }
@@ -241,9 +664,13 @@ fun CameraLoginScreen(
     onLoginSuccess: () -> Unit,
     loginViewModel: LoginViewModel = androidx.hilt.navigation.compose.hiltViewModel()
 ) {
+    val TAG = "CameraLoginScreen"
     var userName by remember { mutableStateOf("") }
     val context = LocalContext.current
     val loginState by loginViewModel.loginState.collectAsState()
+
+    LaunchedEffect(Unit) { AppLogger.screen(TAG, "CameraLoginScreen", "Opened") }
+    DisposableEffect(Unit) { onDispose { AppLogger.screen(TAG, "CameraLoginScreen", "Closed") } }
 
     val primaryBlue = Color(0xFF4B548D)
     val emptyNameToast = context.getString(R.string.camera_login_empty_name_toast)
@@ -261,7 +688,9 @@ fun CameraLoginScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             TextButton(
-                onClick = onBack,
+                onClick = {
+                    AppLogger.i(TAG, "[UI] Back clicked")
+                    onBack },
                 modifier = Modifier.align(Alignment.Start)
             ) {
                 Text(
@@ -308,7 +737,9 @@ fun CameraLoginScreen(
 
             OutlinedTextField(
                 value = userName,
-                onValueChange = { userName = it },
+                onValueChange = {
+                    AppLogger.i(TAG, "[UI] Typing username: ${'$'}it")
+                    userName = it },
                 label = { Text(stringResource(R.string.camera_login_enter_name_label)) },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
@@ -326,9 +757,11 @@ fun CameraLoginScreen(
 
             Button(
                 onClick = {
+                    AppLogger.i(TAG, "[UI] Login button clicked")
                     if (userName.isNotBlank()) {
                         loginViewModel.loginUser(userName)
                     } else {
+                        AppLogger.e(TAG, "[UI] Empty username error")
                         Toast.makeText(context, emptyNameToast, Toast.LENGTH_SHORT).show()
                     }
                 },
@@ -352,13 +785,18 @@ fun CameraLoginScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             when (val state = loginState) {
-                is LoginState.Loading -> CircularProgressIndicator(color = primaryBlue)
+                is LoginState.Loading -> {
+                    AppLogger.i(TAG, "[STATE] Loading")
+                    CircularProgressIndicator(color = primaryBlue)
+                }
                 is LoginState.Success -> {
+                    AppLogger.i(TAG, "[STATE] Success")
                     Toast.makeText(context, successToast, Toast.LENGTH_SHORT).show()
                     onLoginSuccess()
                     loginViewModel.resetState()
                 }
                 is LoginState.Error -> {
+                    AppLogger.e(TAG, "[STATE] Error: ${'$'}{state.message}")
                     Toast.makeText(context, state.message, Toast.LENGTH_SHORT).show()
                     loginViewModel.resetState()
                 }
@@ -378,6 +816,7 @@ fun RegisterForm(
     onRegisterSuccess: () -> Unit,
     merchantRegisterViewModel: MerchantRegisterViewModel
 ) {
+    val TAG = "RegisterForm"
     val merchantName by merchantRegisterViewModel.merchantName.collectAsStateWithLifecycle()
     val firstName by merchantRegisterViewModel.firstName.collectAsStateWithLifecycle()
     val lastName by merchantRegisterViewModel.lastName.collectAsStateWithLifecycle()
@@ -396,15 +835,27 @@ fun RegisterForm(
     val successToast = context.getString(R.string.register_form_success_toast)
     val primaryBlue = Color(0xFF4B548D)
 
+    LaunchedEffect(Unit) { AppLogger.screen(TAG, "RegisterForm", "Opened") }
+    DisposableEffect(Unit) { onDispose { AppLogger.screen(TAG, "RegisterForm", "Closed") } }
+
+
     LaunchedEffect(phoneNumber) {
+        AppLogger.i(TAG, "[STATE] Pre-fill phone: ${'$'}phoneNumber")
         merchantRegisterViewModel.onPhoneChange(phoneNumber)
     }
 
     LaunchedEffect(registerState) {
-        if (registerState is RegisterState.Success) {
-            Toast.makeText(context, successToast, Toast.LENGTH_SHORT).show()
-            onRegisterSuccess()
-            merchantRegisterViewModel.resetRegisterState()
+        when (registerState) {
+            is RegisterState.Success -> {
+                AppLogger.i(TAG, "[STATE] Registration success")
+                Toast.makeText(context, successToast, Toast.LENGTH_SHORT).show()
+                onRegisterSuccess()
+                merchantRegisterViewModel.resetRegisterState()
+            }
+            is RegisterState.Error -> {
+                AppLogger.e(TAG, "[STATE] Registration error")
+            }
+            else -> {}
         }
     }
 
@@ -438,12 +889,15 @@ fun RegisterForm(
             SectionTitle(stringResource(R.string.register_form_business_info_title))
             SimpleTextField(
                 value = merchantName,
-                onValueChange = merchantRegisterViewModel::onMerchantNameChange,
+                onValueChange = { AppLogger.i(TAG, "[UI] Merchant name changed")
+                    merchantRegisterViewModel::onMerchantNameChange },
                 label = stringResource(R.string.register_form_merchant_name_label)
             )
             SimpleTextField(
                 value = gstNumber,
-                onValueChange = merchantRegisterViewModel::onGstChange,
+                onValueChange = {
+                    AppLogger.i(TAG, "[UI] GST number changed")
+                    merchantRegisterViewModel::onGstChange },
                 label = stringResource(R.string.register_form_gst_number_label),
                 isError = gstError != null,
                 errorMessage = gstError

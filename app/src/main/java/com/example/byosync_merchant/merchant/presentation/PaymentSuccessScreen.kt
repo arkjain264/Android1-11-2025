@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.byosync_merchant.R
+import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.merchant.navigation.Screen
 import com.example.byosync_merchant.merchant.utility.AnimatedCheckmark
 import kotlinx.coroutines.delay
@@ -27,15 +28,26 @@ fun PaymentSuccessScreen(
     amount: Double,
     userName: String
 ) {
+    val TAG = "PaymentSuccessScreen"
     var animationPlayed by remember { mutableStateOf(false) }
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
+    // 🔹 Lifecycle logging
     LaunchedEffect(Unit) {
+        AppLogger.screen(TAG, "PaymentSuccessScreen", "Opened")
         animationPlayed = true
+        AppLogger.i(TAG, "[UI] Animated checkmark started")
+
         delay(2500L)
+        AppLogger.i(TAG, "[NAV] Redirecting to Dashboard after success")
+
         navController.navigate(Screen.Dashboard.route) {
             popUpTo(Screen.Main.route)
         }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose { AppLogger.screen(TAG, "PaymentSuccessScreen", "Closed") }
     }
 
     Column(
@@ -109,3 +121,4 @@ fun PaymentSuccessScreen(
         )
     }
 }
+

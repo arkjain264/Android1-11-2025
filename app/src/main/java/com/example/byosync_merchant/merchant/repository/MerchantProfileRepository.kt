@@ -5,6 +5,7 @@ import MerchantAddress
 import MerchantProfileData
 import MerchantProfileResponse
 import android.util.Log
+import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.merchant.retro.MerchantApiService
 import com.example.byosync_merchant.merchant.utility.AppConfig
 import com.example.byosync_merchant.merchant.utility.SecurityUtils
@@ -16,51 +17,44 @@ import javax.inject.Inject
 class MerchantProfileRepository @Inject constructor(
     private val apiService: MerchantApiService
 ) {
-
     private val gson = Gson()
+    private val tag = "MerchantProfileRepo"
 
-    /**
-     * Fetch merchant profile safely and handle decryption + address parsing
-     */
     suspend fun getMerchantProfile(): Result<MerchantProfileResponse> {
+        val start = System.currentTimeMillis()
+        AppLogger.api(tag, "/merchant/profile", null, "Started")
         return try {
-            val response: Response<MerchantProfileResponse> = apiService.getUserData()
+            val response = apiService.getUserData()
+            val time = System.currentTimeMillis() - start
 
             if (response.isSuccessful && response.body() != null) {
                 var responseBody = response.body()!!
 
-                // 🔐 Step 1: Decrypt all fields recursively
+                AppLogger.d(tag, "Profile response received (${time}ms). Starting decryption process.")
                 if (AppConfig.ENCRYPTION_ENABLED) {
                     try {
                         val decryptedMap = SecurityUtils.decryptFields(responseBody)
-                        val decryptedJson = if (decryptedMap is Map<*, *>) {
-                            gson.toJson(decryptedMap)
-                        } else {
-                            gson.toJson(responseBody)
-                        }
+                        val decryptedJson = if (decryptedMap is Map<*, *>) gson.toJson(decryptedMap)
+                        else gson.toJson(responseBody)
                         responseBody = gson.fromJson(decryptedJson, MerchantProfileResponse::class.java)
+                        AppLogger.i(tag, "Decryption successful for merchant profile")
                     } catch (e: Exception) {
-                        Log.e("DECRYPT_FLOW", "Failed to decrypt: ${e.message}")
+                        AppLogger.e(tag, "Failed to decrypt profile fields", e)
                     }
                 }
 
-                Log.d("DECRYPT_FLOW", "Decrypted JSON:\n${gson.toJson(responseBody)}")
-
-                // 🔎 Step 2: Parse address safely
                 val jsonBody = gson.toJsonTree(responseBody)
                 val dataElement = jsonBody.asJsonObject["data"]
-                val addressElement: JsonElement? = dataElement?.asJsonObject?.get("address")
+                val addressElement = dataElement?.asJsonObject?.get("address")
 
                 val fixedAddress = when {
                     addressElement == null || addressElement.isJsonNull -> null
                     addressElement.isJsonObject -> gson.fromJson(addressElement, MerchantAddress::class.java)
-                    addressElement.isJsonArray && addressElement.asJsonArray.size() > 0 -> {
+                    addressElement.isJsonArray && addressElement.asJsonArray.size() > 0 ->
                         gson.fromJson(addressElement.asJsonArray[0], MerchantAddress::class.java)
-                    }
                     else -> null
                 }
 
-                // ✅ Step 3: Rebuild safe, decrypted model
                 val safeData = gson.fromJson(dataElement, MerchantProfileData::class.java)
                     .copy(address = fixedAddress)
 
@@ -70,12 +64,15 @@ class MerchantProfileRepository @Inject constructor(
                     message = responseBody.message
                 )
 
+                AppLogger.api(tag, "/merchant/profile", null, "Success", time)
                 Result.success(safeResponse)
             } else {
                 val errorMsg = response.errorBody()?.string() ?: "Unknown error"
+                AppLogger.e(tag, "Profile fetch failed: $errorMsg")
                 Result.failure(Exception(errorMsg))
             }
         } catch (e: Exception) {
+            AppLogger.e(tag, "Unexpected exception during profile fetch", e)
             Result.failure(e)
         }
     }

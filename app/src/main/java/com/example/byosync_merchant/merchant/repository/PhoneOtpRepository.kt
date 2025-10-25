@@ -1,5 +1,6 @@
 package com.example.byosync_merchant.merchant.repository
 
+import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.merchant.models.OtpVerify
 import com.example.byosync_merchant.merchant.models.Phone
 import com.example.byosync_merchant.merchant.retro.MerchantApiService
@@ -10,39 +11,56 @@ import javax.inject.Inject
 class PhoneOtpRepository @Inject constructor(
     private val api: MerchantApiService
 ) {
+    private val tag = "PhoneOtpRepo"
 
     suspend fun requestOtp(phoneNumber: String): Result<Unit> {
+        val start = System.currentTimeMillis()
+        AppLogger.api(tag, "/otp/request", "number=$phoneNumber", "Started")
         return try {
             val response = api.requestOtp(Phone(phoneNumber))
+            val time = System.currentTimeMillis() - start
             if (response.isSuccessful) {
+                AppLogger.api(tag, "/otp/request", null, "Success", time)
                 Result.success(Unit)
             } else {
                 val msg = response.errorBody()?.string() ?: "Failed to send OTP"
+                AppLogger.e(tag, "OTP request failed: $msg")
                 Result.failure(Exception(msg))
             }
         } catch (e: IOException) {
+            AppLogger.e(tag, "Network error", e)
             Result.failure(Exception("Network Error: Please check your connection."))
         } catch (e: HttpException) {
+            AppLogger.e(tag, "Server error", e)
             Result.failure(Exception("Server Error: Please try again later."))
         } catch (e: Exception) {
+            AppLogger.e(tag, "Unexpected exception during OTP request", e)
             Result.failure(e)
         }
     }
 
     suspend fun verifyOtp(phoneNumber: String, otpCode: String): Result<Unit> {
+        val start = System.currentTimeMillis()
+        AppLogger.api(tag, "/otp/verify", "number=$phoneNumber, otp=******", "Started")
         return try {
             val response = api.verifyOtp(OtpVerify(otpCode, phoneNumber))
+            val time = System.currentTimeMillis() - start
             if (response.isSuccessful) {
+                AppLogger.api(tag, "/otp/verify", null, "Success", time)
                 Result.success(Unit)
             } else {
                 val msg = response.errorBody()?.string() ?: "Invalid OTP"
+                AppLogger.e(tag, "OTP verification failed: $msg")
                 Result.failure(Exception(msg))
             }
         } catch (e: IOException) {
+            AppLogger.e(tag, "Network error during OTP verify", e)
             Result.failure(Exception("Network Error"))
         } catch (e: HttpException) {
+            AppLogger.e(tag, "Server error during OTP verify", e)
             Result.failure(Exception("Server Error"))
         } catch (e: Exception) {
+            AppLogger.e(tag, "Unexpected error during OTP verification", e)
             Result.failure(e)
         }
     }

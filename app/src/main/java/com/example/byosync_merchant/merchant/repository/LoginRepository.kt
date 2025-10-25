@@ -1,5 +1,6 @@
 package com.example.byosync_merchant.merchant.repository
 
+import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.merchant.models.LoginRequest
 import com.example.byosync_merchant.merchant.models.MerchantRegisterResponse
 import com.example.byosync_merchant.merchant.retro.MerchantApiService
@@ -11,23 +12,30 @@ class LoginRepository @Inject constructor(
     private val apiService: MerchantApiService
 ) {
 
-    /**
-     * Performs merchant login and returns a Result.
-     */
+    private val tag = "LoginRepo"
+
     suspend fun loginUser(name: String): Result<MerchantRegisterResponse> {
+        val start = System.currentTimeMillis()
+        AppLogger.api(tag, "/login", "name=$name", "Started")
         return try {
             val response = apiService.loginUser(LoginRequest(name = name))
+            val time = System.currentTimeMillis() - start
             if (response.isSuccessful && response.body() != null) {
+                AppLogger.api(tag, "/login", null, "Login successful", time)
                 Result.success(response.body()!!)
             } else {
                 val errorMsg = response.errorBody()?.string() ?: "Login failed"
+                AppLogger.e(tag, "Login API failed: $errorMsg")
                 Result.failure(Exception(errorMsg))
             }
         } catch (e: IOException) {
+            AppLogger.e(tag, "Network error", e)
             Result.failure(Exception("Network error: Please check your connection."))
         } catch (e: HttpException) {
+            AppLogger.e(tag, "Server error", e)
             Result.failure(Exception("Server error: Please try again later."))
         } catch (e: Exception) {
+            AppLogger.e(tag, "Unexpected error during login", e)
             Result.failure(e)
         }
     }

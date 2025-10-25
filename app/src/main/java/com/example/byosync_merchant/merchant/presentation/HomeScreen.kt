@@ -47,6 +47,7 @@ import com.example.byosync_merchant.merchant.utility.PersistentCookieJar
 import com.example.byosync_merchant.merchant.utility.SampleLineChart
 import kotlinx.coroutines.delay
 import com.example.byosync_merchant.R
+import com.example.byosync_merchant.common.logging.AppLogger
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -58,6 +59,7 @@ fun HomeScreen(
     merchantProfileViewModel: MerchantProfileViewModel
 )
  {
+    val TAG = "HomeScreen"
     val context = LocalContext.current
     val logoutMessage by logoutViewModel.logoutMessage.collectAsState()
     val isLoggedOut by logoutViewModel.isLoggedOut.collectAsState()
@@ -73,23 +75,29 @@ fun HomeScreen(
     val primaryBlue = Color(0xFF4B548D)
 
     // 🟦 Fetch merchant data once
-    LaunchedEffect(Unit) {
-        if (merchantProfileViewModel.userState.value !is MerchantProfileDataState.Success) {
-            merchantProfileViewModel.fetchUserData()
-        }
-    }
+     LaunchedEffect(Unit) {
+         AppLogger.screen(TAG, "HomeScreen", "Opened")
+         if (merchantProfileViewModel.userState.value !is MerchantProfileDataState.Success) {
+             AppLogger.api(TAG, "/merchant/profile", requestBody = null, responseBody = null)
+             merchantProfileViewModel.fetchUserData()
+         }
+     }
+
+     DisposableEffect(Unit) { onDispose { AppLogger.screen(TAG, "HomeScreen", "Closed") } }
 
     // 🟨 Show logout messages as toasts
-    LaunchedEffect(logoutMessage) {
-        logoutMessage?.let { msg ->
-            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
-            logoutViewModel.clearMessage()
-        }
-    }
+     LaunchedEffect(logoutMessage) {
+         logoutMessage?.let { msg ->
+             AppLogger.i(TAG, "[STATE] Logout message: $msg")
+             Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+             logoutViewModel.clearMessage()
+         }
+     }
 
     // 🟩 Navigate when logout completes
      LaunchedEffect(isLoggedOut) {
          if (isLoggedOut) {
+             AppLogger.i(TAG, "[NAV] Logout successful → role_selection")
              Toast.makeText(
                  context,
                  context.getString(R.string.toast_logout_success),
@@ -125,7 +133,8 @@ fun HomeScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { drawerOpen = true }) {
+                    IconButton(onClick = { AppLogger.i(TAG, "[UI] Drawer opened")
+                        drawerOpen = true }) {
                         Icon(
                             imageVector = Icons.Default.Menu,
                             contentDescription = stringResource(R.string.drawer_menu_icon_description),
@@ -135,7 +144,7 @@ fun HomeScreen(
                 },
                 actions = {
                     Box {
-                        IconButton(onClick = { /* Notifications */ }) {
+                        IconButton(onClick = { AppLogger.i(TAG, "[UI] Notifications clicked") }) {
                             Icon(
                                 imageVector = Icons.Default.Notifications,
                                 contentDescription = stringResource(R.string.home_notifications_content_description),
@@ -165,14 +174,21 @@ fun HomeScreen(
                     .padding(horizontal = 20.dp)
                     .verticalScroll(rememberScrollState())
             ) {
-                Spacer(modifier = Modifier.height(16.dp))
-                PaymentCard(amount = amount, onAmountChange = { amount = it }) {
+                Spacer(Modifier.height(16.dp))
+                PaymentCard(amount = amount, onAmountChange = {
+                    AppLogger.i(TAG, "[UI] Payment amount changed: $it")
+                    amount = it
+                }) {
                     val parsedAmount = amount.toDoubleOrNull() ?: 0.0
+                    AppLogger.i(TAG, "[NAV] Proceed to Scan with amount: $parsedAmount")
                     navController.navigate(Screen.Scan.createRoute(parsedAmount.toString()))
                 }
-                Spacer(modifier = Modifier.height(20.dp))
-                AnalyticsCard(selectedFilter = selectedFilter, onFilterSelected = { selectedFilter = it })
-                Spacer(modifier = Modifier.height(32.dp))
+                Spacer(Modifier.height(20.dp))
+                AnalyticsCard(selectedFilter = selectedFilter, onFilterSelected = {
+                    AppLogger.i(TAG, "[UI] Filter changed to: $it")
+                    selectedFilter = it
+                })
+                Spacer(Modifier.height(32.dp))
             }
         }
 
@@ -193,9 +209,11 @@ fun HomeScreen(
         // 🧭 Modern Drawer
         ModernDrawer(
             isOpen = drawerOpen,
-            onClose = { drawerOpen = false },
+            onClose = { AppLogger.i(TAG, "[UI] Drawer closed")
+                drawerOpen = false },
             navController = navController,
             onLogout = {
+                AppLogger.i(TAG, "[UI] Logout clicked")
                 logoutViewModel.logout(context)
             },
             isLogoutLoading = isLogoutLoading,
@@ -219,8 +237,14 @@ fun ModernDrawer(
     isLogoutLoading: Boolean,
     merchantData: MerchantProfileData?
 ) {
+    val TAG = "ModernDrawer"
     val drawerWidth = 300.dp
     val primaryBlue = Color(0xFF4B548D)
+
+    LaunchedEffect(isOpen) {
+        if (isOpen) AppLogger.screen(TAG, "ModernDrawer", "Opened")
+        else AppLogger.screen(TAG, "ModernDrawer", "Closed")
+    }
 
     val offsetX by animateDpAsState(
         targetValue = if (isOpen) 0.dp else -drawerWidth,
@@ -263,6 +287,7 @@ fun ModernDrawer(
                 title = stringResource(R.string.drawer_profile_title),
                 subtitle = stringResource(R.string.drawer_profile_subtitle),
                 onClick = {
+                    AppLogger.i(TAG, "[NAV] Navigating to Profile screen")
                     navController.navigate(Screen.Profile.route)
                     onClose()
                 }
@@ -275,6 +300,7 @@ fun ModernDrawer(
                 title = stringResource(R.string.drawer_linked_devices_title),
                 subtitle = stringResource(R.string.drawer_linked_devices_subtitle),
                 onClick = {
+                    AppLogger.i(TAG, "[NAV] Navigating to Linked Devices")
                     navController.navigate(Screen.LinkedDevices.route)
                     onClose()
                 }
@@ -289,17 +315,24 @@ fun ModernDrawer(
                 icon = if (isLogoutLoading) Icons.Default.HourglassTop else Icons.Filled.Logout,
                 title = if (isLogoutLoading)
                     stringResource(R.string.drawer_logout_loading_title)
-                else
-                    stringResource(R.string.drawer_logout_title),
+                else stringResource(R.string.drawer_logout_title),
                 subtitle = if (!isLogoutLoading)
                     stringResource(R.string.drawer_logout_subtitle)
                 else null,
                 iconTint = Color(0xFFEF4444),
-                onClick = { if (!isLogoutLoading) onLogout() }
+                onClick = {
+                    if (!isLogoutLoading) {
+                        AppLogger.i(TAG, "[UI] Logout clicked")
+                        onLogout()
+                    } else {
+                        AppLogger.i(TAG, "[STATE] Logout already in progress")
+                    }
+                }
             )
 
 
             if (isLogoutLoading) {
+                AppLogger.i(TAG, "[STATE] Logout loading indicator shown")
                 Spacer(modifier = Modifier.height(12.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -417,11 +450,13 @@ fun DrawerMenuItem(
     iconTint: Color = Color(0xFF4B548D),
     onClick: () -> Unit
 ) {
+    val TAG = "DrawerMenuItem"
     var isPressed by remember { mutableStateOf(false) }
     val primaryBlue = Color(0xFF4B548D)
 
     LaunchedEffect(isPressed) {
         if (isPressed) {
+            AppLogger.i(TAG, "[UI] Menu item pressed: $title")
             delay(100)
             isPressed = false
         }
@@ -457,6 +492,7 @@ fun DrawerMenuItem(
             .clip(RoundedCornerShape(12.dp))
             .clickable(
                 onClick = {
+                    AppLogger.i(TAG, "[UI] Clicked: $title")
                     isPressed = true
                     onClick()
                 }
@@ -530,7 +566,11 @@ fun PaymentCard(
     onAmountChange: (String) -> Unit,
     onProceed: () -> Unit
 ) {
+    val TAG = "PaymentCard"
     val primaryBlue = Color(0xFF4B548D)
+
+    LaunchedEffect(Unit) { AppLogger.screen(TAG, "PaymentCard", "Opened") }
+    DisposableEffect(Unit) { onDispose { AppLogger.screen(TAG, "PaymentCard", "Closed") } }
 
     Card(
         modifier = Modifier
@@ -555,11 +595,14 @@ fun PaymentCard(
                 )
             )
             Spacer(modifier = Modifier.height(20.dp))
-            PaymentInput(value = amount, onValueChange = onAmountChange)
+            PaymentInput(value = amount, onValueChange = {
+                AppLogger.i(TAG, "[UI] Payment input changed: $it")
+                onAmountChange })
             Spacer(modifier = Modifier.height(28.dp))
             GradientButton(
                 text = stringResource(R.string.payment_card_button),
-                onClick = onProceed
+                onClick = { AppLogger.i(TAG, "[UI] Proceed payment clicked")
+                    onProceed }
             )
         }
     }

@@ -19,8 +19,6 @@ import com.example.byosync_merchant.merchant.navigation.Screen
 
 @Composable
 fun SplashScreen(navController: NavController) {
-    val context = LocalContext.current
-    // val sessionManager = remember { SessionManager(context) } // 🔕 temporarily disabled
     var isNavigated by remember { mutableStateOf(false) }
 
     // 🌈 Background Gradient Colors
@@ -33,21 +31,6 @@ fun SplashScreen(navController: NavController) {
         delay(1500) // smoother delay for branding
         if (!isNavigated) {
             isNavigated = true
-
-            // 🔕 Disabled session check — always go to Auth for now
-            // if (sessionManager.isLoggedIn()) {
-            //     // ✅ Go to main dashboard if cookies exist
-            //     navController.navigate(Screen.Main.route) {
-            //         popUpTo(Screen.Splash.route) { inclusive = true }
-            //     }
-            // } else {
-            //     // 🚪 Go to auth screen if no cookies
-            //     navController.navigate(Screen.Auth.route) {
-            //         popUpTo(Screen.Splash.route) { inclusive = true }
-            //     }
-            // }
-
-            // 🚪 Always start fresh
             navController.navigate(Screen.Auth.route) {
                 popUpTo(Screen.Splash.route) { inclusive = true }
             }

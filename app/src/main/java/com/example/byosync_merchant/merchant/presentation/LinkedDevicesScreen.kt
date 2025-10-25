@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.merchant.ViewModels.LinkedDevicesViewModel
 import kotlinx.coroutines.launch
 
@@ -26,28 +27,33 @@ fun LinkedDevicesScreen(
     navController: NavController,
     viewModel: LinkedDevicesViewModel
 ) {
+    val TAG = "LinkedDevicesScreen"
     val devices by viewModel.devices.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
     val successMessage by viewModel.successMessage.collectAsState()
-
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    // Fetch devices when screen starts
+    // 🔹 Lifecycle Logging
     LaunchedEffect(Unit) {
+        AppLogger.screen(TAG, "LinkedDevicesScreen", "Opened")
+        AppLogger.api(TAG, "/device/list", requestBody = null, responseBody = null)
         viewModel.fetchDevices()
     }
+    DisposableEffect(Unit) { onDispose { AppLogger.screen(TAG, "LinkedDevicesScreen", "Closed") } }
 
-    // Handle Snackbar messages
+    // 🔹 Handle Snackbars (Success + Error)
     LaunchedEffect(successMessage, errorMessage) {
         successMessage?.let {
+            AppLogger.i(TAG, "[UI] Success: $it")
             scope.launch {
                 snackbarHostState.showSnackbar(it)
                 viewModel.clearMessages()
             }
         }
         errorMessage?.let {
+            AppLogger.e(TAG, "[UI] Error: $it")
             scope.launch {
                 snackbarHostState.showSnackbar(it)
                 viewModel.clearMessages()
@@ -68,7 +74,10 @@ fun LinkedDevicesScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { navController.navigateUp() }) {
+                    IconButton(onClick = {
+                        AppLogger.i(TAG, "[UI] Back pressed → navigateUp()")
+                        navController.navigateUp()
+                    }) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
                             contentDescription = "Back",
@@ -95,7 +104,6 @@ fun LinkedDevicesScreen(
         ) {
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Info Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -121,38 +129,57 @@ fun LinkedDevicesScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            if (isLoading) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 24.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(color = Color(0xFF1E3A8A))
+            when {
+                isLoading -> {
+                    AppLogger.i(TAG, "[STATE] Loading devices list")
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(color = Color(0xFF1E3A8A))
+                    }
                 }
-            } else if (devices.isEmpty()) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "No linked devices found.",
-                        color = Color.Gray,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-            } else {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(devices) { device ->
-                        DeviceCard(
-                            deviceName = device.deviceName,
-                            deviceId = device._id,
-                            isPrimary = device.isPrimary,
-                            isCurrent = device._id == viewModel.newDeviceId,
-                            lastActive = device.createdAt,
-                            onChangePrimary = { viewModel.changePrimaryDevice(device._id) },
-                            onUnlink = { viewModel.unlinkDevice(device._id) }
+                devices.isEmpty() -> {
+                    AppLogger.i(TAG, "[STATE] No linked devices found")
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "No linked devices found.",
+                            color = Color.Gray,
+                            fontWeight = FontWeight.Medium
                         )
+                    }
+                }
+                else -> {
+                    AppLogger.i(TAG, "[STATE] Loaded ${devices.size} linked devices")
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        items(devices) { device ->
+                            DeviceCard(
+                                deviceName = device.deviceName,
+                                deviceId = device._id,
+                                isPrimary = device.isPrimary,
+                                isCurrent = device._id == viewModel.newDeviceId,
+                                lastActive = device.createdAt,
+                                onChangePrimary = {
+                                    AppLogger.i(
+                                        TAG,
+                                        "[ACTION] Changing primary device → ${device._id}"
+                                    )
+                                    viewModel.changePrimaryDevice(device._id)
+                                },
+                                onUnlink = {
+                                    AppLogger.i(
+                                        TAG,
+                                        "[ACTION] Unlinking device → ${device._id}"
+                                    )
+                                    viewModel.unlinkDevice(device._id)
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -170,6 +197,8 @@ fun DeviceCard(
     onChangePrimary: () -> Unit,
     onUnlink: () -> Unit
 ) {
+    val TAG = "DeviceCard"
+
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -202,9 +231,11 @@ fun DeviceCard(
                     )
                 }
 
-                // 🔒 Only show "Delete" if NOT primary
                 if (!isPrimary) {
-                    IconButton(onClick = onUnlink) {
+                    IconButton(onClick = {
+                        AppLogger.i(TAG, "[UI] Unlink button clicked for deviceId=$deviceId")
+                        onUnlink()
+                    }) {
                         Icon(
                             imageVector = Icons.Default.Delete,
                             contentDescription = "Unlink Device",
@@ -254,7 +285,10 @@ fun DeviceCard(
                 }
 
                 if (!isPrimary) {
-                    TextButton(onClick = onChangePrimary) {
+                    TextButton(onClick = {
+                        AppLogger.i(TAG, "[UI] Make Primary clicked for deviceId=$deviceId")
+                        onChangePrimary()
+                    }) {
                         Text("Make Primary", color = Color(0xFF1E3A8A), fontSize = 13.sp)
                     }
                 }
@@ -262,4 +296,6 @@ fun DeviceCard(
         }
     }
 }
+
+
 

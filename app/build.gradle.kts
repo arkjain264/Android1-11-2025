@@ -34,7 +34,6 @@ val localProps = Properties().apply {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // --- Custom Build Config (sensitive values) ---
-        buildConfigField("String", "API_BASE_URL", "\"${localProps["API_BASE_URL"] ?: ""}\"")
         buildConfigField("String", "CLOUDINARY_API_KEY", "\"${localProps["CLOUDINARY_API_KEY"] ?: ""}\"")
         buildConfigField("String", "CLOUDINARY_API_SECRET", "\"${localProps["CLOUDINARY_API_SECRET"] ?: ""}\"")
         buildConfigField("String", "HMAC_SECRET_KEY", "\"${localProps["HMAC_SECRET_KEY"] ?: ""}\"")

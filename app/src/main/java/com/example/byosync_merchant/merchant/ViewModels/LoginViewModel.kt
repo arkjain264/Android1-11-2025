@@ -3,6 +3,7 @@ package com.example.byosync_merchant.merchant.ViewModels
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.merchant.models.MerchantRegisterResponse
 import com.example.byosync_merchant.merchant.repository.LoginRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -24,27 +25,33 @@ class LoginViewModel @Inject constructor(
     private val repository: LoginRepository,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
-//    val sessionManager = SessionManager(context)
-
 
     private val _loginState = MutableStateFlow<LoginState>(LoginState.Idle)
     val loginState: StateFlow<LoginState> = _loginState
+    private val tag = "LoginVM"
 
     fun loginUser(name: String) {
         viewModelScope.launch {
+            val start = System.currentTimeMillis()
+            AppLogger.api(tag, "/login", "name=$name", "Started")
             _loginState.value = LoginState.Loading
-            val result = repository.loginUser(name)
 
+            val result = repository.loginUser(name)
             result.onSuccess { response ->
-//                sessionManager.markLoggedIn() // ✅ Persist session flag
+                val time = System.currentTimeMillis() - start
+                AppLogger.api(tag, "/login", "name=$name", "Login success", time)
                 _loginState.value = LoginState.Success(response)
             }.onFailure { e ->
+                val time = System.currentTimeMillis() - start
+                AppLogger.e(tag, "Login failed in ${time}ms", e)
                 _loginState.value = LoginState.Error(e.message ?: "Unknown error")
             }
         }
     }
 
     fun resetState() {
+        AppLogger.d(tag, "Resetting login state to Idle")
         _loginState.value = LoginState.Idle
     }
 }
+

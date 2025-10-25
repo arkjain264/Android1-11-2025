@@ -3,6 +3,7 @@ package com.example.byosync_merchant.merchant.ViewModels
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.merchant.models.Address
 import com.example.byosync_merchant.merchant.models.Merchant
 import com.example.byosync_merchant.merchant.repository.MerchantRegistrationRepository
@@ -78,14 +79,20 @@ class MerchantRegisterViewModel @Inject constructor(
         gstError.value = if (!gstNumber.value.matches(gstRegex)) "Invalid GST format" else null
     }
 
+
+    private val tag = "MerchantRegisterVM"
+
     private fun validateForm(): Boolean {
         onEmailChange(email.value)
         onPhoneChange(phoneNumber.value)
         onGstChange(gstNumber.value)
 
-        return emailError.value == null && phoneError.value == null && gstError.value == null &&
+        val valid = emailError.value == null && phoneError.value == null && gstError.value == null &&
                 merchantName.value.isNotBlank() && firstName.value.isNotBlank() && lastName.value.isNotBlank() &&
                 address1.value.isNotBlank() && city.value.isNotBlank() && state.value.isNotBlank() && pincode.value.isNotBlank()
+
+        AppLogger.d(tag, "Form validation result: $valid")
+        return valid
     }
 
     // ============================================================
@@ -93,10 +100,16 @@ class MerchantRegisterViewModel @Inject constructor(
     // ============================================================
 
     fun submitRegistration() {
-        if (!validateForm()) return
+        if (!validateForm()){
+            AppLogger.d(tag, "Registration blocked — invalid form inputs")
+            return
+        }
 
         _registerState.value = RegisterState.Loading
         viewModelScope.launch {
+            val start = System.currentTimeMillis()
+            AppLogger.api(tag, "/merchant/register", "Registration started", null)
+
             val merchant = Merchant(
                 merchantName = merchantName.value,
                 firstName = firstName.value,
@@ -115,18 +128,21 @@ class MerchantRegisterViewModel @Inject constructor(
             )
 
             val result = repository.registerMerchant(merchant)
-
             result.onSuccess { response ->
+                val time = System.currentTimeMillis() - start
                 lastRegisteredDeviceId = response.data.newDevice._id
+                AppLogger.api(tag, "/merchant/register", null, "Success: ${response.message}", time)
                 _registerState.value = RegisterState.Success("✅ Registration success: ${response.message}")
             }.onFailure { e ->
-                Log.e("REGISTER_FLOW", "Error: ${e.message}", e)
+                val time = System.currentTimeMillis() - start
+                AppLogger.e(tag, "Registration failed in ${time}ms", e)
                 _registerState.value = RegisterState.Error(e.message ?: "Network error")
             }
         }
     }
 
     fun resetRegisterState() {
+        AppLogger.d(tag, "Resetting register state to Idle")
         _registerState.value = RegisterState.Idle
     }
 }

@@ -3,6 +3,7 @@ package com.example.byosync_merchant.merchant.ViewModels
 import MerchantProfileResponse
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.merchant.repository.MerchantProfileRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,18 +26,22 @@ class MerchantProfileViewModel @Inject constructor(
 
     private val _userState = MutableStateFlow<MerchantProfileDataState>(MerchantProfileDataState.Idle)
     val userState: StateFlow<MerchantProfileDataState> get() = _userState
+    private val tag = "MerchantProfileVM"
 
-    /**
-     * Fetch merchant profile via Repository
-     */
     fun fetchUserData() {
         viewModelScope.launch {
+            val start = System.currentTimeMillis()
+            AppLogger.api(tag, "/profile/getMerchantProfile", null, "Started")
             _userState.value = MerchantProfileDataState.Loading
 
             val result = repository.getMerchantProfile()
             result.onSuccess { profile ->
+                val time = System.currentTimeMillis() - start
+                AppLogger.api(tag, "/profile/getMerchantProfile", null, "Fetched successfully", time)
                 _userState.value = MerchantProfileDataState.Success(profile)
             }.onFailure { error ->
+                val time = System.currentTimeMillis() - start
+                AppLogger.e(tag, "Failed to fetch merchant profile in ${time}ms", error)
                 _userState.value = MerchantProfileDataState.Error(error.message ?: "Unknown error")
             }
         }

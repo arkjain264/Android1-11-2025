@@ -5,6 +5,7 @@ import android.net.Uri
 import com.cloudinary.android.MediaManager
 import com.cloudinary.android.callback.ErrorInfo
 import com.cloudinary.android.callback.UploadCallback
+import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.merchant.models.*
 import com.example.byosync_merchant.merchant.retro.MerchantApiService
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -17,93 +18,97 @@ import kotlin.coroutines.resumeWithException
 class MerchantProfileUpdateRepository @Inject constructor(
     private val apiService: MerchantApiService
 ) {
+    private val tag = "ProfileUpdateRepo"
 
-    // --------------------------------------------------------------------
-    // 1️⃣ Upload Image to Cloudinary
-    // --------------------------------------------------------------------
     suspend fun uploadProfileImage(context: Context, uri: Uri): Result<String> =
         suspendCancellableCoroutine { cont ->
             try {
+                AppLogger.api(tag, "/profile/upload", "uri=$uri", "Dispatching Cloudinary upload")
                 MediaManager.get().upload(uri)
                     .option("resource_type", "image")
                     .callback(object : UploadCallback {
                         override fun onStart(requestId: String) {
-                            Timber.d("Cloudinary upload started")
+                            AppLogger.d(tag, "Cloudinary upload started ($requestId)")
                         }
 
                         override fun onProgress(requestId: String, bytes: Long, totalBytes: Long) {
                             val progress = (bytes.toDouble() / totalBytes * 100).toInt()
-                            Timber.d("Cloudinary upload progress: $progress%")
+                            AppLogger.d(tag, "Upload progress: $progress% ($requestId)")
                         }
 
                         override fun onSuccess(requestId: String, resultData: Map<*, *>) {
                             val imageUrl = resultData["secure_url"] as? String
                             if (imageUrl != null) {
-                                Timber.d("Cloudinary upload success: $imageUrl")
+                                AppLogger.api(tag, "/profile/upload", null, "Success: $imageUrl")
                                 cont.resume(Result.success(imageUrl))
                             } else {
+                                AppLogger.e(tag, "Upload succeeded but URL missing")
                                 cont.resume(Result.failure(Exception("Upload succeeded but URL missing.")))
                             }
                         }
 
                         override fun onError(requestId: String, error: ErrorInfo) {
-                            Timber.e("Cloudinary upload error: ${error.description}")
+                            AppLogger.e(tag, "Cloudinary upload error: ${error.description}")
                             cont.resume(Result.failure(Exception("Upload failed: ${error.description}")))
                         }
 
-                        override fun onReschedule(requestId: String, error: ErrorInfo) {}
-                    })
-                    .dispatch()
+                        override fun onReschedule(requestId: String, error: ErrorInfo) {
+                            AppLogger.d(tag, "Upload rescheduled ($requestId): ${error.description}")
+                        }
+                    }).dispatch()
             } catch (e: Exception) {
-                Timber.e(e, "Unexpected Cloudinary init or upload failure")
+                AppLogger.e(tag, "Unexpected Cloudinary upload failure", e)
                 cont.resume(Result.failure(e))
             }
         }
 
-    // --------------------------------------------------------------------
-    // 2️⃣ Update profile picture URL on backend
-    // --------------------------------------------------------------------
     suspend fun updateProfilePicture(imageUrl: String): Result<String> = runCatching {
+        val start = System.currentTimeMillis()
+        AppLogger.api(tag, "/profile/updatePic", "url=$imageUrl", "Started")
         val response = apiService.changeProfilePic(ChangeProfilePicRequest(profilePicUrl = imageUrl))
-        handleResponse(response, "Profile picture updated successfully!")
-    }
+        val time = System.currentTimeMillis() - start
+        handleResponse(response, "Profile picture updated successfully!").also {
+            AppLogger.api(tag, "/profile/updatePic", null, it, time)
+        }
+    }.onFailure { e -> AppLogger.e(tag, "Failed to update profile picture", e) }
 
-    // --------------------------------------------------------------------
-    // 3️⃣ Update merchant details
-    // --------------------------------------------------------------------
     suspend fun updateMerchantDetails(firstName: String, lastName: String, email: String): Result<String> = runCatching {
-        val body = ChangeMerchantDetailsRequest(firstName, lastName, email)
-        val response = apiService.changeMerchantDetails(body)
-        handleResponse(response, "Merchant details updated successfully!")
-    }
+        val start = System.currentTimeMillis()
+        AppLogger.api(tag, "/profile/updateDetails", "first=$firstName,last=$lastName,email=$email", "Started")
+        val response = apiService.changeMerchantDetails(ChangeMerchantDetailsRequest(firstName, lastName, email))
+        val time = System.currentTimeMillis() - start
+        handleResponse(response, "Merchant details updated successfully!").also {
+            AppLogger.api(tag, "/profile/updateDetails", null, it, time)
+        }
+    }.onFailure { e -> AppLogger.e(tag, "Failed to update merchant details", e) }
 
-    // --------------------------------------------------------------------
-    // 4️⃣ Send Email OTP
-    // --------------------------------------------------------------------
     suspend fun sendEmailOtp(email: String): Result<String> = runCatching {
+        val start = System.currentTimeMillis()
+        AppLogger.api(tag, "/profile/sendEmailOtp", "email=$email", "Started")
         val response = apiService.sendEmailOtp(SendEmailOtpRequest(email))
-        handleResponse(response, "OTP sent successfully!")
-    }
+        val time = System.currentTimeMillis() - start
+        handleResponse(response, "OTP sent successfully!").also {
+            AppLogger.api(tag, "/profile/sendEmailOtp", null, it, time)
+        }
+    }.onFailure { e -> AppLogger.e(tag, "Failed to send email OTP", e) }
 
-    // --------------------------------------------------------------------
-    // 5️⃣ Verify Email OTP
-    // --------------------------------------------------------------------
     suspend fun verifyEmailOtp(otp: String): Result<String> = runCatching {
+        val start = System.currentTimeMillis()
+        AppLogger.api(tag, "/profile/verifyEmailOtp", "otp=******", "Started")
         val response = apiService.verifyEmailOtp(VerifyEmailOtpRequest(otp))
-        handleResponse(response, "Email verified successfully!")
-    }
+        val time = System.currentTimeMillis() - start
+        handleResponse(response, "Email verified successfully!").also {
+            AppLogger.api(tag, "/profile/verifyEmailOtp", null, it, time)
+        }
+    }.onFailure { e -> AppLogger.e(tag, "Email OTP verification failed", e) }
 
-    // --------------------------------------------------------------------
-    // 🔧 Common response handler
-    // --------------------------------------------------------------------
     private fun handleResponse(response: Response<*>, successMessage: String): String {
         return if (response.isSuccessful && response.body() != null) {
-            response.body()?.let {
-                val message = it.javaClass.getMethod("getMessage").invoke(it) as? String
-                message ?: successMessage
-            } ?: successMessage
+            val message = response.body()?.javaClass?.getMethod("getMessage")?.invoke(response.body()) as? String
+            message ?: successMessage
         } else {
             val msg = response.errorBody()?.string() ?: "Unknown error"
+            AppLogger.e(tag, "API failure: $msg")
             throw Exception("Failed: $msg")
         }
     }

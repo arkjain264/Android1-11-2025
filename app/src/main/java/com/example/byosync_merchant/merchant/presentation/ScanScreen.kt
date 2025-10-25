@@ -9,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -17,10 +18,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.byosync_merchant.R
+import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.merchant.navigation.Screen
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -29,8 +32,15 @@ fun ScanScreen(
     navController: NavController,
     amount: Double
 ) {
+    val TAG = "ScanScreen"
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val dummyCustomer = stringResource(R.string.scan_screen_dummy_customer) // ✅ move here
+    val dummyCustomer = stringResource(R.string.scan_screen_dummy_customer)
+
+    // Lifecycle logging
+    DisposableEffect(Unit) {
+        AppLogger.screen(TAG, "ScanScreen", "Opened")
+        onDispose { AppLogger.screen(TAG, "ScanScreen", "Closed") }
+    }
 
     Box(
         modifier = Modifier
@@ -59,7 +69,10 @@ fun ScanScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
+                    IconButton(onClick = {
+                        AppLogger.i(TAG, "[NAV] Back pressed → popBackStack()")
+                        navController.popBackStack()
+                    }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.scan_screen_back_desc),
@@ -87,6 +100,7 @@ fun ScanScreen(
                     ),
                 contentAlignment = Alignment.Center
             ) {
+                AppLogger.i(TAG, "[UI] Camera preview placeholder rendered")
                 Icon(
                     painter = painterResource(id = R.drawable.ic_scan),
                     contentDescription = stringResource(R.string.scan_screen_camera_preview_desc),
@@ -120,7 +134,7 @@ fun ScanScreen(
                 fontSize = 15.sp,
                 color = Color(0xFF64748B),
                 modifier = Modifier.padding(horizontal = 40.dp),
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                textAlign = TextAlign.Center
             )
 
             Spacer(modifier = Modifier.height(28.dp))
@@ -128,8 +142,9 @@ fun ScanScreen(
             // 🔹 Complete Scan Button
             Button(
                 onClick = {
+                    AppLogger.i(TAG, "[UI] Complete Scan clicked → Navigating to PaymentSuccessScreen")
                     navController.navigate(
-                        Screen.PaymentSuccess.createRoute(amount, dummyCustomer) // ✅ safe usage
+                        Screen.PaymentSuccess.createRoute(amount, dummyCustomer)
                     )
                 },
                 modifier = Modifier

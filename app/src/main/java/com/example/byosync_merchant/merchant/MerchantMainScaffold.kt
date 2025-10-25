@@ -24,6 +24,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.merchant.ViewModels.*
 import com.example.byosync_merchant.merchant.components.MerchantBottomNavBar
 import com.example.byosync_merchant.merchant.navigation.Screen
@@ -37,16 +38,21 @@ fun MerchantMainScaffold(rootNavController: NavHostController) {
     val navBackStackEntry by innerNavController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     var backPressedTime by remember { mutableStateOf(0L) }
+    val tag = "MerchantMainScaffold"
 
-    // 🔙 BackHandler same as before
+    AppLogger.screen(tag, "MerchantMainScaffold", "Opened")
+
+    // 🔙 BackHandler
     BackHandler(enabled = true) {
         if (currentRoute != Screen.Dashboard.route) {
+            AppLogger.screen(tag, "Navigation", "Back pressed — going to Dashboard")
             innerNavController.navigate(Screen.Dashboard.route) {
                 popUpTo(0) { inclusive = true }
                 launchSingleTop = true
             }
         } else {
             if (System.currentTimeMillis() - backPressedTime < 2000) {
+                AppLogger.screen(tag, "App", "Exit confirmed via double back")
                 (context as? Activity)?.finish()
             } else {
                 Toast.makeText(context, "Press again to exit", Toast.LENGTH_SHORT).show()
@@ -60,11 +66,11 @@ fun MerchantMainScaffold(rootNavController: NavHostController) {
                     }
                 }
                 backPressedTime = System.currentTimeMillis()
+                AppLogger.d(tag, "Back pressed once at Dashboard — waiting for confirmation")
             }
         }
     }
 
-    // 🎯 BottomBar routes
     val routesWithBottomBar = listOf(
         Screen.Dashboard.route,
         Screen.Transaction.route,
@@ -73,43 +79,46 @@ fun MerchantMainScaffold(rootNavController: NavHostController) {
 
     val merchantProfileVM: MerchantProfileViewModel = hiltViewModel()
 
-    // ✅ FIX: Scaffold manages insets & paddings properly
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White),        // ✅ paints behind transparent edges
-        containerColor = Color.White,         // ✅ Scaffold background itself
+            .background(Color.White),
+        containerColor = Color.White,
         contentWindowInsets = WindowInsets.navigationBars,
         bottomBar = {
             if (currentRoute in routesWithBottomBar) {
+                AppLogger.d(tag, "BottomBar visible on $currentRoute")
                 MerchantBottomNavBar(innerNavController)
+            } else {
+                AppLogger.d(tag, "BottomBar hidden on $currentRoute")
             }
         }
-    )
-    { innerPadding ->
+    ) { innerPadding ->
         NavHost(
             navController = innerNavController,
             startDestination = Screen.Dashboard.route,
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(Screen.Dashboard.route) {
+                AppLogger.screen(tag, "DashboardScreen", "Opened")
                 val logoutViewModel: LogoutViewModel = hiltViewModel()
                 HomeScreen(
                     navController = innerNavController,
-                    rootNavController = rootNavController,     // ✅ Important
+                    rootNavController = rootNavController,
                     logoutViewModel = logoutViewModel,
                     merchantProfileViewModel = merchantProfileVM
                 )
-
             }
 
             composable(Screen.Transaction.route) {
+                AppLogger.screen(tag, "TransactionHistoryScreen", "Opened")
                 TransactionHistoryScreen(navController = rootNavController)
             }
 
             composable(Screen.Scan.route) { backStackEntry ->
                 val amountString = backStackEntry.arguments?.getString("amount") ?: "0.0"
                 val amount = amountString.toDoubleOrNull() ?: 0.0
+                AppLogger.screen(tag, "ScanScreen", "Opened with amount=$amount")
                 ScanScreen(
                     navController = innerNavController,
                     amount = amount
@@ -119,6 +128,7 @@ fun MerchantMainScaffold(rootNavController: NavHostController) {
             composable(Screen.PaymentSuccess.route) { backStackEntry ->
                 val amount = backStackEntry.arguments?.getString("amount")?.toDoubleOrNull() ?: 0.0
                 val userName = backStackEntry.arguments?.getString("userName") ?: "Customer"
+                AppLogger.screen(tag, "PaymentSuccessScreen", "Opened for $userName, amount=$amount")
                 PaymentSuccessScreen(
                     navController = innerNavController,
                     amount = amount,
@@ -127,6 +137,7 @@ fun MerchantMainScaffold(rootNavController: NavHostController) {
             }
 
             composable(Screen.Profile.route) {
+                AppLogger.screen(tag, "ProfileScreen", "Opened")
                 val merchantProfileUpdateVM: MerchantProfileUpdateViewModel = hiltViewModel()
                 ProfileScreen(
                     navController = innerNavController,
@@ -136,6 +147,7 @@ fun MerchantMainScaffold(rootNavController: NavHostController) {
             }
 
             composable(Screen.LinkedDevices.route) {
+                AppLogger.screen(tag, "LinkedDevicesScreen", "Opened")
                 val linkedDevicesVM: LinkedDevicesViewModel = hiltViewModel()
                 LinkedDevicesScreen(
                     navController = innerNavController,

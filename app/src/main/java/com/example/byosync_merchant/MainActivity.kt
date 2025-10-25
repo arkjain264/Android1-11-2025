@@ -13,26 +13,29 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.WindowCompat
 import androidx.navigation.compose.rememberNavController
+import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.ui.theme.ByoSync_MerchantTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
+
+    companion object {
+        private const val TAG = "MainActivity"
+    }
+
     @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Enable edge-to-edge display
+        AppLogger.screen(TAG, "App", "Launched")
+
         enableEdgeToEdge()
-
-        // Configure window
         WindowCompat.setDecorFitsSystemWindows(window, false)
-
-        // Configure status bar
         window.statusBarColor = Color.White.toArgb()
         window.navigationBarColor = Color.White.toArgb()
 
-        // Set status bar icons to dark (for light background)
+        // Configure system bar appearance
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             window.insetsController?.setSystemBarsAppearance(
                 WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS,
@@ -44,10 +47,8 @@ class MainActivity : AppCompatActivity() {
             )
         } else {
             @Suppress("DEPRECATION")
-            window.decorView.systemUiVisibility = (
-                    View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
-                            View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-                    )
+            window.decorView.systemUiVisibility =
+                View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         }
 
         setContent {
@@ -56,5 +57,20 @@ class MainActivity : AppCompatActivity() {
                 MainAppScaffold(rootNavController = rootNavController)
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        AppLogger.screen(TAG, "App", "Resumed")
+    }
+
+    override fun onPause() {
+        super.onPause()
+        AppLogger.screen(TAG, "App", "Paused")
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        AppLogger.screen(TAG, "App", "Destroyed")
     }
 }

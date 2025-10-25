@@ -34,6 +34,7 @@ import androidx.core.os.LocaleListCompat
 import androidx.navigation.NavController
 import coil.compose.rememberAsyncImagePainter
 import com.example.byosync_merchant.R
+import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.common.utils.LocaleManager
 import com.example.byosync_merchant.merchant.ViewModels.*
 import com.google.accompanist.swiperefresh.SwipeRefresh
@@ -47,6 +48,7 @@ fun ProfileScreen(
     merchantProfileViewModel: MerchantProfileViewModel,
     merchantProfileUpdateViewModel: MerchantProfileUpdateViewModel
 ) {
+    val TAG = "ProfileScreen"
     val userState by merchantProfileViewModel.userState.collectAsState()
     val updateState by merchantProfileUpdateViewModel.updateState.collectAsState()
     val context = LocalContext.current
@@ -58,21 +60,34 @@ fun ProfileScreen(
 
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent(),
-        onResult = { uri -> profileUri = uri }
+        onResult = { uri ->
+            AppLogger.i(TAG, "[UI] Profile photo picker opened")
+            profileUri = uri
+        }
     )
+
+    DisposableEffect(Unit) {
+        AppLogger.screen(TAG, "ProfileScreen", "Opened")
+        onDispose {
+            AppLogger.screen(TAG, "ProfileScreen", "Closed")
+        }
+    }
 
     LaunchedEffect(updateState) {
         when (val state = updateState) {
             is ProfileUpdateState.Uploading -> {
                 Toast.makeText(context, context.getString(R.string.profile_uploading_photo), Toast.LENGTH_SHORT).show()
+                AppLogger.i(TAG, "[UI] Uploading profile photo")
             }
             is ProfileUpdateState.Success -> {
                 Toast.makeText(context, state.message, Toast.LENGTH_SHORT).show()
+                AppLogger.i(TAG, "[UI] Profile update success → refreshing user data")
                 merchantProfileViewModel.fetchUserData()
                 merchantProfileUpdateViewModel.resetState()
             }
             is ProfileUpdateState.Error -> {
                 Toast.makeText(context, state.message, Toast.LENGTH_SHORT).show()
+                AppLogger.e(TAG, "[UI] Profile update error: ${state.message}")
                 merchantProfileUpdateViewModel.resetState()
             }
             else -> {}
@@ -80,8 +95,14 @@ fun ProfileScreen(
     }
 
     when (val state = userState) {
-        is MerchantProfileDataState.Loading -> LoadingScreen()
-        is MerchantProfileDataState.Error -> ErrorScreen(state.message)
+        is MerchantProfileDataState.Loading -> {
+            AppLogger.i(TAG, "[UI] LoadingScreen displayed")
+            LoadingScreen()
+        }
+        is MerchantProfileDataState.Error -> {
+            AppLogger.e(TAG, "[UI] ErrorScreen displayed: ${state.message}")
+            ErrorScreen(state.message)
+        }
         is MerchantProfileDataState.Success -> {
             val user = state.user.data
             val addressText = user.address?.let {
@@ -95,6 +116,7 @@ fun ProfileScreen(
             var isEditing by remember { mutableStateOf(false) }
 
             if (profileUri != null) {
+                AppLogger.i(TAG, "[UI] Upload triggered from profile photo picker")
                 merchantProfileUpdateViewModel.uploadProfileImageAndUpdate(context, profileUri!!)
                 profileUri = null
             }
@@ -115,20 +137,27 @@ fun ProfileScreen(
                 onLastNameChange = { lastName = it },
                 onEmailChange = { email = it },
                 onPickImage = { launcher.launch("image/*") },
-                onEditToggle = { isEditing = !isEditing },
+                onEditToggle = {
+                    isEditing = !isEditing
+                    AppLogger.i(TAG, "[UI] Edit toggled → $isEditing")
+                },
                 onSaveChanges = {
+                    AppLogger.i(TAG, "[UI] Save clicked → updating profile")
                     merchantProfileUpdateViewModel.updateMerchantDetails(firstName, lastName, email)
                     isEditing = false
                 },
                 onCancelEdit = {
+                    AppLogger.i(TAG, "[UI] Edit canceled → reverting fields")
                     firstName = user.firstName
                     lastName = user.lastName
                     email = user.email
                     isEditing = false
                 },
                 onSendOtp = {
+                    AppLogger.i(TAG, "[UI] Send OTP clicked for email=$email")
                     merchantProfileUpdateViewModel.sendEmailOtp(email)
                     showOtpDialog = true
+                    AppLogger.i(TAG, "[UI] OTP dialog opened")
                 },
                 isUploading = isUploading
             )
@@ -138,17 +167,22 @@ fun ProfileScreen(
                     otpInput = otpInput,
                     onOtpChange = { otpInput = it },
                     onVerifyClick = {
+                        AppLogger.i(TAG, "[UI] Verifying OTP via ViewModel")
                         merchantProfileUpdateViewModel.verifyEmailOtp(otpInput)
                         showOtpDialog = false
                         emailVerified = true
                     },
-                    onDismiss = { showOtpDialog = false }
+                    onDismiss = {
+                        AppLogger.i(TAG, "[UI] OTP dialog dismissed")
+                        showOtpDialog = false
+                    }
                 )
             }
         }
         else -> {}
     }
 }
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -174,20 +208,30 @@ private fun ProfileContent(
     onSendOtp: () -> Unit,
     isUploading: Boolean
 ) {
+    val TAG = "ProfileContent"
     val scope = rememberCoroutineScope()
     var isRefreshing by remember { mutableStateOf(false) }
     val refreshState = rememberSwipeRefreshState(isRefreshing)
     val skyBlue = Color(0xFF60A5FA)
     val deepSkyBlue = Color(0xFF3B82F6)
 
+    DisposableEffect(Unit) {
+        AppLogger.screen(TAG, "ProfileContent", "Opened")
+        onDispose {
+            AppLogger.screen(TAG, "ProfileContent", "Closed")
+        }
+    }
+
     SwipeRefresh(
         state = refreshState,
         onRefresh = {
+            AppLogger.i(TAG, "[UI] Pull-to-refresh triggered")
             isRefreshing = true
             scope.launch {
                 merchantProfileViewModel.fetchUserData()
                 delay(1000)
                 isRefreshing = false
+                AppLogger.i(TAG, "[UI] Refresh completed")
             }
         },
         modifier = Modifier.fillMaxSize()
@@ -223,7 +267,10 @@ private fun ProfileContent(
                             modifier = Modifier.weight(1f)
                         )
                         IconButton(
-                            onClick = onEditToggle,
+                            onClick = {
+                                AppLogger.i(TAG, "[UI] Edit button pressed → calling onEditToggle()")
+                                onEditToggle()
+                            },
                             modifier = Modifier
                                 .size(40.dp)
                                 .background(Color(0xFFEFF6FF), RoundedCornerShape(10.dp))
@@ -258,7 +305,10 @@ private fun ProfileContent(
                             modifier = Modifier.fillMaxWidth().padding(top = 20.dp)
                         ) {
                             OutlinedButton(
-                                onClick = onCancelEdit,
+                                onClick = {
+                                    AppLogger.i(TAG, "[UI] Cancel clicked → reverting changes")
+                                    onCancelEdit()
+                                },
                                 modifier = Modifier.weight(1f).height(48.dp),
                                 shape = RoundedCornerShape(12.dp),
                                 colors = ButtonDefaults.outlinedButtonColors(contentColor = skyBlue)
@@ -267,7 +317,10 @@ private fun ProfileContent(
                             }
 
                             Button(
-                                onClick = onSaveChanges,
+                                onClick = {
+                                    AppLogger.i(TAG, "[UI] Save clicked → updating profile")
+                                    onSaveChanges()
+                                },
                                 modifier = Modifier.weight(1f).height(48.dp),
                                 shape = RoundedCornerShape(12.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = skyBlue)
@@ -280,7 +333,10 @@ private fun ProfileContent(
                     if (!emailVerified) {
                         Spacer(Modifier.height(16.dp))
                         Button(
-                            onClick = onSendOtp,
+                            onClick = {
+                                AppLogger.i(TAG, "[UI] Verify email clicked → launching OTP send flow")
+                                onSendOtp()
+                            },
                             modifier = Modifier.fillMaxWidth().height(48.dp),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFBBF24))
@@ -350,6 +406,7 @@ private fun ModernTextField(
 
 @Composable
 private fun HeaderSection(navController: NavController) {
+    val TAG = "HeaderSection"
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -382,16 +439,15 @@ private fun HeaderSection(navController: NavController) {
             horizontalArrangement = Arrangement.SpaceBetween,
             modifier = Modifier.fillMaxWidth()
         ) {
-            // 🔙 Back button
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(
-                    onClick = { navController.popBackStack() },
+                    onClick = {
+                        AppLogger.i(TAG, "[NAV] Back pressed → popBackStack()")
+                        navController.popBackStack()
+                    },
                     modifier = Modifier
                         .size(40.dp)
-                        .background(
-                            Color.White.copy(alpha = 0.3f),
-                            shape = RoundedCornerShape(10.dp)
-                        )
+                        .background(Color.White.copy(alpha = 0.3f), RoundedCornerShape(10.dp))
                 ) {
                     Icon(
                         Icons.Default.ArrowBack,
@@ -409,8 +465,10 @@ private fun HeaderSection(navController: NavController) {
                 )
             }
 
-            // 🌐 Language Button
-            IconButton(onClick = { showLangDialog = true }) {
+            IconButton(onClick = {
+                AppLogger.i(TAG, "[UI] Language dialog opened")
+                showLangDialog = true
+            }) {
                 Icon(
                     imageVector = Icons.Default.Language,
                     contentDescription = stringResource(R.string.language_button_description),
@@ -420,10 +478,12 @@ private fun HeaderSection(navController: NavController) {
         }
     }
 
-    // 🌐 Language Selection Dialog
     if (showLangDialog) {
         AlertDialog(
-            onDismissRequest = { showLangDialog = false },
+            onDismissRequest = {
+                AppLogger.i(TAG, "[UI] Language dialog dismissed")
+                showLangDialog = false
+            },
             title = { Text(stringResource(R.string.language_dialog_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -433,11 +493,10 @@ private fun HeaderSection(navController: NavController) {
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable {
+                                    AppLogger.i(TAG, "[UI] Language selected: $name ($code)")
                                     scope.launch {
                                         LocaleManager.saveLanguage(context, code)
-                                        AppCompatDelegate.setApplicationLocales(
-                                            LocaleListCompat.forLanguageTags(code)
-                                        )
+                                        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(code))
                                     }
                                     showLangDialog = false
                                 }
@@ -448,7 +507,10 @@ private fun HeaderSection(navController: NavController) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showLangDialog = false }) {
+                TextButton(onClick = {
+                    AppLogger.i(TAG, "[UI] Language dialog closed manually")
+                    showLangDialog = false
+                }) {
                     Text(stringResource(R.string.language_dialog_close))
                 }
             }
@@ -456,13 +518,13 @@ private fun HeaderSection(navController: NavController) {
     }
 }
 
-
 @Composable
 private fun ProfilePhotoSection(
     profilePicUrl: String?,
     onPickImage: () -> Unit,
     isUploading: Boolean
 ) {
+    val TAG = "ProfilePhotoSection"
     val skyBlue = Color(0xFF60A5FA)
     val lightSkyBlue = Color(0xFF93C5FD)
 
@@ -475,19 +537,14 @@ private fun ProfilePhotoSection(
                 modifier = Modifier
                     .size(130.dp)
                     .background(
-                        brush = Brush.linearGradient(
-                            colors = listOf(lightSkyBlue, skyBlue)
-                        ),
+                        brush = Brush.linearGradient(colors = listOf(lightSkyBlue, skyBlue)),
                         shape = CircleShape
                     )
                     .padding(4.dp),
                 contentAlignment = Alignment.Center
             ) {
-                val painter = rememberAsyncImagePainter(
-                    model = profilePicUrl ?: R.drawable.byosync_logo
-                )
+                val painter = rememberAsyncImagePainter(model = profilePicUrl ?: R.drawable.byosync_logo)
 
-                // Image container
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -502,50 +559,123 @@ private fun ProfilePhotoSection(
                         contentScale = ContentScale.Crop
                     )
 
-                    // Upload overlay
                     if (isUploading) {
                         Box(
-                            modifier = Modifier
-                                .matchParentSize()
-                                .background(Color.Black.copy(alpha = 0.4f)),
+                            modifier = Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.4f)),
                             contentAlignment = Alignment.Center
                         ) {
-                            CircularProgressIndicator(
-                                color = Color.White,
-                                strokeWidth = 3.dp
-                            )
+                            CircularProgressIndicator(color = Color.White, strokeWidth = 3.dp)
                         }
                     }
                 }
             }
 
-            // Edit button
             IconButton(
-                onClick = { if (!isUploading) onPickImage() }, // disable during upload
+                onClick = {
+                    if (!isUploading) {
+                        AppLogger.i(TAG, "[UI] Edit (image picker) clicked")
+                        onPickImage()
+                    } else {
+                        AppLogger.i(TAG, "[UI] Edit disabled during upload")
+                    }
+                },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .offset(x = (-4).dp, y = (-4).dp)
                     .size(42.dp)
-                    .shadow(
-                        elevation = 8.dp,
-                        shape = CircleShape,
-                        spotColor = skyBlue.copy(alpha = 0.3f)
-                    )
-                    .background(
-                        if (isUploading) Color.Gray else skyBlue,
-                        CircleShape
-                    ),
+                    .shadow(8.dp, CircleShape)
+                    .background(if (isUploading) Color.Gray else skyBlue, CircleShape),
                 enabled = !isUploading
             ) {
-                Icon(
-                    Icons.Default.Edit,
-                    contentDescription = "Edit",
-                    tint = Color.White,
-                    modifier = Modifier.size(20.dp)
-                )
+                Icon(Icons.Default.Edit, contentDescription = "Edit", tint = Color.White, modifier = Modifier.size(20.dp))
             }
         }
     }
+}
+
+@Composable
+private fun OtpDialog(
+    otpInput: String,
+    onOtpChange: (String) -> Unit,
+    onVerifyClick: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val TAG = "OtpDialog"
+    val skyBlue = Color(0xFF60A5FA)
+
+    AppLogger.i(TAG, "[UI] OTP dialog opened")
+
+    AlertDialog(
+        onDismissRequest = {
+            AppLogger.i(TAG, "[UI] OTP dialog dismissed")
+            onDismiss()
+        },
+        shape = RoundedCornerShape(20.dp),
+        containerColor = Color.White,
+        title = {
+            Text(
+                text = stringResource(R.string.profile_verify_email_title),
+                fontWeight = FontWeight.Bold,
+                fontSize = 20.sp,
+                color = skyBlue
+            )
+        },
+        text = {
+            Column {
+                Text(
+                    text = stringResource(R.string.profile_otp_instruction),
+                    color = Color(0xFF6B7280),
+                    fontSize = 14.sp
+                )
+                Spacer(Modifier.height(16.dp))
+                OutlinedTextField(
+                    value = otpInput,
+                    onValueChange = {
+                        onOtpChange(it)
+                        AppLogger.i(TAG, "[UI] OTP input changed")
+                    },
+                    label = { Text(stringResource(R.string.profile_otp_label)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = skyBlue,
+                        focusedLabelColor = skyBlue,
+                        cursorColor = skyBlue,
+                        focusedContainerColor = Color(0xFFF0F9FF)
+                    )
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    AppLogger.i(TAG, "[UI] Verify button clicked → invoking ViewModel verifyEmailOtp()")
+                    onVerifyClick()
+                },
+                shape = RoundedCornerShape(10.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = skyBlue),
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.profile_verify_button),
+                    color = Color.White,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = {
+                AppLogger.i(TAG, "[UI] Cancel button clicked → closing OTP dialog")
+                onDismiss()
+            }) {
+                Text(
+                    text = stringResource(R.string.profile_cancel_button),
+                    color = Color(0xFF6B7280),
+                    fontWeight = FontWeight.Medium
+                )
+            }
+        }
+    )
 }
 
 @Composable
@@ -670,76 +800,4 @@ private fun ErrorScreen(message: String) {
     }
 }
 
-@Composable
-private fun OtpDialog(
-    otpInput: String,
-    onOtpChange: (String) -> Unit,
-    onVerifyClick: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    val skyBlue = Color(0xFF60A5FA)
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(20.dp),
-        containerColor = Color.White,
-        title = {
-            Text(
-                text = stringResource(R.string.profile_verify_email_title),
-                fontWeight = FontWeight.Bold,
-                fontSize = 20.sp,
-                color = skyBlue
-            )
-        },
-        text = {
-            Column {
-                Text(
-                    text = stringResource(R.string.profile_otp_instruction),
-                    color = Color(0xFF6B7280),
-                    fontSize = 14.sp
-                )
-                Spacer(Modifier.height(16.dp))
-                OutlinedTextField(
-                    value = otpInput,
-                    onValueChange = onOtpChange,
-                    label = { Text(stringResource(R.string.profile_otp_label)) },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = skyBlue,
-                        focusedLabelColor = skyBlue,
-                        cursorColor = skyBlue,
-                        focusedContainerColor = Color(0xFFF0F9FF)
-                    )
-                )
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = onVerifyClick,
-                shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = skyBlue
-                ),
-                elevation = ButtonDefaults.buttonElevation(
-                    defaultElevation = 0.dp
-                )
-            ) {
-                Text(
-                    text = stringResource(R.string.profile_verify_button),
-                    color = Color.White,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(
-                    text = stringResource(R.string.profile_cancel_button),
-                    color = Color(0xFF6B7280),
-                    fontWeight = FontWeight.Medium
-                )
-            }
-        }
-    )
-}
