@@ -26,7 +26,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.common.ViewModel.LinkedDevicesViewModel
 import com.example.byosync_merchant.common.ViewModel.ProfileUpdateViewModel
-import com.example.byosync_merchant.merchant.ViewModels.LogoutViewModel
+import com.example.byosync_merchant.common.ViewModel.LogoutViewModel
 import com.example.byosync_merchant.common.presentation.LinkedDevicesScreen
 import com.example.byosync_merchant.user.components.UserBottomNavBar
 import com.example.byosync_merchant.user.navigation.Screen_User

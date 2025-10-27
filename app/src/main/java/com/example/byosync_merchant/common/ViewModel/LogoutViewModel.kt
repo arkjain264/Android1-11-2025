@@ -1,10 +1,10 @@
-package com.example.byosync_merchant.merchant.ViewModels
+package com.example.byosync_merchant.common.ViewModel
 
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.byosync_merchant.common.logging.AppLogger
-import com.example.byosync_merchant.merchant.repository.LogoutRepository
+import com.example.byosync_merchant.common.repository.LogoutRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow

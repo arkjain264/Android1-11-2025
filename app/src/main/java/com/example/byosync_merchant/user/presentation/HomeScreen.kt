@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.example.byosync_merchant.common.logging.AppLogger
-import com.example.byosync_merchant.merchant.ViewModels.LogoutViewModel
+import com.example.byosync_merchant.common.ViewModel.LogoutViewModel
 import com.example.byosync_merchant.merchant.presentation.DrawerMenuItem
 import com.example.byosync_merchant.user.navigation.Screen_User
 import com.example.byosync_merchant.user.viewmodels.UserProfileDataState
