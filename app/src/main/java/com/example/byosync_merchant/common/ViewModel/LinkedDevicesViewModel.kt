@@ -1,10 +1,10 @@
-package com.example.byosync_merchant.merchant.ViewModels
+package com.example.byosync_merchant.common.ViewModel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.byosync_merchant.common.logging.AppLogger
-import com.example.byosync_merchant.merchant.models.DeviceItem
-import com.example.byosync_merchant.merchant.repository.LinkedDevicesRepository
+import com.example.byosync_merchant.common.repository.LinkedDevicesRepository
+import com.example.byosync_merchant.common.models.DeviceItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

@@ -116,7 +116,6 @@ class MerchantRegisterViewModel @Inject constructor(
                 lastName = lastName.value,
                 email = email.value,
                 phoneNumber = phoneNumber.value,
-                isMerchant = true,
                 gstNumber = gstNumber.value,
                 address = Address(
                     address1 = address1.value,

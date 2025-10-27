@@ -1,4 +1,4 @@
-package com.example.byosync_merchant.merchant.models
+package com.example.byosync_merchant.common.models
 
 
 data class LoginRequest(

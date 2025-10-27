@@ -1,65 +1,63 @@
 package com.example.byosync_merchant.merchant.repository
 
-import android.util.Log
 import com.example.byosync_merchant.common.logging.AppLogger
-import com.example.byosync_merchant.merchant.models.Address
 import com.example.byosync_merchant.merchant.models.Merchant
 import com.example.byosync_merchant.merchant.models.MerchantRegisterResponse
 import com.example.byosync_merchant.merchant.retro.MerchantApiService
-import com.example.byosync_merchant.merchant.utility.AppConfig
 import com.example.byosync_merchant.merchant.utility.HmacUtils
-import com.example.byosync_merchant.merchant.utility.SecurityUtils
 import com.google.gson.Gson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import retrofit2.Response
 import javax.inject.Inject
 
-
 class MerchantRegistrationRepository @Inject constructor(
-    private val api: MerchantApiService
+    private val apiService: MerchantApiService
 ) {
+    private val gson = Gson()
     private val tag = "MerchantRegisterRepo"
 
+    /**
+     * Registers a new merchant securely using HMAC headers.
+     */
     suspend fun registerMerchant(merchant: Merchant): Result<MerchantRegisterResponse> {
-        val start = System.currentTimeMillis()
-        AppLogger.api(tag, "/merchant/register", "Started registration", "Preparing payload")
+        val startTime = System.currentTimeMillis()
+        AppLogger.api(tag, "/api/v1/users/merchant-register", "Started merchant registration", null)
+
         return withContext(Dispatchers.IO) {
             try {
-                val encryptedMerchant = if (AppConfig.ENCRYPTION_ENABLED) {
-                    AppLogger.i(tag, "Encrypting merchant data before registration")
-                    SecurityUtils.encryptFields(merchant)
-                } else {
-                    val type = object : com.google.gson.reflect.TypeToken<Map<String, Any?>>() {}.type
-                    Gson().fromJson(Gson().toJson(merchant), type)
-                }
+                // 1️⃣ Convert Merchant object → JSON
+                val jsonBody = gson.toJson(merchant)
+                val bodyJson = gson.toJsonTree(merchant).asJsonObject
 
-                val jsonEncryptedBody = Gson().toJsonTree(encryptedMerchant).asJsonObject
-                val headers = HmacUtils.generateHeaders(Gson().toJson(encryptedMerchant))
-                AppLogger.api(tag, "/merchant/register", null, "Sending request to backend")
+                // 2️⃣ Generate HMAC-secured headers
+                val headers = HmacUtils.generateHeaders(jsonBody)
 
-                val response = api.createMerchant(jsonEncryptedBody, headers)
-                val time = System.currentTimeMillis() - start
+                // 3️⃣ Send POST request
+                val response: Response<MerchantRegisterResponse> =
+                    apiService.createMerchant(bodyJson, headers)
+
+                val elapsed = System.currentTimeMillis() - startTime
+
+                // 4️⃣ Handle response
                 if (response.isSuccessful && response.body() != null) {
-                    var responseBody = response.body()!!
-                    if (AppConfig.ENCRYPTION_ENABLED) {
-                        try {
-                            val decryptedMap = SecurityUtils.decryptFields(responseBody)
-                            val json = Gson().toJson(decryptedMap)
-                            responseBody = Gson().fromJson(json, MerchantRegisterResponse::class.java)
-                            AppLogger.i(tag, "Decrypted registration response successfully")
-                        } catch (e: Exception) {
-                            AppLogger.e(tag, "Failed to decrypt registration response", e)
-                        }
-                    }
-                    AppLogger.api(tag, "/merchant/register", null, "Success", time)
-                    Result.success(responseBody)
+                    val body = response.body()!!
+                    AppLogger.api(
+                        tag,
+                        "/api/v1/users/merchant-register",
+                        null,
+                        "✅ Registration successful: ${body.message}",
+                        elapsed
+                    )
+                    Result.success(body)
                 } else {
-                    val error = response.errorBody()?.string() ?: "Unknown registration error"
-                    AppLogger.e(tag, "Registration failed: $error")
-                    Result.failure(Exception(error))
+                    val errorMsg = response.errorBody()?.string() ?: "Unknown error"
+                    AppLogger.e(tag, "❌ Registration failed: $errorMsg")
+                    Result.failure(Exception(errorMsg))
                 }
+
             } catch (e: Exception) {
-                AppLogger.e(tag, "Registration exception", e)
+                AppLogger.e(tag, "💥 Exception during registration", e)
                 Result.failure(e)
             }
         }

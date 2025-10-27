@@ -23,38 +23,39 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.byosync_merchant.user.AppLogging
+import com.example.byosync_merchant.common.logging.AppLogger
+import com.example.byosync_merchant.common.ViewModel.LinkedDevicesViewModel
+import com.example.byosync_merchant.common.ViewModel.ProfileUpdateViewModel
+import com.example.byosync_merchant.merchant.ViewModels.LogoutViewModel
+import com.example.byosync_merchant.common.presentation.LinkedDevicesScreen
 import com.example.byosync_merchant.user.components.UserBottomNavBar
-import com.example.byosync_merchant.user.viewmodels.*
-import com.example.byosyncuser.navigation.Screen_User
+import com.example.byosync_merchant.user.navigation.Screen_User
+import com.example.byosync_merchant.user.viewmodels.UserProfileViewModel
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun UserMainScaffold(rootNavController: NavHostController) {
-    val TAG = "UserMainScaffold"
     val innerNavController = rememberNavController()
     val context = LocalContext.current
     val navBackStackEntry by innerNavController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     var backPressedTime by remember { mutableStateOf(0L) }
+    val tag = "UserMainScaffold"
 
-    AppLogging.d(TAG, "✅ UserMainScaffold initialized.")
-    AppLogging.d(TAG, "Current route: $currentRoute")
+    AppLogger.screen(tag, "UserMainScaffold", "Opened")
 
-    /** 🔙 Handle back presses — double tap to exit */
+    // 🔙 Handle back presses with double-tap exit
     BackHandler(enabled = true) {
-        AppLogging.d(TAG, "Back pressed at route: $currentRoute")
-
-        if (currentRoute != Screen_User.HomeScreen.route) {
-            AppLogging.d(TAG, "Navigating back to HomeScreen.")
-            innerNavController.navigate(Screen_User.HomeScreen.route) {
+        if (currentRoute != Screen_User.Home.route) {
+            AppLogger.screen(tag, "Navigation", "Back pressed — going to HomeScreen")
+            innerNavController.navigate(Screen_User.Home.route) {
                 popUpTo(0) { inclusive = true }
                 launchSingleTop = true
             }
         } else {
-            val currentTime = System.currentTimeMillis()
-            if (currentTime - backPressedTime < 2000) {
-                AppLogging.d(TAG, "Exiting app on double press.")
+            val now = System.currentTimeMillis()
+            if (now - backPressedTime < 2000) {
+                AppLogger.screen(tag, "App", "Exit confirmed via double back")
                 (context as? Activity)?.finish()
             } else {
                 Toast.makeText(context, "Press again to exit", Toast.LENGTH_SHORT).show()
@@ -67,20 +68,20 @@ fun UserMainScaffold(rootNavController: NavHostController) {
                         it.vibrate(50)
                     }
                 }
-                AppLogging.d(TAG, "Prompted double press exit.")
-                backPressedTime = currentTime
+                backPressedTime = now
+                AppLogger.d(tag, "Back pressed once at Home — waiting for confirmation")
             }
         }
     }
 
-    /** 🎯 Routes with bottom bar visible */
+    // 🧭 Routes where BottomNavBar is visible
     val routesWithBottomBar = listOf(
-        Screen_User.HomeScreen.route,
+        Screen_User.Home.route,
         Screen_User.Transaction.route,
-        Screen_User.Profile.route
+        Screen_User.Scan.route // include Scan so bottom bar shows
     )
 
-    /** ✅ Scaffold (identical to Merchant) */
+    // ✅ Scaffold setup
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
@@ -89,39 +90,73 @@ fun UserMainScaffold(rootNavController: NavHostController) {
         contentWindowInsets = WindowInsets.navigationBars,
         bottomBar = {
             if (currentRoute in routesWithBottomBar) {
-                AppLogging.d(TAG, "Displaying BottomNavBar for route: $currentRoute")
+                AppLogger.d(tag, "BottomBar visible on $currentRoute")
                 UserBottomNavBar(innerNavController)
             } else {
-                AppLogging.d(TAG, "BottomNavBar hidden for route: $currentRoute")
+                AppLogger.d(tag, "BottomBar hidden on $currentRoute")
             }
         }
     ) { innerPadding ->
+        val userProfileViewModel: UserProfileViewModel = hiltViewModel()
 
-        /** 🧭 Nested Navigation for user area */
+
+        // 🧩 Nested navigation (user inner graph)
         NavHost(
             navController = innerNavController,
-            startDestination = Screen_User.HomeScreen.route,
+            startDestination = Screen_User.Home.route,
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable(Screen_User.HomeScreen.route) {
-                AppLogging.d(TAG, "➡️ Entered HomeScreen")
-                HomeScreen(navController = innerNavController)
+
+
+            // 🏠 Home
+            composable(Screen_User.Home.route) {
+                AppLogger.screen(tag, "HomeScreen", "Opened")
+                val logoutViewModel: LogoutViewModel = hiltViewModel()
+                HomeScreen(
+                    navController = innerNavController,
+                    rootNavController = rootNavController,
+                    logoutViewModel = logoutViewModel,
+                    userProfileViewModel = userProfileViewModel
+                )
             }
 
+            // 📸 Scan (CameraX)
+            composable(Screen_User.Scan.route) {
+                AppLogger.screen(tag, "ScanScreen", "Opened")
+                ScanScreen(navController = innerNavController)
+            }
+
+            // 💳 Transactions
             composable(Screen_User.Transaction.route) {
-                AppLogging.d(TAG, "➡️ Entered TransactionScreen")
+                AppLogger.screen(tag, "TransactionHistoryScreen", "Opened")
                 TransactionHistoryScreen(navController = innerNavController)
             }
 
+            // 👤 Profile
             composable(Screen_User.Profile.route) {
-                AppLogging.d(TAG, "➡️ Entered ProfileScreen")
-                val profileVM: ProfileViewModel = hiltViewModel()
-                ProfileScreen(
+                val tag = "ProfileScreen"
+                AppLogger.screen(tag, "ProfileScreen", "Opened")
+
+                val userProfileUpdateViewModel: ProfileUpdateViewModel = hiltViewModel()
+
+
+                UserProfileScreen(
                     navController = innerNavController,
-                    viewModel = profileVM
+                    userProfileViewModel = userProfileViewModel,
+                    userProfileUpdateViewModel = userProfileUpdateViewModel
+                )
+            }
+
+
+            // 🔗 Linked Devices
+            composable(Screen_User.LinkedDevices.route) {
+                AppLogger.screen(tag, "LinkedDevicesScreen", "Opened")
+                val linkedDevicesVM: LinkedDevicesViewModel = hiltViewModel()
+                LinkedDevicesScreen(
+                    navController = innerNavController,
+                    viewModel = linkedDevicesVM
                 )
             }
         }
-
     }
 }

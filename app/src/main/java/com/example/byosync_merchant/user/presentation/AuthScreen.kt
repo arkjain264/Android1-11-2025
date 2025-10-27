@@ -1,328 +1,360 @@
 package com.example.byosync_merchant.user.presentation
 
-import androidx.compose.animation.AnimatedVisibility
+import android.widget.Toast
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavController
-import com.example.byosync_merchant.user.viewmodels.PhoneViewModel
-import com.example.byosyncuser.navigation.Screen_User
-import kotlinx.coroutines.launch
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.byosync_merchant.R
+import com.example.byosync_merchant.common.ViewModel.PhoneOtpViewModel
+import com.example.byosync_merchant.common.logging.AppLogger
+import com.example.byosync_merchant.common.ViewModel.LoginViewModel
+import com.example.byosync_merchant.merchant.presentation.AuthChoiceSection
+import com.example.byosync_merchant.merchant.presentation.LoginSection
+import com.example.byosync_merchant.merchant.presentation.OtpScreen
+import com.example.byosync_merchant.merchant.presentation.SimpleTextField
+import com.example.byosync_merchant.user.viewmodels.UserRegisterViewModel
 
+/**
+ * USER AuthScreen (separate from Merchant AuthScreen)
+ * Reuses Merchant sub-composables but uses UserRegisterViewModel in the register flow.
+ */
 @Composable
-fun AuthScreen(navController: NavController, phoneViewModel: PhoneViewModel) {
-    var mobileNumber by remember { mutableStateOf("") }
-    var otpCode by remember { mutableStateOf("") }
-    val scaleAnim = remember { Animatable(1f) }
-    val scope = rememberCoroutineScope()
+fun AuthScreen(
+    phoneOtpViewModel: PhoneOtpViewModel,
+    userRegisterViewModel: UserRegisterViewModel,
+    loginViewModel: LoginViewModel,
+    onRegisterSuccess: () -> Unit,
+    onLoginSuccess: () -> Unit
+) {
+    val TAG = "AuthScreen_User"
+    var showLogin by remember { mutableStateOf(false) }
+    var showRegister by remember { mutableStateOf(false) }
 
-    // 👇 New state: Whether user selected Login or Register
-    var showAuthOptions by remember { mutableStateOf(true) }
-    var isRegisterFlow by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { AppLogger.screen(TAG, "AuthScreen_User", "Opened") }
+    DisposableEffect(Unit) { onDispose { AppLogger.screen(TAG, "AuthScreen_User", "Closed") } }
 
-    val isLoading by phoneViewModel.isLoading.collectAsState()
-    val otpSent by phoneViewModel.otpSent.collectAsState()
-    val otpVerified by phoneViewModel.otpVerified.collectAsState()
-    val errorMessage by phoneViewModel.errorMessage.collectAsState()
-    val serverMessage by phoneViewModel.serverMessage.collectAsState()
+    val primaryBlue = Color(0xFF4B548D)
 
-    // Navigate to Register screen when OTP verified
-    LaunchedEffect(otpVerified) {
-        if (otpVerified && isRegisterFlow) {
-            val fullNumber = "+91$mobileNumber"
-            navController.navigate(Screen_User.Registration.createRoute(fullNumber)) {
-                popUpTo(Screen_User.Auth.route) { inclusive = true }
-                launchSingleTop = true
-            }
-            phoneViewModel.resetOtpState() // prevent re-trigger
-        }
-    }
-
-
-
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.White)
-            .padding(horizontal = 24.dp, vertical = 40.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(horizontal = 5.dp)
     ) {
-        // Header
-        Text(
-            text = "Welcome to ByoSync",
-            style = MaterialTheme.typography.headlineSmall.copy(
-                fontSize = 22.sp,
-                fontWeight = FontWeight.SemiBold
-            ),
-            color = Color.Black
-        )
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        // ✅ Login/Register selection
-        if (showAuthOptions) {
-            Text(
-                text = "Select an option to continue",
-                color = Color.Gray,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Medium
-            )
-
-            Spacer(modifier = Modifier.height(30.dp))
-
-            Button(
-                onClick = {
-                    showAuthOptions = false
-                    isRegisterFlow = true
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7D6AFD)),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text("Register", color = Color.White, fontWeight = FontWeight.SemiBold)
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            OutlinedButton(
-                onClick = {
-                    showAuthOptions = false
-                    isRegisterFlow = false
-                    navController.navigate("login") // Future: add LoginScreen
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF7D6AFD))
-            ) {
-                Text("Login", fontWeight = FontWeight.SemiBold)
-            }
-        }
-
-        AnimatedVisibility(
-            visible = !showAuthOptions && isRegisterFlow,
-            enter = fadeIn(tween(400)),
-            exit = fadeOut(tween(400))
+        Column(
+            modifier = Modifier
+                .fillMaxSize(),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Column(horizontalAlignment = Alignment.Start) {
-                Spacer(modifier = Modifier.height(20.dp))
-                Text(
-                    "Verify your phone number",
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
-                )
-                Spacer(modifier = Modifier.height(10.dp))
-                Text(
-                    "Enter your number to receive an OTP",
-                    fontSize = 14.sp,
-                    color = Color.Gray
-                )
-                Spacer(modifier = Modifier.height(24.dp))
-
-                MobileNumberField(
-                    value = mobileNumber,
-                    onValueChange = { if (it.length <= 10) mobileNumber = it }
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                if (!otpSent) {
-                    Button(
-                        onClick = { phoneViewModel.sendOtp(mobileNumber) },
-                        enabled = mobileNumber.length == 10 && !isLoading,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(50.dp),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text(if (isLoading) "Sending..." else "Send OTP")
-                    }
-                }
-
-                AnimatedVisibility(
-                    visible = otpSent,
-                    enter = fadeIn(tween(400)),
-                    exit = fadeOut(tween(400))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color.White, RoundedCornerShape(14.dp))
+                    .padding(28.dp)
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Column {
-                        Spacer(modifier = Modifier.height(24.dp))
-                        Text("Enter OTP", fontSize = 14.sp, color = Color.Gray)
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        OtpInputSection(
-                            otpCode = otpCode,
-                            onOtpChange = { if (it.length <= 6) otpCode = it },
-                            onSubmit = {
-                                scope.launch {
-                                    scaleAnim.animateTo(0.9f, tween(100))
-                                    scaleAnim.animateTo(1f, tween(100))
-                                }
-                                if (otpCode.length == 6) {
-                                    phoneViewModel.verifyOtp(mobileNumber, otpCode)
-                                }
-                            },
-                            scaleAnim = scaleAnim.value
-                        )
-
-                        Spacer(modifier = Modifier.height(12.dp))
-                        TextButton(onClick = { phoneViewModel.sendOtp(mobileNumber) }) {
+                    // Header (simple welcome like Merchant)
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = !showLogin && !showRegister,
+                        enter = fadeIn(animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy)) +
+                                scaleIn(initialScale = 0.9f, animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy))
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.padding(bottom = 32.dp)
+                        ) {
                             Text(
-                                "Resend Code",
-                                color = Color(0xFF7D6AFD),
-                                textDecoration = TextDecoration.Underline
+                                text = stringResource(id = R.string.user_auth_welcome_to),
+                                color = Color(0xFF6B7280),
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    letterSpacing = 1.5.sp,
+                                    fontWeight = FontWeight.Normal
+                                )
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = stringResource(id = R.string.user_auth_app_name),
+                                style = MaterialTheme.typography.displayLarge.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    color = primaryBlue
+                                )
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Box(
+                                modifier = Modifier
+                                    .width(60.dp)
+                                    .height(3.dp)
+                                    .background(primaryBlue, RoundedCornerShape(2.dp))
                             )
                         }
                     }
-                }
 
-                // Feedback messages
-                if (errorMessage != null) {
-                    Text(
-                        text = errorMessage ?: "",
-                        color = Color.Red,
-                        fontSize = 13.sp,
-                        modifier = Modifier.padding(top = 8.dp)
-                    )
-                } else if (serverMessage != null) {
-                    Text(
-                        text = serverMessage ?: "",
-                        color = Color(0xFF4CAF50),
-                        fontSize = 13.sp,
-                        modifier = Modifier.padding(top = 8.dp)
-                    )
+                    // Choice (reuse Merchant)
+                    androidx.compose.animation.AnimatedVisibility(visible = !showLogin && !showRegister) {
+                        AuthChoiceSection(
+                            onLoginClick = {
+                                AppLogger.i(TAG, "[UI] Button clicked: Login")
+                                showLogin = true
+                            },
+                            onRegisterClick = {
+                                AppLogger.i(TAG, "[UI] Button clicked: Register")
+                                showRegister = true
+                            }
+                        )
+                    }
+
+                    // Login (reuse Merchant)
+                    androidx.compose.animation.AnimatedVisibility(visible = showLogin) {
+                        LoginSection(
+                            onBack = {
+                                AppLogger.i(TAG, "[UI] Back clicked in LoginSection")
+                                showLogin = false
+                            },
+                            onLoginSuccess = {
+                                AppLogger.i(TAG, "[NAV] Login success → Home")
+                                onLoginSuccess()
+                            },
+                            loginViewModel = loginViewModel
+                        )
+                    }
+
+                    // Register (USER flow below)
+                    androidx.compose.animation.AnimatedVisibility(visible = showRegister) {
+                        RegisterFlow_User(
+                            onBack = {
+                                AppLogger.i(TAG, "[UI] Back clicked in RegisterFlow_User")
+                                showRegister = false
+                            },
+                            onRegisterSuccess = {
+                                AppLogger.i(TAG, "[NAV] Registration success → Face Registration / Home")
+                                onRegisterSuccess()
+                            },
+                            phoneOtpViewModel = phoneOtpViewModel,
+                            userRegisterViewModel = userRegisterViewModel
+                        )
+                    }
                 }
             }
         }
-
-        Spacer(modifier = Modifier.weight(1f))
     }
 }
 
+/** USER RegisterFlow: OTP → UserRegisterForm */
 @Composable
-private fun MobileNumberField(
-    value: String,
-    onValueChange: (String) -> Unit
+private fun RegisterFlow_User(
+    onBack: () -> Unit,
+    onRegisterSuccess: () -> Unit,
+    phoneOtpViewModel: PhoneOtpViewModel,
+    userRegisterViewModel: UserRegisterViewModel
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Row(
-            modifier = Modifier
-                .background(Color(0xFFF7F7F7), RoundedCornerShape(8.dp))
-                .clickable { }
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text("+91", color = Color.Black, fontWeight = FontWeight.Medium, fontSize = 16.sp)
-            Icon(Icons.Default.ArrowDropDown, contentDescription = null, tint = Color.Gray)
+    val TAG = "RegisterFlow_User"
+    var step by remember { mutableStateOf("otp") }
+
+    LaunchedEffect(Unit) { AppLogger.screen(TAG, "RegisterFlow_User", "Opened") }
+    DisposableEffect(Unit) { onDispose { AppLogger.screen(TAG, "RegisterFlow_User", "Closed") } }
+
+    val uiState by phoneOtpViewModel.uiState.collectAsStateWithLifecycle()
+    val phoneNumber by phoneOtpViewModel.phoneNumber.collectAsStateWithLifecycle()
+    val otp by phoneOtpViewModel.otp.collectAsStateWithLifecycle()
+    val ctx = LocalContext.current
+
+    // Move to form once OTP verified
+    LaunchedEffect(Unit) {
+        phoneOtpViewModel.navigationEvent.collect {
+            AppLogger.i(TAG, "[NAV] OTP verified → UserRegisterForm")
+            step = "form"
         }
-
-        Spacer(modifier = Modifier.width(8.dp))
-
-        OutlinedTextField(
-            value = value,
-            onValueChange = onValueChange,
-            placeholder = { Text("Enter mobile number") },
-            modifier = Modifier
-                .weight(1f)
-                .height(56.dp),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-            shape = RoundedCornerShape(8.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Color(0xFF7D6AFD),
-                unfocusedBorderColor = Color.LightGray
-            ),
-            singleLine = true
-        )
     }
-}
 
-@Composable
-private fun OtpInputSection(
-    otpCode: String,
-    onOtpChange: (String) -> Unit,
-    onSubmit: () -> Unit,
-    scaleAnim: Float
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Box(modifier = Modifier.weight(1f).height(56.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(end = 16.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                repeat(6) { i ->
-                    OtpDigitBox(if (i < otpCode.length) otpCode[i].toString() else "—")
-                }
-            }
+    uiState.error?.let { msg ->
+        LaunchedEffect(msg) {
+            Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+            phoneOtpViewModel.clearError()
+        }
+    }
 
-            BasicTextField(
-                value = otpCode,
-                onValueChange = onOtpChange,
-                modifier = Modifier.fillMaxSize().background(Color.Transparent),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                singleLine = true,
-                decorationBox = {}
+    when (step) {
+        "otp" -> {
+            OtpScreen(
+                phone = phoneNumber,
+                onPhoneChange = phoneOtpViewModel::onPhoneNumberChanged,
+                otp = otp,
+                onOtpChange = phoneOtpViewModel::onOtpChanged,
+                onRequestOtp = phoneOtpViewModel::requestOtp,
+                onVerifyOtp = phoneOtpViewModel::verifyOtp,
+                onBack = onBack,
+                otpRequested = uiState.currentStage == 2,
+                isLoading = uiState.isLoading
             )
         }
-
-        FloatingActionButton(
-            onClick = onSubmit,
-            modifier = Modifier.size(56.dp).scale(scaleAnim),
-            containerColor = Color(0xFF7D6AFD)
-        ) {
-            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = Color.White)
+        "form" -> {
+            UserRegisterForm(
+                phoneNumber = phoneNumber,
+                onRegisterSuccess = onRegisterSuccess,
+                userRegisterViewModel = userRegisterViewModel
+            )
         }
     }
 }
 
+/** USER Register Form — only 4 fields; phone is disabled (from OTP) */
 @Composable
-private fun OtpDigitBox(digit: String) {
+private fun UserRegisterForm(
+    phoneNumber: String,
+    onRegisterSuccess: () -> Unit,
+    userRegisterViewModel: UserRegisterViewModel
+) {
+    val TAG = "UserRegisterForm"
+    val state by userRegisterViewModel.state.collectAsStateWithLifecycle()
+
+    var firstName by remember { mutableStateOf("") }
+    var lastName by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+
+    val ctx = LocalContext.current
+    val primaryBlue = Color(0xFF4B548D)
+
+    LaunchedEffect(Unit) { AppLogger.screen(TAG, "UserRegisterForm", "Opened") }
+    DisposableEffect(Unit) { onDispose { AppLogger.screen(TAG, "UserRegisterForm", "Closed") } }
+
+    LaunchedEffect(phoneNumber) {
+        AppLogger.i(TAG, "[STATE] Prefill phone: $phoneNumber")
+    }
+
+    LaunchedEffect(state.isSuccess, state.errorMessage) {
+        when {
+            state.isSuccess -> {
+                Toast.makeText(ctx, ctx.getString(R.string.register_form_success_toast), Toast.LENGTH_SHORT).show()
+                onRegisterSuccess()
+                userRegisterViewModel.resetState()
+            }
+            state.errorMessage != null -> {
+                AppLogger.e(TAG, "Registration error: ${state.errorMessage}")
+            }
+        }
+    }
+
     Box(
         modifier = Modifier
-            .size(48.dp)
-            .background(
-                if (digit == "—") Color.Transparent else Color(0xFFF5F5F5),
-                RoundedCornerShape(8.dp)
-            ),
-        contentAlignment = Alignment.Center
+            .fillMaxSize()
+            .background(Color.White)
     ) {
-        Text(
-            text = digit,
-            fontSize = 28.sp,
-            fontWeight = if (digit == "—") FontWeight.Light else FontWeight.SemiBold,
-            color = if (digit == "—") Color.LightGray else Color.Black
-        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 24.dp, vertical = 16.dp)
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = stringResource(R.string.user_register_form_title),
+                style = MaterialTheme.typography.headlineMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = primaryBlue
+                )
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = stringResource(R.string.user_register_form_subtitle),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color(0xFF6B7280)
+            )
+            Spacer(modifier = Modifier.height(24.dp))
+
+            SimpleTextField(
+                value = firstName,
+                onValueChange = { firstName = it },
+                label = stringResource(R.string.user_register_form_first_name_label)
+            )
+            SimpleTextField(
+                value = lastName,
+                onValueChange = { lastName = it },
+                label = stringResource(R.string.user_register_form_last_name_label)
+            )
+            SimpleTextField(
+                value = email,
+                onValueChange = { email = it },
+                label = stringResource(R.string.user_register_form_email_label),
+                keyboardType = KeyboardType.Email
+            )
+
+            OutlinedTextField(
+                value = phoneNumber,
+                onValueChange = {},
+                label = { Text(stringResource(R.string.user_register_form_phone_label)) },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = false,
+                readOnly = true,
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    disabledTextColor = primaryBlue,
+                    disabledBorderColor = Color(0xFFE5E7EB),
+                    disabledLabelColor = Color(0xFF6B7280),
+                    disabledContainerColor = Color(0xFFF9FAFB)
+                )
+            )
+
+            Spacer(modifier = Modifier.height(28.dp))
+
+            Button(
+                onClick = {
+                    AppLogger.i(TAG, "[UI] Submit registration clicked")
+                    userRegisterViewModel.registerUser(
+                        firstName = firstName.trim(),
+                        lastName = lastName.trim(),
+                        email = email.trim(),
+                        phoneNumber = phoneNumber
+                    )
+                },
+                enabled = !state.isLoading && firstName.isNotBlank() && lastName.isNotBlank() && email.isNotBlank(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = primaryBlue,
+                    contentColor = Color.White,
+                    disabledContainerColor = primaryBlue.copy(alpha = 0.5f)
+                )
+            ) {
+                if (state.isLoading) {
+                    CircularProgressIndicator(
+                        color = Color.White,
+                        strokeWidth = 2.dp,
+                        modifier = Modifier.size(20.dp)
+                    )
+                } else {
+                    Text(
+                        text = stringResource(R.string.user_register_form_button_text),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(40.dp))
+        }
     }
 }
-
-

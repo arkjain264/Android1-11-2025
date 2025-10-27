@@ -1,4 +1,4 @@
-package com.example.byosync_merchant.merchant.repository
+package com.example.byosync_merchant.common.repository
 
 import android.content.Context
 import android.net.Uri
@@ -6,17 +6,19 @@ import com.cloudinary.android.MediaManager
 import com.cloudinary.android.callback.ErrorInfo
 import com.cloudinary.android.callback.UploadCallback
 import com.example.byosync_merchant.common.logging.AppLogger
-import com.example.byosync_merchant.merchant.models.*
-import com.example.byosync_merchant.merchant.retro.MerchantApiService
+import com.example.byosync_merchant.common.models.ChangeProfileDetailsRequest
+import com.example.byosync_merchant.common.models.ChangeProfilePicRequest
+import com.example.byosync_merchant.common.models.SendEmailOtpRequest
+import com.example.byosync_merchant.common.models.VerifyEmailOtpRequest
+import com.example.byosync_merchant.common.retro.CommonApiService
 import kotlinx.coroutines.suspendCancellableCoroutine
 import retrofit2.Response
-import timber.log.Timber
 import javax.inject.Inject
+import kotlin.collections.get
 import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 
-class MerchantProfileUpdateRepository @Inject constructor(
-    private val apiService: MerchantApiService
+class ProfileUpdateRepository @Inject constructor(
+    private val apiService: CommonApiService
 ) {
     private val tag = "ProfileUpdateRepo"
 
@@ -53,7 +55,10 @@ class MerchantProfileUpdateRepository @Inject constructor(
                         }
 
                         override fun onReschedule(requestId: String, error: ErrorInfo) {
-                            AppLogger.d(tag, "Upload rescheduled ($requestId): ${error.description}")
+                            AppLogger.d(
+                                tag,
+                                "Upload rescheduled ($requestId): ${error.description}"
+                            )
                         }
                     }).dispatch()
             } catch (e: Exception) {
@@ -72,10 +77,16 @@ class MerchantProfileUpdateRepository @Inject constructor(
         }
     }.onFailure { e -> AppLogger.e(tag, "Failed to update profile picture", e) }
 
-    suspend fun updateMerchantDetails(firstName: String, lastName: String, email: String): Result<String> = runCatching {
+    suspend fun updateProfileDetails(firstName: String, lastName: String, email: String): Result<String> = runCatching {
         val start = System.currentTimeMillis()
         AppLogger.api(tag, "/profile/updateDetails", "first=$firstName,last=$lastName,email=$email", "Started")
-        val response = apiService.changeMerchantDetails(ChangeMerchantDetailsRequest(firstName, lastName, email))
+        val response = apiService.changeMerchantDetails(
+            ChangeProfileDetailsRequest(
+                firstName,
+                lastName,
+                email
+            )
+        )
         val time = System.currentTimeMillis() - start
         handleResponse(response, "Merchant details updated successfully!").also {
             AppLogger.api(tag, "/profile/updateDetails", null, it, time)

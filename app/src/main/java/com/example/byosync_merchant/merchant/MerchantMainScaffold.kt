@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -25,6 +24,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.byosync_merchant.common.logging.AppLogger
+import com.example.byosync_merchant.common.ViewModel.LinkedDevicesViewModel
+import com.example.byosync_merchant.common.ViewModel.ProfileUpdateViewModel
+import com.example.byosync_merchant.common.presentation.LinkedDevicesScreen
 import com.example.byosync_merchant.merchant.ViewModels.*
 import com.example.byosync_merchant.merchant.components.MerchantBottomNavBar
 import com.example.byosync_merchant.merchant.navigation.Screen
@@ -138,11 +140,11 @@ fun MerchantMainScaffold(rootNavController: NavHostController) {
 
             composable(Screen.Profile.route) {
                 AppLogger.screen(tag, "ProfileScreen", "Opened")
-                val merchantProfileUpdateVM: MerchantProfileUpdateViewModel = hiltViewModel()
+                val merchantProfileUpdateVM: ProfileUpdateViewModel = hiltViewModel()
                 ProfileScreen(
                     navController = innerNavController,
                     merchantProfileViewModel = merchantProfileVM,
-                    merchantProfileUpdateViewModel = merchantProfileUpdateVM
+                    profileUpdateViewModel = merchantProfileUpdateVM
                 )
             }
 

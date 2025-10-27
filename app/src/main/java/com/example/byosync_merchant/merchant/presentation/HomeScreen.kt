@@ -1,6 +1,6 @@
 package com.example.byosync_merchant.merchant.presentation
 
-import MerchantProfileData
+
 import android.widget.Toast
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
@@ -48,6 +48,7 @@ import com.example.byosync_merchant.merchant.utility.SampleLineChart
 import kotlinx.coroutines.delay
 import com.example.byosync_merchant.R
 import com.example.byosync_merchant.common.logging.AppLogger
+import com.example.byosync_merchant.merchant.models.MerchantProfileData
 
 
 @OptIn(ExperimentalMaterial3Api::class)

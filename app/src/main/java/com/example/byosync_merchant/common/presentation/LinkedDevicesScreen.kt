@@ -1,4 +1,4 @@
-package com.example.byosync_merchant.merchant.presentation
+package com.example.byosync_merchant.common.presentation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.byosync_merchant.common.logging.AppLogger
-import com.example.byosync_merchant.merchant.ViewModels.LinkedDevicesViewModel
+import com.example.byosync_merchant.common.ViewModel.LinkedDevicesViewModel
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)

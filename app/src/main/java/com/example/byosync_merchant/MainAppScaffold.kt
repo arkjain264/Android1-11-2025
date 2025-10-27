@@ -23,6 +23,7 @@ import com.example.byosync_merchant.common.presentation.RoleSelectionScreen
 import com.example.byosync_merchant.merchant.navigation.Screen
 import com.example.byosync_merchant.merchant.navigation.merchantNavGraph
 import com.example.byosync_merchant.merchant.presentation.MerchantConsentScreen
+import com.example.byosync_merchant.user.navigation.Screen_User
 import com.example.byosync_merchant.user.navigation.userNavGraph
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -81,13 +82,14 @@ fun MainAppScaffold(rootNavController: NavHostController) {
                 }
 
                 val merchantStartDestination = Screen.Auth.route
+                val userStartDestination = Screen_User.Auth.route
 
                 merchantNavGraph(
                     rootNavController = rootNavController,
                     startDestination = merchantStartDestination
                 )
 
-                userNavGraph(rootNavController)
+                userNavGraph(rootNavController , startDestination = userStartDestination)
             }
         }
     }

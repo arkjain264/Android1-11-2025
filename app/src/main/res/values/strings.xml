@@ -305,4 +305,60 @@
     <string name="transaction_credit_desc">Credit</string>
 
 
+    <!-- /////////////////////////////////////////////////////////////////////////////  -->
+    <!-- /////////////////////////////////////////////////////////////////////////////  -->
+    <!-- /////////////////////////////////////////////////////////////////////////////  -->
+
+        <!--    USER                 -->
+
+    <!-- /////////////////////////////////////////////////////////////////////////////  -->
+    <!-- /////////////////////////////////////////////////////////////////////////////  -->
+    <!-- /////////////////////////////////////////////////////////////////////////////  -->
+
+    <!-- ========== AUTH ENTRY SCREEN ========== -->
+    <string name="user_auth_welcome_to">Welcome to</string>
+    <string name="user_auth_app_name">ByoSync</string>
+    <string name="user_auth_get_started">Get Started</string>
+    <string name="user_auth_choose_continue">Choose how you want to continue</string>
+    <string name="user_auth_login_button">Login with Face</string>
+    <string name="user_auth_register_button">Register as New User</string>
+
+    <!-- ========== OTP SCREEN ========== -->
+    <string name="user_otp_screen_back_button">Back</string>
+    <string name="user_otp_screen_title_phone_verification">Phone Verification</string>
+    <string name="user_otp_screen_title_enter_otp">Enter OTP</string>
+    <string name="user_otp_screen_subtitle_request">Enter your phone number to receive an OTP.</string>
+    <string name="user_otp_screen_subtitle_verify">Enter the OTP sent to your number.</string>
+    <string name="user_otp_screen_label_phone_number">Phone Number</string>
+    <string name="user_otp_screen_placeholder_phone_number">e.g. 9876543210</string>
+    <string name="user_otp_screen_label_verification_code">Verification Code</string>
+    <string name="user_otp_screen_placeholder_verification_code">6-digit OTP</string>
+    <string name="user_otp_screen_button_send_otp">Send OTP</string>
+    <string name="user_otp_screen_button_verify_code">Verify OTP</string>
+
+    <!-- ========== CAMERA LOGIN SCREEN ========== -->
+    <string name="user_camera_login_back_button">Back</string>
+    <string name="user_camera_login_title">Login with Face</string>
+    <string name="user_camera_login_subtitle">Position your face within the frame to authenticate.</string>
+    <string name="user_camera_login_enter_name_label">Enter your name</string>
+    <string name="user_camera_login_empty_name_toast">Please enter your name first</string>
+    <string name="user_camera_login_success_toast">Login successful</string>
+
+    <!-- ========== REGISTER FORM ========== -->
+    <string name="user_register_form_title">Create Your Account</string>
+    <string name="user_register_form_subtitle">Fill in your basic details to continue</string>
+
+    <string name="user_register_form_first_name_label">First Name</string>
+    <string name="user_register_form_last_name_label">Last Name</string>
+    <string name="user_register_form_email_label">Email Address</string>
+    <string name="user_register_form_phone_label">Verified Phone Number</string>
+
+    <string name="user_register_form_button_text">Register</string>
+
+    <!-- ========== CONSENT SCREEN (optional) ========== -->
+    <string name="user_consent_title">User Consent</string>
+    <string name="user_consent_description">By continuing, you agree to ByoSync’s Terms of Service and Privacy Policy under DPDP compliance.</string>
+    <string name="user_consent_button_accept">I Agree and Continue</string>
+
+
 </resources>

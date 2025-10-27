@@ -27,8 +27,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
-import com.example.byosyncuser.navigation.Screen_User
 import com.example.byosync_merchant.R
+import com.example.byosync_merchant.user.navigation.Screen_User
 
 @Composable
 fun UserBottomNavBar(navController: NavController) {
@@ -54,9 +54,9 @@ fun UserBottomNavBar(navController: NavController) {
                     label = "Home",
                     iconSelected = Icons.Filled.Home,
                     iconUnselected = Icons.Outlined.Home,
-                    selected = currentRoute == Screen_User.HomeScreen.route,
+                    selected = currentRoute == Screen_User.Home.route,
                     onClick = {
-                        navController.navigate(Screen_User.HomeScreen.route) {
+                        navController.navigate(Screen_User.Home.route) {
                             popUpTo(Screen_User.Main.route)
                             launchSingleTop = true
                         }

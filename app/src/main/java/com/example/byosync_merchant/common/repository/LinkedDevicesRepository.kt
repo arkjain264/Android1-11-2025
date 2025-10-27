@@ -1,16 +1,16 @@
-package com.example.byosync_merchant.merchant.repository
+package com.example.byosync_merchant.common.repository
 
 import com.example.byosync_merchant.common.logging.AppLogger
-import com.example.byosync_merchant.merchant.models.ChangePrimaryDeviceOrUnlinkDevice
-import com.example.byosync_merchant.merchant.models.DeviceItem
-import com.example.byosync_merchant.merchant.models.DeviceResponse
+import com.example.byosync_merchant.common.models.ChangePrimaryDeviceOrUnlinkDevice
+import com.example.byosync_merchant.common.models.DeviceItem
+import com.example.byosync_merchant.common.retro.CommonApiService
 import com.example.byosync_merchant.merchant.retro.MerchantApiService
 import retrofit2.HttpException
 import java.io.IOException
 import javax.inject.Inject
 
 class LinkedDevicesRepository @Inject constructor(
-    private val apiService: MerchantApiService
+    private val apiService: CommonApiService
 ) {
 
     private val tag = "LinkedDevicesRepo"

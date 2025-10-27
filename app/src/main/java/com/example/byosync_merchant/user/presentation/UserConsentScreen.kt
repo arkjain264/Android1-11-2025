@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.example.byosyncuser.navigation.Screen_User
+import com.example.byosync_merchant.user.navigation.Screen_User
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -180,7 +180,7 @@ fun UserConsentScreen(navController: NavController) {
                 Button(
                     onClick = {
                         if (isConsentGiven && isTermsAccepted) {
-                            navController.navigate(Screen_User.HomeScreen.route)
+                            navController.navigate(Screen_User.Home.route)
                         } else {
                             showAlert = true
                         }

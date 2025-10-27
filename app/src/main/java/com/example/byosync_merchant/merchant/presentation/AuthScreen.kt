@@ -66,10 +66,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.byosync_merchant.merchant.ViewModels.LoginState
-import com.example.byosync_merchant.merchant.ViewModels.LoginViewModel
+import com.example.byosync_merchant.common.ViewModel.LoginState
+import com.example.byosync_merchant.common.ViewModel.LoginViewModel
 import com.example.byosync_merchant.merchant.ViewModels.MerchantRegisterViewModel
-import com.example.byosync_merchant.merchant.ViewModels.PhoneOtpViewModel
+import com.example.byosync_merchant.common.ViewModel.PhoneOtpViewModel
 import com.example.byosync_merchant.merchant.ViewModels.RegisterState
 import com.example.byosync_merchant.merchant.utility.CameraXPreview
 import com.example.byosync_merchant.R

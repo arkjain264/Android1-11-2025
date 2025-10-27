@@ -3,7 +3,7 @@ package com.example.byosync_merchant.common
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
-import com.example.byosync_merchant.BuildConfig
+import com.example.byosync_merchant.common.retro.CommonApiService
 import com.example.byosync_merchant.merchant.utility.PersistentCookieJar
 import dagger.Module
 import dagger.Provides
@@ -23,7 +23,7 @@ import javax.inject.Singleton
 object NetworkModule {
 
     // ✅ Single base URL for both flows
-    private const val BASE_URL = "https://unrealmed-flittingly-makeda.ngrok-free.dev/"
+    const val BASE_URL = "http://192.168.1.10:7000/"
 
     /** ===============================
      *  Common OkHttp + Logging
@@ -79,4 +79,11 @@ object NetworkModule {
     fun provideUserApi(retrofit: Retrofit)
             : com.example.byosync_merchant.user.retro.UserApiService =
         retrofit.create(com.example.byosync_merchant.user.retro.UserApiService::class.java)
+
+    @Provides
+    @Singleton
+    fun provideCommonApi(retrofit: Retrofit)
+            : CommonApiService =
+        retrofit.create(CommonApiService::class.java)
+
 }

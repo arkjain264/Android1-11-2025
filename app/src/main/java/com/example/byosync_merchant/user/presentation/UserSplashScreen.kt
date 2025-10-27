@@ -1,4 +1,4 @@
-package com.example.byosync_merchant.merchant.presentation
+package com.example.byosync_merchant.user.presentation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -8,36 +8,38 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import kotlinx.coroutines.delay
-import com.example.byosync_merchant.merchant.navigation.Screen
-// import com.example.byosync_merchant.SessionManager // 🔕 disabled for now
+import com.example.byosync_merchant.user.navigation.Screen_User
+// import com.example.byosync_merchant.SessionManager // optional for later session restore
 
 @Composable
-fun SplashScreen(navController: NavController) {
+fun UserSplashScreen(navController: NavController) {
     var isNavigated by remember { mutableStateOf(false) }
 
-    // 🌈 Background Gradient Colors
+    // 🌈 Background gradient (user theme: teal → blue)
     val gradient = Brush.verticalGradient(
-        colors = listOf(Color(0xFF4C5BD4), Color(0xFF6F7AF8))
+        colors = listOf(
+            Color(0xFF00BFA5),  // teal
+            Color(0xFF2196F3)   // blue
+        )
     )
 
-    // 🕒 Run once to decide where to navigate
+    // 🕒 Delay & navigate to Auth
     LaunchedEffect(Unit) {
-        delay(1500) // smoother delay for branding
+        delay(1500)
         if (!isNavigated) {
             isNavigated = true
-            navController.navigate(Screen.Auth.route) {
-                popUpTo(Screen.Splash.route) { inclusive = true }
+            navController.navigate(Screen_User.Auth.route) {
+                popUpTo(Screen_User.Splash.route) { inclusive = true }
             }
         }
     }
 
-    // 🧩 Simple Splash UI
+    // 🧩 Splash UI
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -46,14 +48,14 @@ fun SplashScreen(navController: NavController) {
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = "ByoSync Merchant",
+                text = "ByoSync User",
                 color = Color.White,
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(8.dp))
             CircularProgressIndicator(
-                color = Color.White.copy(alpha = 0.8f),
+                color = Color.White.copy(alpha = 0.85f),
                 strokeWidth = 3.dp,
                 modifier = Modifier.size(32.dp)
             )

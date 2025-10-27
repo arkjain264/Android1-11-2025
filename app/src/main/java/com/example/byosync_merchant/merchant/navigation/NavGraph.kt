@@ -7,7 +7,11 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
+import com.example.byosync_merchant.common.ViewModel.LoginViewModel
+import com.example.byosync_merchant.common.ViewModel.PhoneOtpViewModel
 import com.example.byosync_merchant.common.logging.AppLogger
+import com.example.byosync_merchant.common.ViewModel.LinkedDevicesViewModel
+import com.example.byosync_merchant.common.presentation.FaceRegistrationScreen
 import com.example.byosync_merchant.merchant.MerchantMainScaffold
 import com.example.byosync_merchant.merchant.ViewModels.*
 import com.example.byosync_merchant.merchant.presentation.*
@@ -28,7 +32,7 @@ fun NavGraphBuilder.merchantNavGraph(
         // 🟦 Splash Screen
         composable(Screen.Splash.route) {
             AppLogger.screen(tag, "SplashScreen", "Opened")
-            SplashScreen(navController = rootNavController)
+            MerchantSplashScreen(navController = rootNavController)
         }
 
         // 🟩 Auth Screen
@@ -79,7 +83,11 @@ fun NavGraphBuilder.merchantNavGraph(
             FaceRegistrationScreen(
                 navController = rootNavController,
                 onFinish = {
-                    AppLogger.screen(tag, "FaceRegistrationScreen", "Completed → Navigating to Main")
+                    AppLogger.screen(
+                        tag,
+                        "FaceRegistrationScreen",
+                        "Completed → Navigating to Main"
+                    )
                     rootNavController.navigate(Screen.Main.route) {
                         popUpTo(Screen.FaceRegistration.route) { inclusive = true }
                     }

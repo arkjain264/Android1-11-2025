@@ -1,7 +1,6 @@
 package com.example.byosync_merchant.common.presentation
 
 import android.annotation.SuppressLint
-import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -33,7 +32,6 @@ import com.example.byosync_merchant.R
 import com.example.byosync_merchant.common.logging.AppLogger
 // import com.example.byosync_merchant.SessionManager // 🔕 Disabled for now
 import com.example.byosync_merchant.common.utils.LocaleManager
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val TAG = "RoleSelection"

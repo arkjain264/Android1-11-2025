@@ -34,6 +34,8 @@ import androidx.core.os.LocaleListCompat
 import androidx.navigation.NavController
 import coil.compose.rememberAsyncImagePainter
 import com.example.byosync_merchant.R
+import com.example.byosync_merchant.common.ViewModel.ProfileUpdateState
+import com.example.byosync_merchant.common.ViewModel.ProfileUpdateViewModel
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.common.utils.LocaleManager
 import com.example.byosync_merchant.merchant.ViewModels.*
@@ -46,11 +48,11 @@ import kotlinx.coroutines.launch
 fun ProfileScreen(
     navController: NavController,
     merchantProfileViewModel: MerchantProfileViewModel,
-    merchantProfileUpdateViewModel: MerchantProfileUpdateViewModel
+    profileUpdateViewModel: ProfileUpdateViewModel
 ) {
     val TAG = "ProfileScreen"
     val userState by merchantProfileViewModel.userState.collectAsState()
-    val updateState by merchantProfileUpdateViewModel.updateState.collectAsState()
+    val updateState by profileUpdateViewModel.updateState.collectAsState()
     val context = LocalContext.current
 
     var profileUri by remember { mutableStateOf<Uri?>(null) }
@@ -83,12 +85,12 @@ fun ProfileScreen(
                 Toast.makeText(context, state.message, Toast.LENGTH_SHORT).show()
                 AppLogger.i(TAG, "[UI] Profile update success → refreshing user data")
                 merchantProfileViewModel.fetchUserData()
-                merchantProfileUpdateViewModel.resetState()
+                profileUpdateViewModel.resetState()
             }
             is ProfileUpdateState.Error -> {
                 Toast.makeText(context, state.message, Toast.LENGTH_SHORT).show()
                 AppLogger.e(TAG, "[UI] Profile update error: ${state.message}")
-                merchantProfileUpdateViewModel.resetState()
+                profileUpdateViewModel.resetState()
             }
             else -> {}
         }
@@ -117,7 +119,7 @@ fun ProfileScreen(
 
             if (profileUri != null) {
                 AppLogger.i(TAG, "[UI] Upload triggered from profile photo picker")
-                merchantProfileUpdateViewModel.uploadProfileImageAndUpdate(context, profileUri!!)
+                profileUpdateViewModel.uploadProfileImageAndUpdate(context, profileUri!!)
                 profileUri = null
             }
 
@@ -143,7 +145,7 @@ fun ProfileScreen(
                 },
                 onSaveChanges = {
                     AppLogger.i(TAG, "[UI] Save clicked → updating profile")
-                    merchantProfileUpdateViewModel.updateMerchantDetails(firstName, lastName, email)
+                    profileUpdateViewModel.updateProfileDetails(firstName, lastName, email)
                     isEditing = false
                 },
                 onCancelEdit = {
@@ -155,7 +157,7 @@ fun ProfileScreen(
                 },
                 onSendOtp = {
                     AppLogger.i(TAG, "[UI] Send OTP clicked for email=$email")
-                    merchantProfileUpdateViewModel.sendEmailOtp(email)
+                    profileUpdateViewModel.sendEmailOtp(email)
                     showOtpDialog = true
                     AppLogger.i(TAG, "[UI] OTP dialog opened")
                 },
@@ -168,7 +170,7 @@ fun ProfileScreen(
                     onOtpChange = { otpInput = it },
                     onVerifyClick = {
                         AppLogger.i(TAG, "[UI] Verifying OTP via ViewModel")
-                        merchantProfileUpdateViewModel.verifyEmailOtp(otpInput)
+                        profileUpdateViewModel.verifyEmailOtp(otpInput)
                         showOtpDialog = false
                         emailVerified = true
                     },

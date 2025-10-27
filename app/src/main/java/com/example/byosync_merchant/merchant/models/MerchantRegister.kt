@@ -1,36 +1,25 @@
 package com.example.byosync_merchant.merchant.models
 
 
-data class Phone(
-    val number : String
-)
-
-data class PhoneResponse(
-    val message: String
-)
-
-data class OtpVerify(
-    val otp : String,
-    val number : String
-)
-
 data class Merchant(
     val merchantName: String,
     val firstName: String,
     val lastName: String,
     val email: String,
     val phoneNumber: String,
-    val isMerchant: Boolean,
+    val role: String = "MERCHANT",   // ✅ Default role set here
     val gstNumber: String,
     val address: Address,
     val deviceId: String = "1237as3a6ds2227a",   // static for now
-    val deviceName: String = "s229"      // static for now
+    val deviceName: String = "s229"              // static for now
 )
+
 
 data class MerchantRegisterResponse(
     val statusCode: Int,
     val data: MerchantDataWrapper,
-    val message: String
+    val message: String,
+    val success: Boolean
 )
 
 data class MerchantDataWrapper(

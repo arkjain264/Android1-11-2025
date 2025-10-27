@@ -1,16 +1,15 @@
-package com.example.byosync_merchant.merchant.ViewModels
+package com.example.byosync_merchant.common.ViewModel
 
 import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.byosync_merchant.common.logging.AppLogger
-import com.example.byosync_merchant.merchant.repository.MerchantProfileUpdateRepository
+import com.example.byosync_merchant.common.repository.ProfileUpdateRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import timber.log.Timber
 import javax.inject.Inject
 
 // ---------------------------------------------------------------
@@ -25,8 +24,8 @@ sealed class ProfileUpdateState {
 }
 
 @HiltViewModel
-class MerchantProfileUpdateViewModel @Inject constructor(
-    private val repository: MerchantProfileUpdateRepository
+class ProfileUpdateViewModel @Inject constructor(
+    private val repository: ProfileUpdateRepository
 ) : ViewModel() {
 
     private val _updateState = MutableStateFlow<ProfileUpdateState>(ProfileUpdateState.Idle)
@@ -62,13 +61,13 @@ class MerchantProfileUpdateViewModel @Inject constructor(
         }
     }
 
-    fun updateMerchantDetails(firstName: String, lastName: String, email: String) {
+    fun updateProfileDetails(firstName: String, lastName: String, email: String) {
         _updateState.value = ProfileUpdateState.Updating
         viewModelScope.launch {
             val start = System.currentTimeMillis()
             AppLogger.api(tag, "/profile/updateDetails", "first=$firstName,last=$lastName,email=$email", "Started")
 
-            val result = repository.updateMerchantDetails(firstName, lastName, email)
+            val result = repository.updateProfileDetails(firstName, lastName, email)
             result.onSuccess {
                 val time = System.currentTimeMillis() - start
                 AppLogger.api(tag, "/profile/updateDetails", null, it, time)

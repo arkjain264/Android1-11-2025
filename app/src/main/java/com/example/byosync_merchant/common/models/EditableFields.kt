@@ -1,4 +1,4 @@
-package com.example.byosync_merchant.merchant.models
+package com.example.byosync_merchant.common.models
 
 import com.google.gson.annotations.SerializedName
 
@@ -20,7 +20,7 @@ data class ChangeProfilePicResponse(
 
 
 // 2️⃣ Change Merchant Details (first name, last name, email)
-data class ChangeMerchantDetailsRequest(
+data class ChangeProfileDetailsRequest(
     @SerializedName("firstName") val firstName: String,
     @SerializedName("lastName") val lastName: String,
     @SerializedName("email") val email: String

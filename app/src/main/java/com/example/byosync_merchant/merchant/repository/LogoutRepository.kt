@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import com.example.byosync_merchant.common.logging.AppLogger
+import com.example.byosync_merchant.common.retro.CommonApiService
 import com.example.byosync_merchant.merchant.retro.MerchantApiService
 import com.example.byosync_merchant.merchant.utility.PersistentCookieJar
 import retrofit2.HttpException
@@ -11,7 +12,7 @@ import java.io.IOException
 import javax.inject.Inject
 
 class LogoutRepository @Inject constructor(
-    private val apiService: MerchantApiService
+    private val apiService: CommonApiService
 ) {
 
     private val tag = "LogoutRepo"

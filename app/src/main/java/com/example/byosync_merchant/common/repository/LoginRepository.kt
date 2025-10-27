@@ -1,7 +1,8 @@
-package com.example.byosync_merchant.merchant.repository
+package com.example.byosync_merchant.common.repository
 
 import com.example.byosync_merchant.common.logging.AppLogger
-import com.example.byosync_merchant.merchant.models.LoginRequest
+import com.example.byosync_merchant.common.models.LoginRequest
+import com.example.byosync_merchant.common.retro.CommonApiService
 import com.example.byosync_merchant.merchant.models.MerchantRegisterResponse
 import com.example.byosync_merchant.merchant.retro.MerchantApiService
 import retrofit2.HttpException
@@ -9,7 +10,7 @@ import java.io.IOException
 import javax.inject.Inject
 
 class LoginRepository @Inject constructor(
-    private val apiService: MerchantApiService
+    private val apiService: CommonApiService
 ) {
 
     private val tag = "LoginRepo"

@@ -1,9 +1,9 @@
-package com.example.byosync_merchant.merchant.ViewModels
+package com.example.byosync_merchant.common.ViewModel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.byosync_merchant.common.logging.AppLogger
-import com.example.byosync_merchant.merchant.repository.PhoneOtpRepository
+import com.example.byosync_merchant.common.repository.PhoneOtpRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
