@@ -30,8 +30,10 @@ import androidx.core.os.LocaleListCompat
 import androidx.navigation.NavController
 import com.example.byosync_merchant.R
 import com.example.byosync_merchant.common.logging.AppLogger
+import com.example.byosync_merchant.SessionManager
 // import com.example.byosync_merchant.SessionManager // 🔕 Disabled for now
 import com.example.byosync_merchant.common.utils.LocaleManager
+import com.example.byosync_merchant.common.utils.dataStore
 import kotlinx.coroutines.launch
 
 private const val TAG = "RoleSelection"
@@ -44,6 +46,8 @@ fun RoleSelectionScreen(navController: NavController) {
     var showLangDialog by remember { mutableStateOf(false) }
     var checkedSession by remember { mutableStateOf(false) }
     val tag = "RoleSelection"
+    val sessionManager = remember { SessionManager(context.dataStore) } // If using Hilt, inject via ViewModel
+
 
     LaunchedEffect(Unit) {
         AppLogger.screen(tag, "RoleSelectionScreen", "Loaded")
@@ -119,11 +123,12 @@ fun RoleSelectionScreen(navController: NavController) {
                 // 👤 User
                 RoleButton(
                     title = stringResource(R.string.role_user),
-                    gradient = Brush.horizontalGradient(
-                        listOf(Color(0xFF6C63FF), Color(0xFF8F84FF))
-                    ),
+                    gradient = Brush.horizontalGradient(listOf(Color(0xFF6C63FF), Color(0xFF8F84FF))),
                     onClick = {
-                        AppLogger.screen(tag, "RoleSelectionScreen", "User selected")
+                        AppLogger.screen(TAG, "RoleSelectionScreen", "User selected")
+                        scope.launch {
+                            sessionManager.saveUserRole("USER")
+                        }
                         navController.navigate("user_nav")
                     }
                 )
@@ -133,11 +138,12 @@ fun RoleSelectionScreen(navController: NavController) {
                 // 🏪 Merchant
                 RoleButton(
                     title = stringResource(R.string.role_merchant),
-                    gradient = Brush.horizontalGradient(
-                        listOf(Color(0xFF00BFA5), Color(0xFF00E0C0))
-                    ),
+                    gradient = Brush.horizontalGradient(listOf(Color(0xFF00BFA5), Color(0xFF00E0C0))),
                     onClick = {
-                        AppLogger.screen(tag, "RoleSelectionScreen", "Merchant selected")
+                        AppLogger.screen(TAG, "RoleSelectionScreen", "Merchant selected")
+                        scope.launch {
+                            sessionManager.saveUserRole("MERCHANT")
+                        }
                         navController.navigate("merchant_consent")
                     }
                 )

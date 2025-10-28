@@ -1,0 +1,75 @@
+package com.example.byosync_merchant.common.repository
+
+import android.content.Context
+import android.os.Environment
+import android.util.Log
+import com.example.byosync_merchant.common.models.ReconsReportResponse
+import com.example.byosync_merchant.common.retro.CommonApiService
+import com.google.gson.Gson
+import dagger.hilt.android.qualifiers.ApplicationContext
+import okhttp3.ResponseBody
+import retrofit2.Response
+import java.io.File
+import java.io.FileOutputStream
+import javax.inject.Inject
+
+class ReconsRepository @Inject constructor(
+    private val api: CommonApiService,
+    @ApplicationContext private val context: Context
+) {
+
+    suspend fun getDailyReport(date: String, type: String): Result<Any> =
+        safeApiCall { api.getDailyReport(date, type) }
+
+    suspend fun getMonthlyReport(month: String, year: String, type: String): Result<Any> =
+        safeApiCall { api.getMonthlyReport(month, year, type) }
+
+    suspend fun getCustomReport(startDate: String, endDate: String, type: String): Result<Any> =
+        safeApiCall { api.getCustomReport(startDate, endDate, type) }
+
+    /**
+     * Generic API wrapper — supports both JSON and binary (PDF)
+     */
+    private inline fun safeApiCall(apiCall: () -> Response<ResponseBody>): Result<Any> {
+        return try {
+            val response = apiCall()
+            val body = response.body()
+            if (response.isSuccessful && body != null) {
+                val contentType = body.contentType()?.toString() ?: ""
+                if (contentType.contains("application/pdf")) {
+                    val file = savePdfToStorage(body, "recons-${System.currentTimeMillis()}.pdf")
+                    Result.success(file)
+                } else {
+                    val json = body.string()
+                    val parsed = Gson().fromJson(json, ReconsReportResponse::class.java)
+                    Result.success(parsed)
+                }
+            } else {
+                val msg = response.errorBody()?.string() ?: "Unknown server error"
+                Result.failure(Exception("HTTP ${response.code()}: $msg"))
+            }
+        } catch (e: Exception) {
+            Log.e("ReconsRepo", "API call failed", e)
+            Result.failure(e)
+        }
+    }
+
+
+    /**
+     * Save PDF response stream to a local file
+     */
+    private fun savePdfToStorage(body: ResponseBody, filename: String): File {
+        val dir = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "ReconsReports")
+        if (!dir.exists()) dir.mkdirs()
+        val file = File(dir, filename)
+
+        body.byteStream().use { input ->
+            FileOutputStream(file).use { output ->
+                input.copyTo(output)
+            }
+        }
+
+        Log.i("ReconsRepo", "PDF saved to ${file.absolutePath}")
+        return file
+    }
+}

@@ -28,6 +28,7 @@ import com.example.byosync_merchant.common.ViewModel.LinkedDevicesViewModel
 import com.example.byosync_merchant.common.ViewModel.LogoutViewModel
 import com.example.byosync_merchant.common.ViewModel.ProfileUpdateViewModel
 import com.example.byosync_merchant.common.presentation.LinkedDevicesScreen
+import com.example.byosync_merchant.common.presentation.TransactionHistoryScreen
 import com.example.byosync_merchant.merchant.ViewModels.*
 import com.example.byosync_merchant.merchant.components.MerchantBottomNavBar
 import com.example.byosync_merchant.merchant.navigation.Screen
@@ -81,6 +82,8 @@ fun MerchantMainScaffold(rootNavController: NavHostController) {
     )
 
     val merchantProfileVM: MerchantProfileViewModel = hiltViewModel()
+    val linkedDevicesVM: LinkedDevicesViewModel = hiltViewModel()
+
 
     Scaffold(
         modifier = Modifier
@@ -109,7 +112,8 @@ fun MerchantMainScaffold(rootNavController: NavHostController) {
                     navController = innerNavController,
                     rootNavController = rootNavController,
                     logoutViewModel = logoutViewModel,
-                    merchantProfileViewModel = merchantProfileVM
+                    merchantProfileViewModel = merchantProfileVM,
+                    linkedDevicesViewModel = linkedDevicesVM
                 )
             }
 
@@ -151,7 +155,6 @@ fun MerchantMainScaffold(rootNavController: NavHostController) {
 
             composable(Screen.LinkedDevices.route) {
                 AppLogger.screen(tag, "LinkedDevicesScreen", "Opened")
-                val linkedDevicesVM: LinkedDevicesViewModel = hiltViewModel()
                 LinkedDevicesScreen(
                     navController = innerNavController,
                     viewModel = linkedDevicesVM

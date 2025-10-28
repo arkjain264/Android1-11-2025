@@ -28,6 +28,7 @@ import com.example.byosync_merchant.common.ViewModel.LinkedDevicesViewModel
 import com.example.byosync_merchant.common.ViewModel.ProfileUpdateViewModel
 import com.example.byosync_merchant.common.ViewModel.LogoutViewModel
 import com.example.byosync_merchant.common.presentation.LinkedDevicesScreen
+import com.example.byosync_merchant.common.presentation.TransactionHistoryScreen
 import com.example.byosync_merchant.user.components.UserBottomNavBar
 import com.example.byosync_merchant.user.navigation.Screen_User
 import com.example.byosync_merchant.user.viewmodels.UserProfileViewModel
@@ -98,6 +99,8 @@ fun UserMainScaffold(rootNavController: NavHostController) {
         }
     ) { innerPadding ->
         val userProfileViewModel: UserProfileViewModel = hiltViewModel()
+        val linkedDevicesVM: LinkedDevicesViewModel = hiltViewModel()
+
 
 
         // 🧩 Nested navigation (user inner graph)
@@ -116,7 +119,8 @@ fun UserMainScaffold(rootNavController: NavHostController) {
                     navController = innerNavController,
                     rootNavController = rootNavController,
                     logoutViewModel = logoutViewModel,
-                    userProfileViewModel = userProfileViewModel
+                    userProfileViewModel = userProfileViewModel,
+                    linkedDevicesViewModel = linkedDevicesVM
                 )
             }
 
@@ -151,7 +155,6 @@ fun UserMainScaffold(rootNavController: NavHostController) {
             // 🔗 Linked Devices
             composable(Screen_User.LinkedDevices.route) {
                 AppLogger.screen(tag, "LinkedDevicesScreen", "Opened")
-                val linkedDevicesVM: LinkedDevicesViewModel = hiltViewModel()
                 LinkedDevicesScreen(
                     navController = innerNavController,
                     viewModel = linkedDevicesVM

@@ -5,8 +5,9 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.ksp)
+    // Use explicit version alignment with project build.gradle below
     id("com.google.dagger.hilt.android")
+    id("com.google.devtools.ksp") version "2.0.21-1.0.27"
 }
 
 val localProps = Properties().apply {
@@ -56,7 +57,7 @@ android {
     }
 
     composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.4"
+        kotlinCompilerExtensionVersion = "1.5.14"
     }
 }
 

@@ -18,6 +18,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -30,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
+import com.example.byosync_merchant.common.ViewModel.LinkedDevicesViewModel
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.common.ViewModel.LogoutViewModel
 import com.example.byosync_merchant.merchant.presentation.DrawerMenuItem
@@ -45,7 +47,8 @@ fun HomeScreen(
     navController: NavController,
     rootNavController: NavController,
     logoutViewModel: LogoutViewModel,
-    userProfileViewModel: UserProfileViewModel
+    userProfileViewModel: UserProfileViewModel,
+    linkedDevicesViewModel: LinkedDevicesViewModel // ✅ added
 ) {
     val TAG = "UserHomeScreen"
     val context = LocalContext.current
@@ -55,13 +58,19 @@ fun HomeScreen(
     val isLogoutLoading by logoutViewModel.isLoading.collectAsState()
     val userState by userProfileViewModel.userState.collectAsState()
 
+    // ✅ Device primary check
+    val devices by linkedDevicesViewModel.devices.collectAsState()
+    val currentDeviceId = linkedDevicesViewModel.newDeviceId
+    val isPrimaryDevice = devices.any { it.isPrimary && it._id == currentDeviceId }
+
     var drawerOpen by remember { mutableStateOf(false) }
     val primaryBlue = Color(0xFF4B548D)
 
-    // 🟦 Screen lifecycle logs
+    // 🟦 Lifecycle
     LaunchedEffect(Unit) {
         AppLogger.screen(TAG, "HomeScreen", "Opened")
         userProfileViewModel.fetchUserData()
+        linkedDevicesViewModel.fetchDevices() // ✅ ensure latest device info
     }
     DisposableEffect(Unit) { onDispose { AppLogger.screen(TAG, "HomeScreen", "Closed") } }
 
@@ -237,11 +246,23 @@ fun HomeScreen(
             isOpen = drawerOpen,
             onClose = { AppLogger.i(TAG, "[UI] Drawer closed"); drawerOpen = false },
             navController = navController,
-            onLogout = { logoutViewModel.logout(context) },
+            onLogout = {
+                if (isPrimaryDevice) {
+                    Toast.makeText(
+                        context,
+                        "Cannot logout from the primary device. Please change your primary device first.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    AppLogger.d(TAG, "[UI] Logout blocked — current device is primary")
+                } else {
+                    logoutViewModel.logout(context)
+                }
+            },
             isLogoutLoading = isLogoutLoading,
             userName = "${profile?.firstName ?: "User"} ${profile?.lastName ?: ""}",
             email = profile?.email ?: "user@byosync.com",
-            profilePic = profile?.profilePic
+            profilePic = profile?.profilePic,
+            isPrimaryDevice = isPrimaryDevice // ✅ added param
         )
     }
 }
@@ -258,10 +279,12 @@ fun ModernUserDrawer(
     isLogoutLoading: Boolean,
     userName: String,
     email: String,
-    profilePic: String?
+    profilePic: String?,
+    isPrimaryDevice: Boolean // ✅ new flag
 ) {
     val drawerWidth = 300.dp
     val primaryBlue = Color(0xFF4B548D)
+    val context = LocalContext.current
 
     val offsetX by animateDpAsState(
         targetValue = if (isOpen) 0.dp else -drawerWidth,
@@ -315,14 +338,26 @@ fun ModernUserDrawer(
             Spacer(modifier = Modifier.weight(1f))
             Divider(color = Color(0xFFE5E7EB))
 
+            // 🔴 Updated logout button
+            val logoutAlpha = if (isPrimaryDevice) 0.5f else 1f
+
             DrawerMenuItem(
                 icon = if (isLogoutLoading) Icons.Default.HourglassTop else Icons.Filled.Logout,
-                title = if (isLogoutLoading) "Logging out..." else "Logout",
-                subtitle = if (!isLogoutLoading) "Securely sign out" else null,
-                iconTint = Color(0xFFEF4444),
+                title = when {
+                    isLogoutLoading -> "Logging out..."
+                    isPrimaryDevice -> "Logout (Disabled)"
+                    else -> "Logout"
+                },
+                subtitle = if (isPrimaryDevice)
+                    "Cannot logout from primary device"
+                else if (!isLogoutLoading)
+                    "Securely sign out"
+                else null,
+                iconTint = Color(0xFFEF4444).copy(alpha = logoutAlpha),
                 onClick = {
-                    if (!isLogoutLoading) onLogout() else AppLogger.i("UserDrawer", "Logout already in progress")
-                }
+                    if (!isLogoutLoading) onLogout()
+                },
+                modifier = Modifier.alpha(logoutAlpha) // visually dimmed
             )
 
             Spacer(modifier = Modifier.height(16.dp))

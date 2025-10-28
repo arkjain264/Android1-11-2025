@@ -1,5 +1,6 @@
 package com.example.byosync_merchant.common.retro
 
+
 import com.example.byosync_merchant.common.models.ChangePrimaryDeviceOrUnlinkDevice
 import com.example.byosync_merchant.common.models.ChangePrimaryDeviceOrUnlinkDeviceResponse
 import com.example.byosync_merchant.common.models.DeviceResponse
@@ -14,13 +15,16 @@ import com.example.byosync_merchant.merchant.models.GenericMessageResponse
 import com.example.byosync_merchant.merchant.models.MerchantProfileResponse
 import com.example.byosync_merchant.merchant.models.MerchantRegisterResponse
 import com.example.byosync_merchant.common.models.MessageResponse
+import com.example.byosync_merchant.common.models.ReconsReportResponse
 import com.example.byosync_merchant.common.models.SendEmailOtpRequest
 import com.example.byosync_merchant.common.models.VerifyEmailOtpRequest
+import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
+import retrofit2.http.Query
 
 interface CommonApiService {
 
@@ -102,4 +106,27 @@ interface CommonApiService {
     suspend fun changePrimaryDevice(
         @Body body: ChangePrimaryDeviceOrUnlinkDevice
     ): Response<ChangePrimaryDeviceOrUnlinkDeviceResponse>
+
+
+
+//    Transaction API
+@GET("api/v1/recons/daily-report")
+suspend fun getDailyReport(
+    @Query("date") date: String,
+    @Query("type") type: String
+): Response<ResponseBody>
+
+    @GET("api/v1/recons/monthly-report")
+    suspend fun getMonthlyReport(
+        @Query("month") month: String,
+        @Query("year") year: String,
+        @Query("type") type: String
+    ): Response<ResponseBody>
+
+    @GET("api/v1/recons/custom-report")
+    suspend fun getCustomReport(
+        @Query("startDate") startDate: String,
+        @Query("endDate") endDate: String,
+        @Query("type") type: String
+    ): Response<ResponseBody>
 }

@@ -440,27 +440,32 @@ fun RegisterFlow(
     when (registrationStep) {
         "otp_step" -> {
             OtpScreen(
-
                 phone = phoneNumber,
                 onPhoneChange = {
-                    AppLogger.i(TAG, "[UI] Phone changed")
-                    phoneOtpViewModel::onPhoneNumberChanged },
+                    AppLogger.i(TAG, "[UI] Phone changed → $it")
+                    phoneOtpViewModel.onPhoneNumberChanged(it)
+                },
                 otp = otp,
                 onOtpChange = {
-                    AppLogger.i(TAG, "[UI] OTP input changed")
-                    phoneOtpViewModel::onOtpChanged },
+                    AppLogger.i(TAG, "[UI] OTP input changed → $it")
+                    phoneOtpViewModel.onOtpChanged(it)
+                },
                 onRequestOtp = {
                     AppLogger.i(TAG, "[UI] Request OTP clicked")
-                    phoneOtpViewModel::requestOtp },
+                    phoneOtpViewModel.requestOtp()
+                },
                 onVerifyOtp = {
                     AppLogger.i(TAG, "[UI] Verify OTP clicked")
-                    phoneOtpViewModel::verifyOtp },
+                    phoneOtpViewModel.verifyOtp()
+                },
                 onBack = {
                     AppLogger.i(TAG, "[UI] Back clicked (OTP step)")
-                    onBack },
+                    onBack()
+                },
                 otpRequested = uiState.currentStage == 2,
                 isLoading = uiState.isLoading
             )
+
         }
 
         "form_step" -> {
@@ -508,7 +513,7 @@ fun OtpScreen(
             // 🔙 Back button
             TextButton(
                 onClick = { AppLogger.i(TAG, "[UI] Back clicked")
-                    onBack },
+                    onBack() },
                 modifier = Modifier.align(Alignment.Start)
             ) {
                 Text(

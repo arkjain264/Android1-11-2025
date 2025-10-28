@@ -6,7 +6,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -35,15 +38,19 @@ fun LinkedDevicesScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    // 🔹 Lifecycle Logging
+    val currentDeviceId = viewModel.newDeviceId
+    val primaryDevice = devices.find { it.isPrimary }
+    val currentDevice = devices.find { it._id == currentDeviceId }
+    val isCurrentPrimary = primaryDevice?._id == currentDeviceId
+
+    // 🔹 Lifecycle
     LaunchedEffect(Unit) {
         AppLogger.screen(TAG, "LinkedDevicesScreen", "Opened")
-        AppLogger.api(TAG, "/device/list", requestBody = null, responseBody = null)
         viewModel.fetchDevices()
     }
     DisposableEffect(Unit) { onDispose { AppLogger.screen(TAG, "LinkedDevicesScreen", "Closed") } }
 
-    // 🔹 Handle Snackbars (Success + Error)
+    // 🔹 Snackbars
     LaunchedEffect(successMessage, errorMessage) {
         successMessage?.let {
             AppLogger.i(TAG, "[UI] Success: $it")
@@ -78,16 +85,10 @@ fun LinkedDevicesScreen(
                         AppLogger.i(TAG, "[UI] Back pressed → navigateUp()")
                         navController.navigateUp()
                     }) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Back",
-                            tint = Color.White
-                        )
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
                     }
                 },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = Color(0xFF1E3A8A)
-                )
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color(0xFF1E3A8A))
             )
         }
     ) { innerPadding ->
@@ -96,7 +97,7 @@ fun LinkedDevicesScreen(
                 .fillMaxSize()
                 .background(
                     brush = Brush.verticalGradient(
-                        colors = listOf(Color(0xFF1E3A8A), Color(0xFFF8FAFC))
+                        listOf(Color(0xFF1E3A8A), Color(0xFFF8FAFC))
                     )
                 )
                 .padding(innerPadding)
@@ -107,20 +108,16 @@ fun LinkedDevicesScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.7f))
+                colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.8f))
             ) {
                 Row(
                     modifier = Modifier.padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Info,
-                        contentDescription = null,
-                        tint = Color(0xFF1E3A8A)
-                    )
+                    Icon(Icons.Default.Info, contentDescription = null, tint = Color(0xFF1E3A8A))
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        text = "Manage and unlink your connected devices.",
+                        text = "Manage your connected devices and change the primary device if needed.",
                         fontSize = 14.sp,
                         color = Color(0xFF1E3A8A)
                     )
@@ -129,55 +126,43 @@ fun LinkedDevicesScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
+            // 🔘 Quick Summary Header
+            if (devices.isNotEmpty()) {
+                SummarySection(
+                    primaryName = primaryDevice?.deviceName ?: "N/A",
+                    currentName = currentDevice?.deviceName ?: "Unknown Device",
+                    isSame = isCurrentPrimary
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+
+            // 🔄 Device List
             when {
                 isLoading -> {
-                    AppLogger.i(TAG, "[STATE] Loading devices list")
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 24.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator(color = Color(0xFF1E3A8A))
                     }
                 }
+
                 devices.isEmpty() -> {
-                    AppLogger.i(TAG, "[STATE] No linked devices found")
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "No linked devices found.",
-                            color = Color.Gray,
-                            fontWeight = FontWeight.Medium
-                        )
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text("No linked devices found.", color = Color.Gray)
                     }
                 }
+
                 else -> {
-                    AppLogger.i(TAG, "[STATE] Loaded ${devices.size} linked devices")
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         items(devices) { device ->
+                            val isPrimary = device.isPrimary
+                            val isCurrent = device._id == currentDeviceId
                             DeviceCard(
                                 deviceName = device.deviceName,
                                 deviceId = device._id,
-                                isPrimary = device.isPrimary,
-                                isCurrent = device._id == viewModel.newDeviceId,
+                                isPrimary = isPrimary,
+                                isCurrent = isCurrent,
                                 lastActive = device.createdAt,
-                                onChangePrimary = {
-                                    AppLogger.i(
-                                        TAG,
-                                        "[ACTION] Changing primary device → ${device._id}"
-                                    )
-                                    viewModel.changePrimaryDevice(device._id)
-                                },
-                                onUnlink = {
-                                    AppLogger.i(
-                                        TAG,
-                                        "[ACTION] Unlinking device → ${device._id}"
-                                    )
-                                    viewModel.unlinkDevice(device._id)
-                                }
+                                onChangePrimary = { viewModel.changePrimaryDevice(device._id) },
+                                onUnlink = { viewModel.unlinkDevice(device._id) }
                             )
                         }
                     }
@@ -187,6 +172,48 @@ fun LinkedDevicesScreen(
     }
 }
 
+/* 🔹 New Quick Summary Section */
+@Composable
+fun SummarySection(primaryName: String, currentName: String, isSame: Boolean) {
+    val primaryBlue = Color(0xFF1E3A8A)
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.8f))
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = "Device Summary",
+                fontWeight = FontWeight.Bold,
+                color = primaryBlue,
+                fontSize = 16.sp
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            if (isSame) {
+                Text(
+                    text = "✅ This device is your Primary Device ($primaryName)",
+                    color = Color(0xFF16A34A),
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 14.sp
+                )
+            } else {
+                Text(
+                    text = "Primary Device: $primaryName",
+                    color = primaryBlue,
+                    fontSize = 14.sp
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Current Device: $currentName",
+                    color = Color(0xFF2563EB),
+                    fontSize = 14.sp
+                )
+            }
+        }
+    }
+}
+
+/* 🔹 Device Card (with combined Primary + Current badges) */
 @Composable
 fun DeviceCard(
     deviceName: String,
@@ -206,41 +233,25 @@ fun DeviceCard(
         tonalElevation = 2.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth()
-            ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Default.PhoneAndroid,
-                    contentDescription = "Device Icon",
+                    contentDescription = "Device",
                     tint = if (isPrimary) Color(0xFF1E3A8A) else Color.Gray,
                     modifier = Modifier.size(28.dp)
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = deviceName,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFF111827)
-                    )
-                    Text(
-                        text = "Last active: $lastActive",
-                        fontSize = 12.sp,
-                        color = Color.Gray
-                    )
+                    Text(deviceName, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                    Text("Last active: $lastActive", color = Color.Gray, fontSize = 12.sp)
                 }
 
                 if (!isPrimary) {
                     IconButton(onClick = {
-                        AppLogger.i(TAG, "[UI] Unlink button clicked for deviceId=$deviceId")
+                        AppLogger.i(TAG, "[UI] Unlink clicked → $deviceId")
                         onUnlink()
                     }) {
-                        Icon(
-                            imageVector = Icons.Default.Delete,
-                            contentDescription = "Unlink Device",
-                            tint = Color(0xFFEF4444)
-                        )
+                        Icon(Icons.Default.Delete, contentDescription = "Unlink", tint = Color(0xFFEF4444))
                     }
                 }
             }
@@ -253,40 +264,57 @@ fun DeviceCard(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row {
-                    if (isPrimary) {
-                        Surface(
-                            color = Color(0xFF10B981).copy(alpha = 0.15f),
-                            shape = RoundedCornerShape(6.dp)
-                        ) {
-                            Text(
-                                "Primary Device",
-                                color = Color(0xFF10B981),
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Medium,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                            )
+                    when {
+                        isPrimary && isCurrent -> {
+                            Surface(
+                                color = Color(0xFF2563EB).copy(alpha = 0.15f),
+                                shape = RoundedCornerShape(6.dp)
+                            ) {
+                                Text(
+                                    "Primary (This Device)",
+                                    color = Color(0xFF2563EB),
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                )
+                            }
                         }
-                    }
-                    if (isCurrent) {
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Surface(
-                            color = Color(0xFF2563EB).copy(alpha = 0.15f),
-                            shape = RoundedCornerShape(6.dp)
-                        ) {
-                            Text(
-                                "This Device",
-                                color = Color(0xFF2563EB),
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Medium,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                            )
+
+                        isPrimary -> {
+                            Surface(
+                                color = Color(0xFF10B981).copy(alpha = 0.15f),
+                                shape = RoundedCornerShape(6.dp)
+                            ) {
+                                Text(
+                                    "Primary Device",
+                                    color = Color(0xFF10B981),
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                )
+                            }
+                        }
+
+                        isCurrent -> {
+                            Surface(
+                                color = Color(0xFF2563EB).copy(alpha = 0.15f),
+                                shape = RoundedCornerShape(6.dp)
+                            ) {
+                                Text(
+                                    "This Device",
+                                    color = Color(0xFF2563EB),
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                )
+                            }
                         }
                     }
                 }
 
                 if (!isPrimary) {
                     TextButton(onClick = {
-                        AppLogger.i(TAG, "[UI] Make Primary clicked for deviceId=$deviceId")
+                        AppLogger.i(TAG, "[UI] Make Primary clicked → $deviceId")
                         onChangePrimary()
                     }) {
                         Text("Make Primary", color = Color(0xFF1E3A8A), fontSize = 13.sp)
@@ -296,6 +324,3 @@ fun DeviceCard(
         }
     }
 }
-
-
-
