@@ -7,11 +7,11 @@ data class Merchant(
     val lastName: String,
     val email: String,
     val phoneNumber: String,
-    val role: String = "MERCHANT",   // ✅ Default role set here
+    val role: String = "MERCHANT",
     val gstNumber: String,
     val address: Address,
-    val deviceId: String = "1237as3a6ds2227a",   // static for now
-    val deviceName: String = "s229"              // static for now
+    val deviceId: String = "",
+    val deviceName: String = ""
 )
 
 

@@ -1,13 +1,16 @@
 
 package com.example.byosync_merchant.user.viewmodels
 
+import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.byosync_merchant.common.logging.AppLogger
+import com.example.byosync_merchant.common.utils.DeviceUtils
 import com.example.byosync_merchant.user.models.UserRegister
 import com.example.byosync_merchant.user.repository.UserRegistrationRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -22,7 +25,8 @@ data class RegistrationState(
 
 @HiltViewModel
 class UserRegisterViewModel @Inject constructor(
-    private val repository: UserRegistrationRepository
+    private val repository: UserRegistrationRepository,
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
 
     private val TAG = "UserRegisterVM"
@@ -40,12 +44,18 @@ class UserRegisterViewModel @Inject constructor(
             AppLogger.i(TAG, "Starting user registration")
             _state.value = RegistrationState(isLoading = true)
 
+            val deviceId = DeviceUtils.getDeviceId(context)
+            val deviceName = DeviceUtils.getDeviceName()
+
+
             try {
                 val user = UserRegister(
                     firstName = firstName,
                     lastName = lastName,
                     email = email,
-                    phoneNumber = phoneNumber
+                    phoneNumber = phoneNumber,
+                    deviceId = deviceId,
+                    deviceName = deviceName
                 )
 
                 val result = repository.registerUser(user)

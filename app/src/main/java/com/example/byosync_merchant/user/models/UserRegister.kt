@@ -6,8 +6,8 @@ data class UserRegister(
     val lastName: String,
     val email: String,
     val phoneNumber: String,
-    val deviceId: String = "1237as3a6ds2227a",   // static for now
-    val deviceName: String = "s229"      // static for now
+    val deviceId: String = "",
+    val deviceName: String = ""
 )
 
 data class UserRegisterResponse(

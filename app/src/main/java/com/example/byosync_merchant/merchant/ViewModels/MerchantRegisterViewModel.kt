@@ -1,13 +1,16 @@
 package com.example.byosync_merchant.merchant.ViewModels
 
+import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.byosync_merchant.common.logging.AppLogger
+import com.example.byosync_merchant.common.utils.DeviceUtils
 import com.example.byosync_merchant.merchant.models.Address
 import com.example.byosync_merchant.merchant.models.Merchant
 import com.example.byosync_merchant.merchant.repository.MerchantRegistrationRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -22,7 +25,9 @@ sealed class RegisterState {
 
 @HiltViewModel
 class MerchantRegisterViewModel @Inject constructor(
-    private val repository: MerchantRegistrationRepository
+    private val repository: MerchantRegistrationRepository,
+    @ApplicationContext private val context: Context
+
 ) : ViewModel() {
 
     // --- FORM FIELDS ---
@@ -110,6 +115,10 @@ class MerchantRegisterViewModel @Inject constructor(
             val start = System.currentTimeMillis()
             AppLogger.api(tag, "/merchant/register", "Registration started", null)
 
+            val deviceId = DeviceUtils.getDeviceId(context = context )
+            val deviceName = DeviceUtils.getDeviceName()
+
+
             val merchant = Merchant(
                 merchantName = merchantName.value,
                 firstName = firstName.value,
@@ -123,7 +132,9 @@ class MerchantRegisterViewModel @Inject constructor(
                     city = city.value,
                     state = state.value,
                     pincode = pincode.value
-                )
+                ),
+                deviceId = deviceId,
+                deviceName = deviceName
             )
 
             val result = repository.registerMerchant(merchant)

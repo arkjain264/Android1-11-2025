@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.merchant.models.MerchantRegisterResponse
 import com.example.byosync_merchant.common.repository.LoginRepository
+import com.example.byosync_merchant.common.utils.DeviceUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,7 +37,11 @@ class LoginViewModel @Inject constructor(
             AppLogger.api(tag, "/login", "name=$name", "Started")
             _loginState.value = LoginState.Loading
 
-            val result = repository.loginUser(name)
+            val deviceId = DeviceUtils.getDeviceId(context)  // ✅ fetch device ID once here
+            AppLogger.api(tag, "/login", "name=$name, deviceId=$deviceId", "Started")
+
+
+            val result = repository.loginUser(name , deviceId)
             result.onSuccess { response ->
                 val time = System.currentTimeMillis() - start
                 AppLogger.api(tag, "/login", "name=$name", "Login success", time)

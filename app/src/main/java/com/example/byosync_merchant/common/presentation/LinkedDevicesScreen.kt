@@ -126,15 +126,6 @@ fun LinkedDevicesScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // 🔘 Quick Summary Header
-            if (devices.isNotEmpty()) {
-                SummarySection(
-                    primaryName = primaryDevice?.deviceName ?: "N/A",
-                    currentName = currentDevice?.deviceName ?: "Unknown Device",
-                    isSame = isCurrentPrimary
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-            }
 
             // 🔄 Device List
             when {
@@ -172,46 +163,6 @@ fun LinkedDevicesScreen(
     }
 }
 
-/* 🔹 New Quick Summary Section */
-@Composable
-fun SummarySection(primaryName: String, currentName: String, isSame: Boolean) {
-    val primaryBlue = Color(0xFF1E3A8A)
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.8f))
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = "Device Summary",
-                fontWeight = FontWeight.Bold,
-                color = primaryBlue,
-                fontSize = 16.sp
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            if (isSame) {
-                Text(
-                    text = "✅ This device is your Primary Device ($primaryName)",
-                    color = Color(0xFF16A34A),
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 14.sp
-                )
-            } else {
-                Text(
-                    text = "Primary Device: $primaryName",
-                    color = primaryBlue,
-                    fontSize = 14.sp
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "Current Device: $currentName",
-                    color = Color(0xFF2563EB),
-                    fontSize = 14.sp
-                )
-            }
-        }
-    }
-}
 
 /* 🔹 Device Card (with combined Primary + Current badges) */
 @Composable
@@ -264,63 +215,49 @@ fun DeviceCard(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row {
-                    when {
-                        isPrimary && isCurrent -> {
-                            Surface(
-                                color = Color(0xFF2563EB).copy(alpha = 0.15f),
-                                shape = RoundedCornerShape(6.dp)
-                            ) {
-                                Text(
-                                    "Primary (This Device)",
-                                    color = Color(0xFF2563EB),
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                )
-                            }
+                    // 👇 show both chips independently
+                    if (isPrimary) {
+                        Surface(
+                            color = Color(0xFF10B981).copy(alpha = 0.15f),
+                            shape = RoundedCornerShape(6.dp)
+                        ) {
+                            Text(
+                                "Primary Device",
+                                color = Color(0xFF10B981),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
                         }
+                        Spacer(modifier = Modifier.width(8.dp))
+                    }
 
-                        isPrimary -> {
-                            Surface(
-                                color = Color(0xFF10B981).copy(alpha = 0.15f),
-                                shape = RoundedCornerShape(6.dp)
-                            ) {
-                                Text(
-                                    "Primary Device",
-                                    color = Color(0xFF10B981),
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                )
-                            }
-                        }
-
-                        isCurrent -> {
-                            Surface(
-                                color = Color(0xFF2563EB).copy(alpha = 0.15f),
-                                shape = RoundedCornerShape(6.dp)
-                            ) {
-                                Text(
-                                    "This Device",
-                                    color = Color(0xFF2563EB),
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                )
-                            }
+                    if (isCurrent) {
+                        Surface(
+                            color = Color(0xFF2563EB).copy(alpha = 0.15f),
+                            shape = RoundedCornerShape(6.dp)
+                        ) {
+                            Text(
+                                "This Device",
+                                color = Color(0xFF2563EB),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
                         }
                     }
                 }
 
                 if (!isPrimary) {
                     TextButton(onClick = {
-                        AppLogger.i(TAG, "[UI] Make Primary clicked → $deviceId")
+                        AppLogger.i("DeviceCard", "[UI] Make Primary clicked → $deviceId")
                         onChangePrimary()
                     }) {
                         Text("Make Primary", color = Color(0xFF1E3A8A), fontSize = 13.sp)
                     }
                 }
             }
+
         }
     }
 }
