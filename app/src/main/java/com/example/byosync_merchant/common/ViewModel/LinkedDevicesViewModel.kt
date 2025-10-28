@@ -1,11 +1,14 @@
 package com.example.byosync_merchant.common.ViewModel
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.common.repository.LinkedDevicesRepository
 import com.example.byosync_merchant.common.models.DeviceItem
+import com.example.byosync_merchant.common.utils.DeviceUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -13,7 +16,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class LinkedDevicesViewModel @Inject constructor(
-    private val repository: LinkedDevicesRepository
+    private val repository: LinkedDevicesRepository,
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
 
     private val _devices = MutableStateFlow<List<DeviceItem>>(emptyList())
@@ -28,7 +32,8 @@ class LinkedDevicesViewModel @Inject constructor(
     private val _successMessage = MutableStateFlow<String?>(null)
     val successMessage: StateFlow<String?> = _successMessage
 
-    var newDeviceId: String? = null
+    val currentDeviceId: String = DeviceUtils.getDeviceId(context)
+
     private val tag = "LinkedDevicesVM"
 
     fun fetchDevices() {
@@ -43,7 +48,7 @@ class LinkedDevicesViewModel @Inject constructor(
             result.onSuccess { deviceList ->
                 val sorted = deviceList.sortedWith(
                     compareByDescending<DeviceItem> { it.isPrimary }
-                        .thenByDescending { it._id == newDeviceId }
+                        .thenByDescending { it._id == currentDeviceId }
                 )
                 _devices.value = sorted
                 val time = System.currentTimeMillis() - start

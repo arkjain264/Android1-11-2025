@@ -474,7 +474,7 @@ fun RegisterFlow(
                 phoneNumber = phoneNumber,
                 onRegisterSuccess = {
                     AppLogger.i(TAG, "[NAV] Registration success → Home")
-                    onRegisterSuccess },
+                    onRegisterSuccess() },
                 merchantRegisterViewModel = merchantRegisterViewModel
             )
         }
@@ -835,6 +835,8 @@ fun RegisterForm(
     val emailError by merchantRegisterViewModel.emailError.collectAsStateWithLifecycle()
     val gstError by merchantRegisterViewModel.gstError.collectAsStateWithLifecycle()
     val registerState by merchantRegisterViewModel.registerState.collectAsStateWithLifecycle()
+    val upiError by merchantRegisterViewModel.upiError.collectAsStateWithLifecycle()
+    val upiId by merchantRegisterViewModel.upiId.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
     val successToast = context.getString(R.string.register_form_success_toast)
@@ -894,36 +896,63 @@ fun RegisterForm(
             SectionTitle(stringResource(R.string.register_form_business_info_title))
             SimpleTextField(
                 value = merchantName,
-                onValueChange = { AppLogger.i(TAG, "[UI] Merchant name changed")
-                    merchantRegisterViewModel::onMerchantNameChange },
+                onValueChange = {
+                    AppLogger.i(TAG, "[UI] Merchant name changed → $it")
+                    merchantRegisterViewModel.onMerchantNameChange(it)
+                },
                 label = stringResource(R.string.register_form_merchant_name_label)
             )
+
             SimpleTextField(
                 value = gstNumber,
                 onValueChange = {
-                    AppLogger.i(TAG, "[UI] GST number changed")
-                    merchantRegisterViewModel::onGstChange },
+                    AppLogger.i(TAG, "[UI] GST number changed → $it")
+                    merchantRegisterViewModel.onGstChange(it)
+                },
                 label = stringResource(R.string.register_form_gst_number_label),
                 isError = gstError != null,
                 errorMessage = gstError
             )
 
+            SimpleTextField(
+                value = upiId,
+                onValueChange = {
+                    AppLogger.i(TAG, "[UI] UpiId  changed → $it")
+                    merchantRegisterViewModel.onUpiChange(it)
+                },
+                label = stringResource(R.string.register_form_gst_number_label),
+                isError = upiError != null,
+                errorMessage = upiError
+            )
+
             Spacer(modifier = Modifier.height(24.dp))
 
             SectionTitle(stringResource(R.string.register_form_personal_info_title))
+
             SimpleTextField(
                 value = firstName,
-                onValueChange = merchantRegisterViewModel::onFirstNameChange,
+                onValueChange = {
+                    AppLogger.i(TAG, "[UI] First name changed → $it")
+                    merchantRegisterViewModel.onFirstNameChange(it)
+                },
                 label = stringResource(R.string.register_form_first_name_label)
             )
+
             SimpleTextField(
                 value = lastName,
-                onValueChange = merchantRegisterViewModel::onLastNameChange,
+                onValueChange = {
+                    AppLogger.i(TAG, "[UI] Last name changed → $it")
+                    merchantRegisterViewModel.onLastNameChange(it)
+                },
                 label = stringResource(R.string.register_form_last_name_label)
             )
+
             SimpleTextField(
                 value = email,
-                onValueChange = merchantRegisterViewModel::onEmailChange,
+                onValueChange = {
+                    AppLogger.i(TAG, "[UI] Email changed → $it")
+                    merchantRegisterViewModel.onEmailChange(it)
+                },
                 label = stringResource(R.string.register_form_email_label),
                 isError = emailError != null,
                 errorMessage = emailError
@@ -948,27 +977,42 @@ fun RegisterForm(
             Spacer(modifier = Modifier.height(12.dp))
 
             SectionTitle(stringResource(R.string.register_form_address_title))
+
             SimpleTextField(
                 value = address1,
-                onValueChange = merchantRegisterViewModel::onAddress1Change,
+                onValueChange = {
+                    AppLogger.i(TAG, "[UI] Address line 1 changed → $it")
+                    merchantRegisterViewModel.onAddress1Change(it)
+                },
                 label = stringResource(R.string.register_form_address1_label)
             )
+
             SimpleTextField(
                 value = address2,
-                onValueChange = merchantRegisterViewModel::onAddress2Change,
+                onValueChange = {
+                    AppLogger.i(TAG, "[UI] Address line 2 changed → $it")
+                    merchantRegisterViewModel.onAddress2Change(it)
+                },
                 label = stringResource(R.string.register_form_address2_label)
             )
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 SimpleTextField(
                     value = city,
-                    onValueChange = merchantRegisterViewModel::onCityChange,
+                    onValueChange = {
+                        AppLogger.i(TAG, "[UI] City changed → $it")
+                        merchantRegisterViewModel.onCityChange(it)
+                    },
                     label = stringResource(R.string.register_form_city_label),
                     modifier = Modifier.weight(1f)
                 )
+
                 SimpleTextField(
                     value = state,
-                    onValueChange = merchantRegisterViewModel::onStateChange,
+                    onValueChange = {
+                        AppLogger.i(TAG, "[UI] State changed → $it")
+                        merchantRegisterViewModel.onStateChange(it)
+                    },
                     label = stringResource(R.string.register_form_state_label),
                     modifier = Modifier.weight(1f)
                 )
@@ -976,10 +1020,14 @@ fun RegisterForm(
 
             SimpleTextField(
                 value = pincode,
-                onValueChange = merchantRegisterViewModel::onPincodeChange,
+                onValueChange = {
+                    AppLogger.i(TAG, "[UI] Pincode changed → $it")
+                    merchantRegisterViewModel.onPincodeChange(it)
+                },
                 label = stringResource(R.string.register_form_pincode_label),
                 keyboardType = KeyboardType.Number
             )
+
 
             Spacer(modifier = Modifier.height(32.dp))
 

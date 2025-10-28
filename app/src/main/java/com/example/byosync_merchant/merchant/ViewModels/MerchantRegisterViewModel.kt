@@ -42,11 +42,16 @@ class MerchantRegisterViewModel @Inject constructor(
     val city = MutableStateFlow("")
     val state = MutableStateFlow("")
     val pincode = MutableStateFlow("")
+    val upiId = MutableStateFlow("")
+
 
     // --- VALIDATION ---
     val emailError = MutableStateFlow<String?>(null)
     val phoneError = MutableStateFlow<String?>(null)
     val gstError = MutableStateFlow<String?>(null)
+    val upiError = MutableStateFlow<String?>(null)
+
+
 
     // --- UI STATE ---
     private val _registerState = MutableStateFlow<RegisterState>(RegisterState.Idle)
@@ -75,14 +80,42 @@ class MerchantRegisterViewModel @Inject constructor(
 
     fun onPhoneChange(phone: String) {
         if (phone.length <= 10) phoneNumber.value = phone.filter { it.isDigit() }
-        phoneError.value = if (phoneNumber.value.length != 10) "Must be 10 digits" else null
+
+        // ✅ use regex to validate Indian mobile number (must start 6–9, 10 digits)
+        val phoneRegex = Regex("^[6-9][0-9]{9}$")
+
+        phoneError.value = when {
+            phoneNumber.value.isEmpty() -> "Phone number cannot be empty"
+            !phoneNumber.value.matches(phoneRegex) -> "Phone must start from 6 and be 10 digits long"
+            else -> null
+        }
     }
 
     fun onGstChange(gst: String) {
         if (gst.length <= 15) gstNumber.value = gst.uppercase()
-        val gstRegex = "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$".toRegex()
-        gstError.value = if (!gstNumber.value.matches(gstRegex)) "Invalid GST format" else null
+
+        // 🚫 temporarily disable regex check for GST
+        // val gstRegex = "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$".toRegex()
+        // gstError.value = if (!gstNumber.value.matches(gstRegex)) "Invalid GST format" else null
+
+        // ✅ temporary placeholder (no regex validation)
+        gstError.value = null
     }
+
+    fun onUpiChange(upi: String) {
+        upiId.value = upi.trim()
+
+        // ✅ Simple regex for UPI ID validation
+        val upiRegex = Regex("^[a-zA-Z0-9._-]{2,256}@[a-zA-Z]{2,64}$")
+
+        upiError.value = when {
+            upiId.value.isBlank() -> "UPI ID cannot be empty"
+            !upiId.value.contains("@") -> "Missing '@' in UPI ID"
+            !upiId.value.matches(upiRegex) -> "Invalid UPI format (e.g. name@okaxis)"
+            else -> null
+        }
+    }
+
 
 
     private val tag = "MerchantRegisterVM"
@@ -92,7 +125,7 @@ class MerchantRegisterViewModel @Inject constructor(
         onPhoneChange(phoneNumber.value)
         onGstChange(gstNumber.value)
 
-        val valid = emailError.value == null && phoneError.value == null && gstError.value == null &&
+        val valid = emailError.value == null && phoneError.value == null && gstError.value == null && upiError.value == null &&
                 merchantName.value.isNotBlank() && firstName.value.isNotBlank() && lastName.value.isNotBlank() &&
                 address1.value.isNotBlank() && city.value.isNotBlank() && state.value.isNotBlank() && pincode.value.isNotBlank()
 
@@ -134,7 +167,8 @@ class MerchantRegisterViewModel @Inject constructor(
                     pincode = pincode.value
                 ),
                 deviceId = deviceId,
-                deviceName = deviceName
+                deviceName = deviceName,
+                upiId = upiId.value
             )
 
             val result = repository.registerMerchant(merchant)

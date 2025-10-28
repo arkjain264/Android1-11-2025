@@ -38,7 +38,7 @@ fun LinkedDevicesScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    val currentDeviceId = viewModel.newDeviceId
+    val currentDeviceId = viewModel.currentDeviceId
     val primaryDevice = devices.find { it.isPrimary }
     val currentDevice = devices.find { it._id == currentDeviceId }
     val isCurrentPrimary = primaryDevice?._id == currentDeviceId

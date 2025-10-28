@@ -52,7 +52,7 @@ fun FaceRegistrationScreen(navController: NavHostController, onFinish: () -> Uni
 
         Button(
             onClick = { AppLogger.i(TAG, "[UI] Proceed button clicked → Face registration complete")
-                onFinish },
+                onFinish() },
             modifier = Modifier.padding(horizontal = 16.dp)
         ) {
             Text(stringResource(R.string.face_registration_proceed_button))

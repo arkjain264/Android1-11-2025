@@ -76,7 +76,7 @@ fun HomeScreen(
 
     // 🔹 Fetch devices to check if current is primary
     val devices by linkedDevicesViewModel.devices.collectAsState()
-    val currentDeviceId = linkedDevicesViewModel.newDeviceId
+    val currentDeviceId = linkedDevicesViewModel.currentDeviceId
     val isPrimaryDevice = devices.any { it.isPrimary && it._id == currentDeviceId }
 
     var drawerOpen by remember { mutableStateOf(false) }

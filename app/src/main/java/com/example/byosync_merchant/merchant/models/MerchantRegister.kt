@@ -11,7 +11,8 @@ data class Merchant(
     val gstNumber: String,
     val address: Address,
     val deviceId: String = "",
-    val deviceName: String = ""
+    val deviceName: String = "",
+    val upiId: String = ""
 )
 
 

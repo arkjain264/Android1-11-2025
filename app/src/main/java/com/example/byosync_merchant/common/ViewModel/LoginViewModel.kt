@@ -37,11 +37,11 @@ class LoginViewModel @Inject constructor(
             AppLogger.api(tag, "/login", "name=$name", "Started")
             _loginState.value = LoginState.Loading
 
-            val deviceId = DeviceUtils.getDeviceId(context)  // ✅ fetch device ID once here
-            AppLogger.api(tag, "/login", "name=$name, deviceId=$deviceId", "Started")
+//            val deviceId = DeviceUtils.getDeviceId(context)  // ✅ fetch device ID once here
+            AppLogger.api(tag, "/login", "name=$name", "Started")
 
 
-            val result = repository.loginUser(name , deviceId)
+            val result = repository.loginUser(name)
             result.onSuccess { response ->
                 val time = System.currentTimeMillis() - start
                 AppLogger.api(tag, "/login", "name=$name", "Login success", time)

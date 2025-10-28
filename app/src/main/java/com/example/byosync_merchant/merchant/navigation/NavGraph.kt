@@ -57,7 +57,7 @@ fun NavGraphBuilder.merchantNavGraph(
                 merchantRegisterViewModel = merchantVM,
                 loginViewModel = loginVM,
                 onRegisterSuccess = {
-                    AppLogger.screen(tag, "AuthScreen", "Register success → Fetching linked devices")
+                    AppLogger.screen(tag, "AuthScreen", "Register success → Going to FaceRegisteration")
                     linkedDevicesVM.fetchDevices()
                     AppLogger.d(tag, "LinkedDevicesViewModel.fetchDevices() triggered")
 

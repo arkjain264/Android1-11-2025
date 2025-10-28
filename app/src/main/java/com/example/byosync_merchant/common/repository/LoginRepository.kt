@@ -15,15 +15,15 @@ class LoginRepository @Inject constructor(
 
     private val tag = "LoginRepo"
 
-    suspend fun loginUser(name: String , deviceId : String): Result<MerchantRegisterResponse> {
+    suspend fun loginUser(name: String): Result<MerchantRegisterResponse> {
         val start = System.currentTimeMillis()
+        val deviceId = "123456s"
+
         AppLogger.api(tag, "/login", "name=$name", "Started")
         return try {
-            val request = LoginRequest(
-                name = name,
-                deviceId = deviceId // ✅ include here
-            )
+            val request = LoginRequest(name = name, deviceId = deviceId)
             val response = apiService.loginUser(request)
+
             val time = System.currentTimeMillis() - start
             if (response.isSuccessful && response.body() != null) {
                 AppLogger.api(tag, "/login", null, "Login successful", time)
