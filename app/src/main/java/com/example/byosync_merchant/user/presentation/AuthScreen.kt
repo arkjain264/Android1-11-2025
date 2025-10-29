@@ -250,7 +250,7 @@ private fun UserRegisterForm(
     LaunchedEffect(registerState) {
         when (registerState) {
             is RegisterState.Success -> {
-                Toast.makeText(ctx, ctx.getString(R.string.register_form_success_toast), Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, "User Registered Successfully!", Toast.LENGTH_SHORT).show()
                 onRegisterSuccess()
                 userRegisterViewModel.resetState()
             }
