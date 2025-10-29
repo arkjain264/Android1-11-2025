@@ -3,6 +3,7 @@ package com.example.byosync_merchant.common.ViewModel
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.byosync_merchant.common.DeviceStore
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.common.repository.LinkedDevicesRepository
 import com.example.byosync_merchant.common.models.DeviceItem
@@ -17,8 +18,11 @@ import javax.inject.Inject
 @HiltViewModel
 class LinkedDevicesViewModel @Inject constructor(
     private val repository: LinkedDevicesRepository,
+    private val deviceStore: DeviceStore,        // ✅ Injected
     @ApplicationContext private val context: Context
 ) : ViewModel() {
+
+    private val tag = "LinkedDevicesVM"
 
     private val _devices = MutableStateFlow<List<DeviceItem>>(emptyList())
     val devices: StateFlow<List<DeviceItem>> = _devices
@@ -32,9 +36,19 @@ class LinkedDevicesViewModel @Inject constructor(
     private val _successMessage = MutableStateFlow<String?>(null)
     val successMessage: StateFlow<String?> = _successMessage
 
-    val currentDeviceId: String = DeviceUtils.getDeviceId(context)
+    // ✅ Hold the current device Mongo _id (from login)
+    private val _currentDeviceMongoId = MutableStateFlow<String?>(null)
+    val currentDeviceMongoId: StateFlow<String?> = _currentDeviceMongoId
 
-    private val tag = "LinkedDevicesVM"
+    init {
+        // 🔹 Collect stored device Mongo _id from DataStore
+        viewModelScope.launch {
+            deviceStore.deviceMongoId.collect { id ->
+                _currentDeviceMongoId.value = id
+                AppLogger.d(tag, "Loaded current device Mongo _id: $id")
+            }
+        }
+    }
 
     fun fetchDevices() {
         viewModelScope.launch {
@@ -44,15 +58,10 @@ class LinkedDevicesViewModel @Inject constructor(
             val start = System.currentTimeMillis()
 
             val result = repository.fetchDevices()
-
             result.onSuccess { deviceList ->
-                val sorted = deviceList.sortedWith(
-                    compareByDescending<DeviceItem> { it.isPrimary }
-                        .thenByDescending { it._id == currentDeviceId }
-                )
-                _devices.value = sorted
+                _devices.value = deviceList.sortedByDescending { it.isPrimary }
                 val time = System.currentTimeMillis() - start
-                AppLogger.api(tag, "/device/list", null, "Fetched ${sorted.size} devices", time)
+                AppLogger.api(tag, "/device/list", null, "Fetched ${deviceList.size} devices", time)
             }.onFailure { e ->
                 val time = System.currentTimeMillis() - start
                 AppLogger.e(tag, "Fetch devices failed in ${time}ms", e)

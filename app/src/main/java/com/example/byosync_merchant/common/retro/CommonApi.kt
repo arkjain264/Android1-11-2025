@@ -11,11 +11,10 @@ import com.example.byosync_merchant.common.models.PhoneResponse
 import com.example.byosync_merchant.common.models.ChangeProfileDetailsRequest
 import com.example.byosync_merchant.common.models.ChangeProfilePicRequest
 import com.example.byosync_merchant.common.models.ChangeProfilePicResponse
+import com.example.byosync_merchant.common.models.LoginResponse
 import com.example.byosync_merchant.merchant.models.GenericMessageResponse
 import com.example.byosync_merchant.merchant.models.MerchantProfileResponse
-import com.example.byosync_merchant.merchant.models.MerchantRegisterResponse
 import com.example.byosync_merchant.common.models.MessageResponse
-import com.example.byosync_merchant.common.models.ReconsReportResponse
 import com.example.byosync_merchant.common.models.SendEmailOtpRequest
 import com.example.byosync_merchant.common.models.VerifyEmailOtpRequest
 import okhttp3.ResponseBody
@@ -84,7 +83,7 @@ interface CommonApiService {
     @POST("/api/v1/users/login")
     suspend fun loginUser(
         @Body body: LoginRequest
-    ): Response<MerchantRegisterResponse>
+    ): Response<LoginResponse>
 
     // 🔒 Logout
     @POST("/api/v1/users/logout")

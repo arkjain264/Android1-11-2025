@@ -3,8 +3,9 @@ package com.example.byosync_merchant.common.ViewModel
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.byosync_merchant.common.DeviceStore
 import com.example.byosync_merchant.common.logging.AppLogger
-import com.example.byosync_merchant.merchant.models.MerchantRegisterResponse
+import com.example.byosync_merchant.common.models.LoginResponse
 import com.example.byosync_merchant.common.repository.LoginRepository
 import com.example.byosync_merchant.common.utils.DeviceUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -17,19 +18,22 @@ import javax.inject.Inject
 sealed class LoginState {
     object Idle : LoginState()
     object Loading : LoginState()
-    data class Success(val response: MerchantRegisterResponse) : LoginState()
+    data class Success(val response: LoginResponse) : LoginState()
     data class Error(val message: String) : LoginState()
 }
 
 @HiltViewModel
 class LoginViewModel @Inject constructor(
     private val repository: LoginRepository,
+    private val deviceStore: DeviceStore,        // ✅ DataStore injection
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
     private val _loginState = MutableStateFlow<LoginState>(LoginState.Idle)
     val loginState: StateFlow<LoginState> = _loginState
+
     private val tag = "LoginVM"
+    private val currentDeviceId: String = DeviceUtils.getDeviceId(context)
 
     fun loginUser(name: String) {
         viewModelScope.launch {
@@ -37,14 +41,14 @@ class LoginViewModel @Inject constructor(
             AppLogger.api(tag, "/login", "name=$name", "Started")
             _loginState.value = LoginState.Loading
 
-//            val deviceId = DeviceUtils.getDeviceId(context)  // ✅ fetch device ID once here
-            AppLogger.api(tag, "/login", "name=$name", "Started")
-
-
-            val result = repository.loginUser(name)
+            val result = repository.loginUser(name, currentDeviceId)
             result.onSuccess { response ->
+                val deviceMongoId = response.data.device._id
+                AppLogger.d(tag, "Saving current device Mongo _id: $deviceMongoId")
+                deviceStore.saveDeviceMongoId(deviceMongoId) // ✅ Persist locally
+
                 val time = System.currentTimeMillis() - start
-                AppLogger.api(tag, "/login", "name=$name", "Login success", time)
+                AppLogger.api(tag, "/login", "Login success", "time=${time}ms")
                 _loginState.value = LoginState.Success(response)
             }.onFailure { e ->
                 val time = System.currentTimeMillis() - start
@@ -59,4 +63,3 @@ class LoginViewModel @Inject constructor(
         _loginState.value = LoginState.Idle
     }
 }
-

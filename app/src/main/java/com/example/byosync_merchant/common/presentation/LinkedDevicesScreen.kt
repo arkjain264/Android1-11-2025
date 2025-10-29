@@ -20,8 +20,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.common.ViewModel.LinkedDevicesViewModel
+import com.example.byosync_merchant.common.logging.AppLogger
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -31,17 +31,19 @@ fun LinkedDevicesScreen(
     viewModel: LinkedDevicesViewModel
 ) {
     val TAG = "LinkedDevicesScreen"
+
     val devices by viewModel.devices.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
     val successMessage by viewModel.successMessage.collectAsState()
+
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    val currentDeviceId = viewModel.currentDeviceId
-    val primaryDevice = devices.find { it.isPrimary }
-    val currentDevice = devices.find { it._id == currentDeviceId }
-    val isCurrentPrimary = primaryDevice?._id == currentDeviceId
+    // ✅ Get current device ID (from VM → DeviceUtils or test fallback)
+    val currentDeviceMongoId by viewModel.currentDeviceMongoId.collectAsState()
+    AppLogger.d(TAG, "Current Device ID: $currentDeviceMongoId")
+
 
     // 🔹 Lifecycle
     LaunchedEffect(Unit) {
@@ -108,7 +110,7 @@ fun LinkedDevicesScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.8f))
+                colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.85f))
             ) {
                 Row(
                     modifier = Modifier.padding(16.dp),
@@ -126,8 +128,6 @@ fun LinkedDevicesScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-
-            // 🔄 Device List
             when {
                 isLoading -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -145,7 +145,9 @@ fun LinkedDevicesScreen(
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         items(devices) { device ->
                             val isPrimary = device.isPrimary
-                            val isCurrent = device._id == currentDeviceId
+                            val isCurrent = device._id == currentDeviceMongoId
+                            AppLogger.d("LinkedDevicesScreen", "Compare → list=${device._id}, current=$currentDeviceMongoId, match=$isCurrent")
+
                             DeviceCard(
                                 deviceName = device.deviceName,
                                 deviceId = device._id,
@@ -163,8 +165,7 @@ fun LinkedDevicesScreen(
     }
 }
 
-
-/* 🔹 Device Card (with combined Primary + Current badges) */
+/* 🔹 Device Card */
 @Composable
 fun DeviceCard(
     deviceName: String,
@@ -215,49 +216,41 @@ fun DeviceCard(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row {
-                    // 👇 show both chips independently
                     if (isPrimary) {
-                        Surface(
-                            color = Color(0xFF10B981).copy(alpha = 0.15f),
-                            shape = RoundedCornerShape(6.dp)
-                        ) {
-                            Text(
-                                "Primary Device",
-                                color = Color(0xFF10B981),
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Medium,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                            )
-                        }
+                        ChipLabel("Primary Device", Color(0xFF10B981))
                         Spacer(modifier = Modifier.width(8.dp))
                     }
-
                     if (isCurrent) {
-                        Surface(
-                            color = Color(0xFF2563EB).copy(alpha = 0.15f),
-                            shape = RoundedCornerShape(6.dp)
-                        ) {
-                            Text(
-                                "This Device",
-                                color = Color(0xFF2563EB),
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Medium,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                            )
-                        }
+                        ChipLabel("This Device", Color(0xFF2563EB))
                     }
                 }
 
                 if (!isPrimary) {
                     TextButton(onClick = {
-                        AppLogger.i("DeviceCard", "[UI] Make Primary clicked → $deviceId")
+                        AppLogger.i(TAG, "[UI] Make Primary clicked → $deviceId")
                         onChangePrimary()
                     }) {
                         Text("Make Primary", color = Color(0xFF1E3A8A), fontSize = 13.sp)
                     }
                 }
             }
-
         }
+    }
+}
+
+/* 🟦 Reusable chip composable */
+@Composable
+private fun ChipLabel(text: String, color: Color) {
+    Surface(
+        color = color.copy(alpha = 0.15f),
+        shape = RoundedCornerShape(6.dp)
+    ) {
+        Text(
+            text,
+            color = color,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+        )
     }
 }

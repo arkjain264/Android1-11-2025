@@ -59,9 +59,15 @@ fun HomeScreen(
     val userState by userProfileViewModel.userState.collectAsState()
 
     // ✅ Device primary check
+// 🔹 Fetch devices and current device info
     val devices by linkedDevicesViewModel.devices.collectAsState()
-    val currentDeviceId = linkedDevicesViewModel.currentDeviceId
-    val isPrimaryDevice = devices.any { it.isPrimary && it._id == currentDeviceId }
+    val currentDeviceMongoId by linkedDevicesViewModel.currentDeviceMongoId.collectAsState() // ✅ from DataStore
+
+// ✅ Determine if current device is the primary one
+    val isPrimaryDevice = remember(devices, currentDeviceMongoId) {
+        devices.any { it.isPrimary && it._id == currentDeviceMongoId }
+    }
+
 
     var drawerOpen by remember { mutableStateOf(false) }
     val primaryBlue = Color(0xFF4B548D)

@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.byosync_merchant.common.DeviceStore
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.common.utils.DeviceUtils
 import com.example.byosync_merchant.merchant.models.Address
@@ -26,9 +27,10 @@ sealed class RegisterState {
 @HiltViewModel
 class MerchantRegisterViewModel @Inject constructor(
     private val repository: MerchantRegistrationRepository,
+    private val deviceStore: DeviceStore,                     // ✅ Add this line
     @ApplicationContext private val context: Context
-
 ) : ViewModel() {
+
 
     // --- FORM FIELDS ---
     val merchantName = MutableStateFlow("")
@@ -175,6 +177,10 @@ class MerchantRegisterViewModel @Inject constructor(
             result.onSuccess { response ->
                 val time = System.currentTimeMillis() - start
                 lastRegisteredDeviceId = response.data.newDevice._id
+                viewModelScope.launch {
+                    deviceStore.saveDeviceMongoId(response.data.newDevice._id)
+                    AppLogger.d(tag, "Saved Device MongoId → ${response.data.newDevice._id}")
+                }
                 AppLogger.api(tag, "/merchant/register", null, "Success: ${response.message}", time)
                 _registerState.value = RegisterState.Success("✅ Registration success: ${response.message}")
             }.onFailure { e ->

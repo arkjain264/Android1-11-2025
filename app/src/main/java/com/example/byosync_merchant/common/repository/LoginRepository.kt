@@ -2,9 +2,8 @@ package com.example.byosync_merchant.common.repository
 
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.common.models.LoginRequest
+import com.example.byosync_merchant.common.models.LoginResponse
 import com.example.byosync_merchant.common.retro.CommonApiService
-import com.example.byosync_merchant.merchant.models.MerchantRegisterResponse
-import com.example.byosync_merchant.merchant.retro.MerchantApiService
 import retrofit2.HttpException
 import java.io.IOException
 import javax.inject.Inject
@@ -15,16 +14,15 @@ class LoginRepository @Inject constructor(
 
     private val tag = "LoginRepo"
 
-    suspend fun loginUser(name: String): Result<MerchantRegisterResponse> {
+    suspend fun loginUser(name: String, deviceId: String): Result<LoginResponse> {
         val start = System.currentTimeMillis()
-        val deviceId = "123456s"
+        AppLogger.api(tag, "/login", "name=$name, deviceId=$deviceId", "Started")
 
-        AppLogger.api(tag, "/login", "name=$name", "Started")
         return try {
             val request = LoginRequest(name = name, deviceId = deviceId)
             val response = apiService.loginUser(request)
-
             val time = System.currentTimeMillis() - start
+
             if (response.isSuccessful && response.body() != null) {
                 AppLogger.api(tag, "/login", null, "Login successful", time)
                 Result.success(response.body()!!)
