@@ -8,8 +8,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,13 +23,16 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.byosync_merchant.R
 import com.example.byosync_merchant.common.logging.AppLogger
+import com.example.byosync_merchant.merchant.ViewModels.CreateOrderState
+import com.example.byosync_merchant.merchant.ViewModels.CreateOrderViewModel
 import com.example.byosync_merchant.merchant.navigation.Screen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScanScreen(
     navController: NavController,
-    amount: Double
+    amount: Double,
+    createOrderVM: CreateOrderViewModel
 ) {
     val TAG = "ScanScreen"
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -41,6 +43,8 @@ fun ScanScreen(
         AppLogger.screen(TAG, "ScanScreen", "Opened")
         onDispose { AppLogger.screen(TAG, "ScanScreen", "Closed") }
     }
+
+    val orderState by createOrderVM.state.collectAsState()
 
     Box(
         modifier = Modifier
@@ -142,9 +146,11 @@ fun ScanScreen(
             // 🔹 Complete Scan Button
             Button(
                 onClick = {
-                    AppLogger.i(TAG, "[UI] Complete Scan clicked → Navigating to PaymentSuccessScreen")
-                    navController.navigate(
-                        Screen.PaymentSuccess.createRoute(amount, dummyCustomer)
+                    AppLogger.i(TAG, "[UI] Complete Scan clicked → createOrder() called")
+                    createOrderVM.createOrder(
+                        merchantId = "68e9efd36e83b17238b9f2a4", // sample merchant ID
+                        amount = amount,
+                        currency = "INR"
                     )
                 },
                 modifier = Modifier
@@ -165,13 +171,38 @@ fun ScanScreen(
                         ),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = stringResource(R.string.scan_screen_button_text),
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White
-                    )
+                    if (orderState is CreateOrderState.Loading) {
+                        CircularProgressIndicator(
+                            color = Color.White,
+                            strokeWidth = 2.dp,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    } else {
+                        Text(
+                            text = stringResource(R.string.scan_screen_button_text),
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color.White
+                        )
+                    }
                 }
+            }
+
+            // 🔹 Handle Success / Error State
+            when (val state = orderState) {
+                is CreateOrderState.Success -> {
+                    LaunchedEffect(state) {
+                        AppLogger.i(TAG, "[SUCCESS] Order created → Navigating to PaymentSuccessScreen")
+                        navController.navigate(Screen.PaymentSuccess.createRoute(amount, dummyCustomer))
+                    }
+                }
+                is CreateOrderState.Error -> {
+                    LaunchedEffect(state) {
+                        AppLogger.e(TAG, "[ERROR] Order creation failed → ${state.error}")
+                        // TODO: Replace with Snackbar if you prefer
+                    }
+                }
+                else -> Unit
             }
         }
     }

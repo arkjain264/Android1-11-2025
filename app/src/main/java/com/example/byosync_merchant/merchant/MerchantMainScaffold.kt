@@ -84,6 +84,8 @@ fun MerchantMainScaffold(rootNavController: NavHostController) {
     val merchantProfileVM: MerchantProfileViewModel = hiltViewModel()
     val linkedDevicesVM: LinkedDevicesViewModel = hiltViewModel()
 
+    val createOrderVM: CreateOrderViewModel = hiltViewModel()
+
 
     Scaffold(
         modifier = Modifier
@@ -128,7 +130,8 @@ fun MerchantMainScaffold(rootNavController: NavHostController) {
                 AppLogger.screen(tag, "ScanScreen", "Opened with amount=$amount")
                 ScanScreen(
                     navController = innerNavController,
-                    amount = amount
+                    amount = amount,
+                    createOrderVM = createOrderVM
                 )
             }
 

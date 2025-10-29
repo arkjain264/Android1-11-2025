@@ -16,7 +16,6 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -31,11 +30,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -44,6 +48,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -57,9 +62,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -71,19 +73,19 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.example.byosync_merchant.R
 import com.example.byosync_merchant.common.ViewModel.LoginState
 import com.example.byosync_merchant.common.ViewModel.LoginViewModel
-import com.example.byosync_merchant.merchant.ViewModels.MerchantRegisterViewModel
 import com.example.byosync_merchant.common.ViewModel.PhoneOtpViewModel
+import com.example.byosync_merchant.common.logging.AppLogger
+import com.example.byosync_merchant.merchant.ViewModels.MerchantRegisterViewModel
 import com.example.byosync_merchant.merchant.ViewModels.RegisterState
 import com.example.byosync_merchant.merchant.utility.CameraXPreview
-import com.example.byosync_merchant.R
-import com.example.byosync_merchant.common.logging.AppLogger
+import com.example.byosync_merchant.ui.theme.primaryBlue
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
 import kotlinx.coroutines.delay
-
 
 @Composable
 fun AuthScreen(
@@ -94,207 +96,189 @@ fun AuthScreen(
     onRegisterSuccess: () -> Unit,
     onLoginSuccess: () -> Unit,
     onRegisterRequested: () -> Unit
-)
- {
+) {
     val TAG = "AuthScreen"
     var showLogin by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { AppLogger.screen(TAG, "AuthScreen", "Opened") }
     DisposableEffect(Unit) { onDispose { AppLogger.screen(TAG, "AuthScreen", "Closed") } }
 
-    val primaryBlue = Color(0xFF4B548D)
-
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.White)
     ) {
-        // subtle radial background
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(
-                        primaryBlue.copy(alpha = 0.05f),
-                        Color.Transparent
-                    ),
-                    radius = size.width * 0.7f
-                ),
-                center = Offset(size.width * 0.5f, size.height * 0.3f)
+        // Back button at top left
+        IconButton(
+            onClick = {
+                AppLogger.i(TAG, "[UI] AuthScreen back clicked → popBackStack()")
+                navController.popBackStack()
+            },
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(16.dp)
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = "Back",
+                tint = primaryBlue,
+                modifier = Modifier.size(28.dp)
             )
         }
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 5.dp),
-            verticalArrangement = Arrangement.Center,
+                .padding(horizontal = 24.dp)
+                .padding(top = 80.dp),
+            verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            IconButton(
-                onClick = {
-                    AppLogger.i(TAG, "[UI] AuthScreen back clicked → popBackStack()")
-                    // popBackStack via the navController (we'll pass it in)
-                    navController.popBackStack()
-                },
-                modifier = Modifier.align(Alignment.Start)
+            // Header with animated visibility
+            AnimatedVisibility(
+                visible = !showLogin,
+                enter = fadeIn(animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy)) +
+                        scaleIn(initialScale = 0.9f, animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy)),
+                exit = fadeOut(animationSpec = tween(200)) +
+                        scaleOut(targetScale = 0.95f, animationSpec = tween(200))
             ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
-                    tint = primaryBlue
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.padding(bottom = 48.dp)
+                ) {
+                    // Icon circle
+                    Box(
+                        modifier = Modifier
+                            .size(80.dp)
+                            .clip(CircleShape)
+                            .background(primaryBlue.copy(alpha = 0.1f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Lock,
+                            contentDescription = null,
+                            tint = primaryBlue,
+                            modifier = Modifier.size(36.dp)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    Text(
+                        text = stringResource(R.string.auth_welcome_to),
+                        color = Color(0xFF6B7280),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Normal,
+                        letterSpacing = 1.sp
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.auth_app_name),
+                        fontSize = 32.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = primaryBlue
+                    )
+                }
+            }
+
+            // Choice buttons (Login / Register)
+            AnimatedVisibility(
+                visible = !showLogin,
+                enter = fadeIn(
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                        stiffness = Spring.StiffnessLow
+                    )
+                ) + expandVertically(animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy)),
+                exit = fadeOut(animationSpec = tween(150)) +
+                        shrinkVertically(animationSpec = tween(150))
+            ) {
+                AuthChoiceSection(
+                    onLoginClick = {
+                        AppLogger.i(TAG, "[UI] Button clicked: Login")
+                        showLogin = true
+                    },
+                    onRegisterClick = {
+                        AppLogger.i(TAG, "[UI] Button clicked: Register → navigate to Consent")
+                        onRegisterRequested()
+                    }
                 )
             }
 
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(5.dp))
-                    .background(Color.White)
-                    .shadow(
-                        elevation = 8.dp,
-                        shape = RoundedCornerShape(14.dp),
-                        spotColor = primaryBlue.copy(alpha = 0.05f)
-                    )
-                    .padding(28.dp)
+            // Login Flow
+            AnimatedVisibility(
+                visible = showLogin,
+                enter = fadeIn(animationSpec = tween(250, easing = FastOutSlowInEasing)) +
+                        slideInVertically(
+                            initialOffsetY = { it / 4 },
+                            animationSpec = tween(250, easing = FastOutSlowInEasing)
+                        ),
+                exit = fadeOut(animationSpec = tween(200)) +
+                        slideOutVertically(
+                            targetOffsetY = { it / 4 },
+                            animationSpec = tween(200)
+                        )
             ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    // 🧭 Header
-                    AnimatedVisibility(
-                        visible = !showLogin,
-                        enter = fadeIn(animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy)) +
-                                scaleIn(initialScale = 0.9f, animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy)),
-                        exit = fadeOut(animationSpec = tween(200)) +
-                                scaleOut(targetScale = 0.95f, animationSpec = tween(200))
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.padding(bottom = 32.dp)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.auth_welcome_to),
-                                color = Color(0xFF6B7280),
-                                style = MaterialTheme.typography.titleMedium.copy(
-                                    letterSpacing = 1.5.sp,
-                                    fontWeight = FontWeight.Normal
-                                )
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = stringResource(R.string.auth_app_name),
-                                style = MaterialTheme.typography.displayLarge.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    color = primaryBlue
-                                )
-                            )
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Box(
-                                modifier = Modifier
-                                    .width(60.dp)
-                                    .height(3.dp)
-                                    .clip(RoundedCornerShape(2.dp))
-                                    .background(primaryBlue)
-                            )
-                        }
-                    }
-
-                    // 🟦 Choice buttons (Login / Register)
-                    AnimatedVisibility(
-                        visible = !showLogin,
-                        enter = fadeIn(
-                            animationSpec = spring(
-                                dampingRatio = Spring.DampingRatioMediumBouncy,
-                                stiffness = Spring.StiffnessLow
-                            )
-                        ) + expandVertically(animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy)),
-                        exit = fadeOut(animationSpec = tween(150)) +
-                                shrinkVertically(animationSpec = tween(150))
-                    ) {
-                        AuthChoiceSection(
-                            onLoginClick = {
-                                AppLogger.i(TAG, "[UI] Button clicked: Login")
-                                showLogin = true
-                            },
-                            onRegisterClick = {
-                                AppLogger.i(TAG, "[UI] Button clicked: Register → navigate to Consent")
-                                onRegisterRequested() // 👈 direct navigation to consent
-                            }
-                        )
-                    }
-
-                    // 🟨 Login Flow
-                    AnimatedVisibility(
-                        visible = showLogin,
-                        enter = fadeIn(animationSpec = tween(250, easing = FastOutSlowInEasing)) +
-                                slideInVertically(
-                                    initialOffsetY = { it / 4 },
-                                    animationSpec = tween(250, easing = FastOutSlowInEasing)
-                                ),
-                        exit = fadeOut(animationSpec = tween(200)) +
-                                slideOutVertically(
-                                    targetOffsetY = { it / 4 },
-                                    animationSpec = tween(200)
-                                )
-                    ) {
-                        LoginSection(
-                            onBack = {
-                                AppLogger.i(TAG, "[UI] Back clicked in LoginSection")
-                                showLogin = false
-                            },
-                            onLoginSuccess = {
-                                AppLogger.i(TAG, "[NAV] Login success → HomeScreen")
-                                onLoginSuccess()
-                            },
-                            loginViewModel = loginViewModel
-                        )
-                    }
-                }
+                LoginSection(
+                    onBack = {
+                        AppLogger.i(TAG, "[UI] Back clicked in LoginSection")
+                        showLogin = false
+                    },
+                    onLoginSuccess = {
+                        AppLogger.i(TAG, "[NAV] Login success → HomeScreen")
+                        onLoginSuccess()
+                    },
+                    loginViewModel = loginViewModel
+                )
             }
         }
     }
 }
 
-
 @Composable
 fun AuthChoiceSection(onLoginClick: () -> Unit, onRegisterClick: () -> Unit) {
-    val primaryBlue = Color(0xFF4B548D)
-
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         Text(
             text = stringResource(R.string.auth_get_started),
-            fontSize = 20.sp,
-            color = primaryBlue,
-            fontWeight = FontWeight.SemiBold
+            fontSize = 22.sp,
+            color = Color(0xFF1F2937),
+            fontWeight = FontWeight.Bold
         )
         Text(
             text = stringResource(R.string.auth_choose_continue),
             color = Color(0xFF6B7280),
-            fontSize = 14.sp
+            fontSize = 15.sp,
+            textAlign = TextAlign.Center
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
+        // Login button - filled
         Button(
             onClick = onLoginClick,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(52.dp),
-            shape = RoundedCornerShape(12.dp),
+                .height(56.dp),
+            shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = primaryBlue,
                 contentColor = Color.White
             ),
             elevation = ButtonDefaults.buttonElevation(
                 defaultElevation = 0.dp,
-                pressedElevation = 0.dp
+                pressedElevation = 2.dp
             )
         ) {
+            Icon(
+                imageVector = Icons.Default.Person,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = stringResource(R.string.auth_login_button),
                 fontSize = 16.sp,
@@ -302,12 +286,13 @@ fun AuthChoiceSection(onLoginClick: () -> Unit, onRegisterClick: () -> Unit) {
             )
         }
 
+        // Register button - outlined
         Button(
             onClick = onRegisterClick,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(52.dp),
-            shape = RoundedCornerShape(12.dp),
+                .height(56.dp),
+            shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color.White,
                 contentColor = primaryBlue
@@ -318,6 +303,12 @@ fun AuthChoiceSection(onLoginClick: () -> Unit, onRegisterClick: () -> Unit) {
                 pressedElevation = 0.dp
             )
         ) {
+            Icon(
+                imageVector = Icons.Default.CheckCircle,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = stringResource(R.string.auth_register_button),
                 fontSize = 16.sp,
@@ -327,8 +318,6 @@ fun AuthChoiceSection(onLoginClick: () -> Unit, onRegisterClick: () -> Unit) {
     }
 }
 
-
-
 @OptIn(ExperimentalPermissionsApi::class)
 @Composable
 fun LoginSection(
@@ -337,7 +326,6 @@ fun LoginSection(
     loginViewModel: LoginViewModel
 ) {
     val TAG = "LoginSection"
-    val primaryBlue = Color(0xFF4B548D)
     val cameraPermissionState = rememberPermissionState(Manifest.permission.CAMERA)
 
     LaunchedEffect(Unit) { AppLogger.screen(TAG, "LoginSection", "Opened") }
@@ -355,36 +343,56 @@ fun LoginSection(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
+            // Permission icon
+            Box(
+                modifier = Modifier
+                    .size(100.dp)
+                    .clip(CircleShape)
+                    .background(primaryBlue.copy(alpha = 0.1f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Lock,
+                    contentDescription = null,
+                    tint = primaryBlue,
+                    modifier = Modifier.size(48.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(32.dp))
+
             Text(
                 text = stringResource(R.string.login_permission_title),
-                style = MaterialTheme.typography.headlineSmall.copy(
-                    fontWeight = FontWeight.Bold,
-                    color = primaryBlue
-                )
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF1F2937),
+                textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = stringResource(R.string.login_permission_description),
-                style = MaterialTheme.typography.bodyMedium,
+                fontSize = 15.sp,
                 textAlign = TextAlign.Center,
-                color = Color(0xFF6B7280)
+                color = Color(0xFF6B7280),
+                lineHeight = 22.sp
             )
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(40.dp))
             Button(
                 onClick = {
                     AppLogger.i(TAG, "[UI] Requesting camera permission")
-                    cameraPermissionState.launchPermissionRequest() },
+                    cameraPermissionState.launchPermissionRequest()
+                },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(12.dp),
+                    .height(56.dp),
+                shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = primaryBlue,
                     contentColor = Color.White
                 ),
                 elevation = ButtonDefaults.buttonElevation(
                     defaultElevation = 0.dp,
-                    pressedElevation = 0.dp
+                    pressedElevation = 2.dp
                 )
             ) {
                 Text(
@@ -396,18 +404,18 @@ fun LoginSection(
             Spacer(modifier = Modifier.height(16.dp))
             TextButton(onClick = {
                 AppLogger.i(TAG, "[UI] Go Back clicked")
-                onBack }) {
+                onBack
+            }) {
                 Text(
                     text = stringResource(R.string.login_permission_go_back_button),
                     color = primaryBlue,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 15.sp
                 )
             }
         }
     }
 }
-
-
 
 @Composable
 fun RegisterFlow(
@@ -428,7 +436,6 @@ fun RegisterFlow(
 
     val context = LocalContext.current
 
-    // 🔁 Navigation trigger from OTP to form
     LaunchedEffect(Unit) {
         phoneOtpViewModel.navigationEvent.collect {
             AppLogger.i(TAG, "[NAV] OTP verified → Form Step")
@@ -436,7 +443,6 @@ fun RegisterFlow(
         }
     }
 
-    // ⚠️ Error toast handling
     uiState.error?.let { message ->
         LaunchedEffect(message) {
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
@@ -472,7 +478,6 @@ fun RegisterFlow(
                 otpRequested = uiState.currentStage == 2,
                 isLoading = uiState.isLoading
             )
-
         }
 
         "form_step" -> {
@@ -481,7 +486,8 @@ fun RegisterFlow(
                 phoneNumber = phoneNumber,
                 onRegisterSuccess = {
                     AppLogger.i(TAG, "[NAV] Registration success → Home")
-                    onRegisterSuccess() },
+                    onRegisterSuccess()
+                },
                 merchantRegisterViewModel = merchantRegisterViewModel
             )
         }
@@ -501,13 +507,10 @@ fun OtpScreen(
     isLoading: Boolean
 ) {
     val TAG = "OtpScreen"
-    val primaryBlue = Color(0xFF4B548D)
 
-    // 🕒 Resend OTP timer state
     var resendTimer by remember { mutableStateOf(60) }
     var isResendEnabled by remember { mutableStateOf(false) }
 
-    // Start countdown when OTP is first requested
     LaunchedEffect(otpRequested) {
         if (otpRequested) {
             isResendEnabled = false
@@ -528,41 +531,61 @@ fun OtpScreen(
             .fillMaxSize()
             .background(Color.White)
     ) {
+        // Back button at top left
+        IconButton(
+            onClick = {
+                AppLogger.i(TAG, "[UI] Back clicked")
+                onBack()
+            },
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(16.dp)
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = "Back",
+                tint = primaryBlue,
+                modifier = Modifier.size(28.dp)
+            )
+        }
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp),
+                .padding(horizontal = 24.dp)
+                .padding(top = 80.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // 🔙 Back button
-            TextButton(
-                onClick = {
-                    AppLogger.i(TAG, "[UI] Back clicked")
-                    onBack()
-                },
-                modifier = Modifier.align(Alignment.Start)
+            // Icon
+            Box(
+                modifier = Modifier
+                    .size(80.dp)
+                    .clip(CircleShape)
+                    .background(primaryBlue.copy(alpha = 0.1f)),
+                contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = stringResource(R.string.otp_screen_back_button),
-                    color = primaryBlue,
-                    fontWeight = FontWeight.Medium
+                Icon(
+                    imageVector = Icons.Default.Phone,
+                    contentDescription = null,
+                    tint = primaryBlue,
+                    modifier = Modifier.size(36.dp)
                 )
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 
-            // 🧾 Titles
             Text(
                 text = if (!otpRequested)
                     stringResource(R.string.otp_screen_title_phone_verification)
                 else
                     stringResource(R.string.otp_screen_title_enter_otp),
                 fontSize = 28.sp,
-                color = primaryBlue,
-                fontWeight = FontWeight.Bold
+                color = Color(0xFF1F2937),
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             Text(
                 text = if (!otpRequested)
@@ -570,13 +593,14 @@ fun OtpScreen(
                 else
                     stringResource(R.string.otp_screen_subtitle_verify),
                 color = Color(0xFF6B7280),
-                fontSize = 14.sp,
-                textAlign = TextAlign.Center
+                fontSize = 15.sp,
+                textAlign = TextAlign.Center,
+                lineHeight = 22.sp
             )
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(40.dp))
 
-            // 📱 Phone input
+            // Phone input
             OutlinedTextField(
                 value = phone,
                 onValueChange = {
@@ -587,9 +611,9 @@ fun OtpScreen(
                 },
                 label = { Text(stringResource(R.string.otp_screen_label_phone_number)) },
                 placeholder = { Text(stringResource(R.string.otp_screen_placeholder_phone_number)) },
-                prefix = { Text("+91 ") },
+                prefix = { Text("+91 ", color = Color(0xFF6B7280)) },
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(14.dp),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                 enabled = !otpRequested,
                 colors = OutlinedTextFieldDefaults.colors(
@@ -607,9 +631,9 @@ fun OtpScreen(
                 )
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
-            // 🔐 OTP input
+            // OTP input
             if (otpRequested) {
                 OutlinedTextField(
                     value = otp,
@@ -622,7 +646,7 @@ fun OtpScreen(
                     label = { Text(stringResource(R.string.otp_screen_label_verification_code)) },
                     placeholder = { Text(stringResource(R.string.otp_screen_placeholder_verification_code)) },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(14.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = Color(0xFF1F2937),
@@ -635,9 +659,9 @@ fun OtpScreen(
                     )
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
-                // 🔁 Resend OTP section
+                // Resend OTP
                 TextButton(
                     onClick = {
                         if (isResendEnabled) {
@@ -654,15 +678,16 @@ fun OtpScreen(
                             "Resend OTP"
                         else
                             "Resend OTP in ${resendTimer}s",
-                        color = if (isResendEnabled) primaryBlue else Color.Gray,
-                        fontWeight = FontWeight.Medium
+                        color = if (isResendEnabled) primaryBlue else Color(0xFF9CA3AF),
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 15.sp
                     )
                 }
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(12.dp))
             }
 
-            // 🧩 Action button
+            // Action button
             Button(
                 onClick = {
                     if (!otpRequested) {
@@ -675,23 +700,26 @@ fun OtpScreen(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(12.dp),
+                    .height(56.dp),
+                shape = RoundedCornerShape(14.dp),
                 enabled = !isLoading && (if (!otpRequested) phone.length == 10 else otp.length == 6),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = primaryBlue,
                     contentColor = Color.White,
-                    disabledContainerColor = primaryBlue.copy(alpha = 0.5f),
+                    disabledContainerColor = primaryBlue.copy(alpha = 0.4f),
                     disabledContentColor = Color.White.copy(alpha = 0.7f)
                 ),
-                elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp)
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 0.dp,
+                    pressedElevation = 2.dp
+                )
             ) {
                 if (isLoading) {
                     AppLogger.i(TAG, "[STATE] Loading OTP action")
                     CircularProgressIndicator(
                         color = Color.White,
                         strokeWidth = 2.dp,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(22.dp)
                     )
                 } else {
                     Text(
@@ -708,10 +736,6 @@ fun OtpScreen(
     }
 }
 
-
-
-
-
 @Composable
 fun CameraLoginScreen(
     onBack: () -> Unit,
@@ -726,7 +750,6 @@ fun CameraLoginScreen(
     LaunchedEffect(Unit) { AppLogger.screen(TAG, "CameraLoginScreen", "Opened") }
     DisposableEffect(Unit) { onDispose { AppLogger.screen(TAG, "CameraLoginScreen", "Closed") } }
 
-    val primaryBlue = Color(0xFF4B548D)
     val emptyNameToast = context.getString(R.string.camera_login_empty_name_toast)
     val successToast = context.getString(R.string.camera_login_success_toast)
 
@@ -735,51 +758,53 @@ fun CameraLoginScreen(
             .fillMaxSize()
             .background(Color.White)
     ) {
+        // Back button at top left
+        IconButton(
+            onClick = {
+                AppLogger.i(TAG, "[UI] Back clicked")
+                onBack()
+            },
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(16.dp)
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = "Back",
+                tint = primaryBlue,
+                modifier = Modifier.size(28.dp)
+            )
+        }
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp),
+                .padding(horizontal = 24.dp)
+                .padding(top = 80.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            TextButton(
-                onClick = {
-                    AppLogger.i(TAG, "[UI] Back clicked")
-                    onBack },
-                modifier = Modifier.align(Alignment.Start)
-            ) {
-                Text(
-                    text = stringResource(R.string.camera_login_back_button),
-                    color = primaryBlue,
-                    fontWeight = FontWeight.Medium
-                )
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
             Text(
                 text = stringResource(R.string.camera_login_title),
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
-                color = primaryBlue
+                color = Color(0xFF1F2937)
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = stringResource(R.string.camera_login_subtitle),
                 color = Color(0xFF6B7280),
-                fontSize = 15.sp
+                fontSize = 15.sp,
+                textAlign = TextAlign.Center
             )
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(40.dp))
 
-            Box(
-                modifier = Modifier
-                    .size(280.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .border(
-                        width = 3.dp,
-                        color = primaryBlue.copy(alpha = 0.3f),
-                        shape = RoundedCornerShape(20.dp)
-                    )
+            // Camera preview with modern border
+            Surface(
+                modifier = Modifier.size(280.dp),
+                shape = RoundedCornerShape(24.dp),
+                color = Color.Transparent,
+                border = BorderStroke(3.dp, primaryBlue.copy(alpha = 0.2f))
             ) {
                 CameraXPreview(
                     lifecycleOwner = LocalLifecycleOwner.current,
@@ -787,27 +812,29 @@ fun CameraLoginScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(40.dp))
 
             OutlinedTextField(
                 value = userName,
                 onValueChange = {
-                    AppLogger.i(TAG, "[UI] Typing username: ${'$'}it")
-                    userName = it },
+                    AppLogger.i(TAG, "[UI] Typing username: $it")
+                    userName = it
+                },
                 label = { Text(stringResource(R.string.camera_login_enter_name_label)) },
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = Color(0xFF1F2937),
                     unfocusedTextColor = Color(0xFF1F2937),
                     focusedBorderColor = primaryBlue,
                     unfocusedBorderColor = Color(0xFFE5E7EB),
                     focusedLabelColor = primaryBlue,
-                    unfocusedLabelColor = Color(0xFF6B7280)
+                    unfocusedLabelColor = Color(0xFF6B7280),
+                    cursorColor = primaryBlue
                 )
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 
             Button(
                 onClick = {
@@ -821,13 +848,16 @@ fun CameraLoginScreen(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(12.dp),
+                    .height(56.dp),
+                shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = primaryBlue,
                     contentColor = Color.White
                 ),
-                elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp)
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 0.dp,
+                    pressedElevation = 2.dp
+                )
             ) {
                 Text(
                     text = stringResource(R.string.auth_login_button),
@@ -850,7 +880,7 @@ fun CameraLoginScreen(
                     loginViewModel.resetState()
                 }
                 is LoginState.Error -> {
-                    AppLogger.e(TAG, "[STATE] Error: ${'$'}{state.message}")
+                    AppLogger.e(TAG, "[STATE] Error: ${state.message}")
                     Toast.makeText(context, state.message, Toast.LENGTH_SHORT).show()
                     loginViewModel.resetState()
                 }
@@ -859,10 +889,6 @@ fun CameraLoginScreen(
         }
     }
 }
-
-
-
-
 
 @Composable
 fun RegisterForm(
@@ -889,14 +915,12 @@ fun RegisterForm(
 
     val context = LocalContext.current
     val successToast = context.getString(R.string.register_form_success_toast)
-    val primaryBlue = Color(0xFF4B548D)
 
     LaunchedEffect(Unit) { AppLogger.screen(TAG, "RegisterForm", "Opened") }
     DisposableEffect(Unit) { onDispose { AppLogger.screen(TAG, "RegisterForm", "Closed") } }
 
-
     LaunchedEffect(phoneNumber) {
-        AppLogger.i(TAG, "[STATE] Pre-fill phone: ${'$'}phoneNumber")
+        AppLogger.i(TAG, "[STATE] Pre-fill phone: $phoneNumber")
         merchantRegisterViewModel.onPhoneChange(phoneNumber)
     }
 
@@ -927,20 +951,38 @@ fun RegisterForm(
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            // Header with icon
+            Box(
+                modifier = Modifier
+                    .size(70.dp)
+                    .clip(CircleShape)
+                    .background(primaryBlue.copy(alpha = 0.1f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.CheckCircle,
+                    contentDescription = null,
+                    tint = primaryBlue,
+                    modifier = Modifier.size(32.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
             Text(
                 text = stringResource(R.string.register_form_title),
-                style = MaterialTheme.typography.headlineMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    color = primaryBlue
-                )
+                fontSize = 26.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF1F2937)
             )
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = stringResource(R.string.register_form_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color(0xFF6B7280)
+                fontSize = 15.sp,
+                color = Color(0xFF6B7280),
+                textAlign = TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(40.dp))
 
             SectionTitle(stringResource(R.string.register_form_business_info_title))
             SimpleTextField(
@@ -966,10 +1008,10 @@ fun RegisterForm(
             SimpleTextField(
                 value = upiId,
                 onValueChange = {
-                    AppLogger.i(TAG, "[UI] UpiId  changed → $it")
+                    AppLogger.i(TAG, "[UI] UpiId changed → $it")
                     merchantRegisterViewModel.onUpiChange(it)
                 },
-                label = stringResource(R.string.register_form_gst_number_label),
+                label = "UPI ID",
                 isError = upiError != null,
                 errorMessage = upiError
             )
@@ -1014,7 +1056,7 @@ fun RegisterForm(
                 modifier = Modifier.fillMaxWidth(),
                 enabled = false,
                 readOnly = true,
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     disabledTextColor = primaryBlue,
                     disabledBorderColor = Color(0xFFE5E7EB),
@@ -1077,28 +1119,30 @@ fun RegisterForm(
                 keyboardType = KeyboardType.Number
             )
 
-
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(40.dp))
 
             Button(
                 onClick = { merchantRegisterViewModel.submitRegistration() },
                 enabled = registerState !is RegisterState.Loading,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(12.dp),
+                    .height(56.dp),
+                shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = primaryBlue,
                     contentColor = Color.White,
-                    disabledContainerColor = primaryBlue.copy(alpha = 0.5f)
+                    disabledContainerColor = primaryBlue.copy(alpha = 0.4f)
                 ),
-                elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp)
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 0.dp,
+                    pressedElevation = 2.dp
+                )
             ) {
                 if (registerState is RegisterState.Loading)
                     CircularProgressIndicator(
                         color = Color.White,
                         strokeWidth = 2.dp,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(22.dp)
                     )
                 else
                     Text(
@@ -1113,25 +1157,30 @@ fun RegisterForm(
     }
 }
 
-
-
-// Components
-
 @Composable
 fun SectionTitle(title: String) {
-    val primaryBlue = Color(0xFF4B548D)
-
-    Text(
-        text = title,
-        fontSize = 15.sp,
-        fontWeight = FontWeight.SemiBold,
-        color = primaryBlue,
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp)
-    )
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .width(4.dp)
+                .height(20.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(primaryBlue)
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(
+            text = title,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color(0xFF1F2937)
+        )
+    }
 }
-
 
 @Composable
 fun SimpleTextField(
@@ -1143,15 +1192,13 @@ fun SimpleTextField(
     isError: Boolean = false,
     errorMessage: String? = null
 ) {
-    val primaryBlue = Color(0xFF4B548D)
-
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
         modifier = modifier,
         singleLine = true,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(14.dp),
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         isError = isError,
         colors = OutlinedTextFieldDefaults.colors(
@@ -1171,6 +1218,5 @@ fun SimpleTextField(
             }
         }
     )
-    Spacer(modifier = Modifier.height(12.dp))
+    Spacer(modifier = Modifier.height(16.dp))
 }
-

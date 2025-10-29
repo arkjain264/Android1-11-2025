@@ -305,7 +305,7 @@ private fun UserProfileContent(
                 Modifier.size(130.dp).background(brush = Brush.linearGradient(listOf(lightSkyBlue, skyBlue)), shape = CircleShape).padding(4.dp),
                 contentAlignment = Alignment.Center
             ) {
-                val painter = rememberAsyncImagePainter(model = profilePicUrl ?: R.drawable.byosync_logo)
+                val painter = rememberAsyncImagePainter(model = profilePicUrl ?: R.drawable.byosync)
                 Box(
                     modifier = Modifier
                         .fillMaxSize()

@@ -63,26 +63,32 @@ fun AuthScreen(
             .fillMaxSize()
             .background(Color.White)
             .padding(horizontal = 5.dp)
+            .statusBarsPadding()
     ) {
+        // Back arrow on top left
+        IconButton(
+            onClick = {
+                AppLogger.i(TAG, "[UI] AuthScreen back clicked → popBackStack()")
+                navController.popBackStack()
+            },
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(top = 8.dp, start = 8.dp)
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = "Back",
+                tint = primaryBlue
+            )
+        }
+
         Column(
-            modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.Center,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = 80.dp), // Reduced from 60dp to bring content down a bit
+            verticalArrangement = Arrangement.Top, // Changed from Center to Top
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            IconButton(
-                onClick = {
-                    AppLogger.i(TAG, "[UI] AuthScreen back clicked → popBackStack()")
-                    // popBackStack via the navController (we'll pass it in)
-                    navController.popBackStack()
-                },
-                modifier = Modifier.align(Alignment.Start)
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
-                    tint = primaryBlue
-                )
-            }
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -166,7 +172,7 @@ fun AuthScreen(
 
 /** USER RegisterFlow: OTP → UserRegisterForm */
 @Composable
- fun RegisterFlow_User(
+fun RegisterFlow_User(
     onBack: () -> Unit,
     onRegisterSuccess: () -> Unit,
     phoneOtpViewModel: PhoneOtpViewModel,
@@ -299,7 +305,6 @@ private fun UserRegisterForm(
         )
 
         // --- Email (validated)
-        // --- Email (validated)
         SimpleTextField(
             value = email,
             onValueChange = { userRegisterViewModel.onEmailChange(it) },
@@ -309,7 +314,7 @@ private fun UserRegisterForm(
             errorMessage = emailError
         )
 
-// --- UPI ID (validated)
+        // --- UPI ID (validated)
         SimpleTextField(
             value = upiId,
             onValueChange = { userRegisterViewModel.onUpiChange(it) },
@@ -318,7 +323,6 @@ private fun UserRegisterForm(
             isError = upiError != null,
             errorMessage = upiError
         )
-
 
         // --- Phone (disabled)
         OutlinedTextField(
@@ -386,4 +390,3 @@ private fun UserRegisterForm(
         Spacer(modifier = Modifier.height(40.dp))
     }
 }
-

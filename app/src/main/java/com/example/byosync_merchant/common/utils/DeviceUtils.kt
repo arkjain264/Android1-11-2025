@@ -9,7 +9,7 @@ object DeviceUtils {
         // return Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID) ?: "unknown_device"
 
         // 🧪 testing
-        return "1276319ajhs"
+        return "123456"
     }
 
     fun getDeviceName(): String {

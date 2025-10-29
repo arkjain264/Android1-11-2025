@@ -545,7 +545,7 @@ private fun ProfilePhotoSection(
                     .padding(4.dp),
                 contentAlignment = Alignment.Center
             ) {
-                val painter = rememberAsyncImagePainter(model = profilePicUrl ?: R.drawable.byosync_logo)
+                val painter = rememberAsyncImagePainter(model = profilePicUrl ?: R.drawable.byosync)
 
                 Box(
                     modifier = Modifier

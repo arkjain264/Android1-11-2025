@@ -16,6 +16,7 @@ class DeviceStore @Inject constructor(
 ) {
     companion object {
         private val KEY_DEVICE_MONGO_ID = stringPreferencesKey("device_mongo_id")
+        private val KEY_USER_MONGO_ID = stringPreferencesKey("user__mongo_id")
     }
 
     // ✅ Save Mongo device _id
@@ -25,8 +26,16 @@ class DeviceStore @Inject constructor(
         }
     }
 
+    suspend fun saveUserMongoId(id: String) {
+        dataStore.edit { prefs ->
+            prefs[KEY_USER_MONGO_ID] = id
+        }
+    }
+
     // ✅ Retrieve Mongo device _id as Flow
     val deviceMongoId: Flow<String?> = dataStore.data.map { it[KEY_DEVICE_MONGO_ID] }
+    val userMongoId: Flow<String?> = dataStore.data.map { it[KEY_USER_MONGO_ID] }
+
 
     // ✅ Clear if needed
     suspend fun clear() {

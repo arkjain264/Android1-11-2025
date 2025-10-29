@@ -44,8 +44,12 @@ class LoginViewModel @Inject constructor(
             val result = repository.loginUser(name, currentDeviceId)
             result.onSuccess { response ->
                 val deviceMongoId = response.data.device._id
+                val userMongoId = response.data.user._id
                 AppLogger.d(tag, "Saving current device Mongo _id: $deviceMongoId")
                 deviceStore.saveDeviceMongoId(deviceMongoId) // ✅ Persist locally
+
+                AppLogger.d(tag, "Saving User Mongo _id: $userMongoId")
+                deviceStore.saveUserMongoId(userMongoId)
 
                 val time = System.currentTimeMillis() - start
                 AppLogger.api(tag, "/login", "Login success", "time=${time}ms")
