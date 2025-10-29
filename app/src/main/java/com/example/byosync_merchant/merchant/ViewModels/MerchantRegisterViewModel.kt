@@ -1,10 +1,9 @@
 package com.example.byosync_merchant.merchant.ViewModels
 
 import android.content.Context
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.byosync_merchant.common.DeviceStore
+import com.example.byosync_merchant.common.InformationStore
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.common.utils.DeviceUtils
 import com.example.byosync_merchant.merchant.models.Address
@@ -27,7 +26,7 @@ sealed class RegisterState {
 @HiltViewModel
 class MerchantRegisterViewModel @Inject constructor(
     private val repository: MerchantRegistrationRepository,
-    private val deviceStore: DeviceStore,                     // ✅ Add this line
+    private val informationStore: InformationStore,                     // ✅ Add this line
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
@@ -59,8 +58,6 @@ class MerchantRegisterViewModel @Inject constructor(
     private val _registerState = MutableStateFlow<RegisterState>(RegisterState.Idle)
     val registerState = _registerState.asStateFlow()
 
-    var lastRegisteredDeviceId: String? = null
-        private set
 
     // ============================================================
     // VALIDATION + FORM HELPERS
@@ -176,10 +173,16 @@ class MerchantRegisterViewModel @Inject constructor(
             val result = repository.registerMerchant(merchant)
             result.onSuccess { response ->
                 val time = System.currentTimeMillis() - start
-                lastRegisteredDeviceId = response.data.newDevice._id
+                val deviceMongoId = response.data.newDevice._id
+                val userMongoId = response.data.newMerchant._id
                 viewModelScope.launch {
-                    deviceStore.saveDeviceMongoId(response.data.newDevice._id)
-                    AppLogger.d(tag, "Saved Device MongoId → ${response.data.newDevice._id}")
+
+                    informationStore.saveDeviceMongoId(deviceMongoId)
+                    AppLogger.d(tag, "Saved Device MongoId → ${deviceMongoId}")
+
+                    informationStore.saveUserMongoId(userMongoId)
+                    AppLogger.d(tag, "Saving User Mongo _id: $userMongoId")
+
                 }
                 AppLogger.api(tag, "/merchant/register", null, "Success: ${response.message}", time)
                 _registerState.value = RegisterState.Success("✅ Registration success: ${response.message}")

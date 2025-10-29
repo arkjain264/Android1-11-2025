@@ -43,6 +43,7 @@ fun NavGraphBuilder.userNavGraph(
             val loginVM: LoginViewModel = hiltViewModel()
             val linkedDevicesVM: LinkedDevicesViewModel = hiltViewModel()
 
+
             AuthScreen(
                 navController = rootNavController,
                 phoneOtpViewModel = phoneOtpVM,

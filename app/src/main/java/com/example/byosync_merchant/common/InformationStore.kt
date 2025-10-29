@@ -11,7 +11,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class DeviceStore @Inject constructor(
+class InformationStore @Inject constructor(
     private val dataStore: DataStore<Preferences>
 ) {
     companion object {

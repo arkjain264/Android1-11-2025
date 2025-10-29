@@ -1,5 +1,6 @@
 package com.example.byosync_merchant.merchant.repository
 
+import com.example.byosync_merchant.common.InformationStore
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.merchant.models.Merchant
 import com.example.byosync_merchant.merchant.models.MerchantRegisterResponse
@@ -12,7 +13,7 @@ import retrofit2.Response
 import javax.inject.Inject
 
 class MerchantRegistrationRepository @Inject constructor(
-    private val apiService: MerchantApiService
+    private val apiService: MerchantApiService,
 ) {
     private val gson = Gson()
     private val tag = "MerchantRegisterRepo"

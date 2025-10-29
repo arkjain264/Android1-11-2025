@@ -2,7 +2,7 @@ package com.example.byosync_merchant.merchant.ViewModels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.byosync_merchant.common.DeviceStore
+import com.example.byosync_merchant.common.InformationStore
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.merchant.models.CreateOrderRequest
 import com.example.byosync_merchant.merchant.repository.CreateOrderRepository
@@ -10,7 +10,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -24,7 +23,7 @@ sealed class CreateOrderState {
 @HiltViewModel
 class CreateOrderViewModel @Inject constructor(
     private val repository: CreateOrderRepository,
-    private val deviceStore: DeviceStore,        // ✅ Injected
+    private val informationStore: InformationStore,        // ✅ Injected
 ) : ViewModel() {
     private val TAG = "CreateOrderVM"
 
@@ -38,7 +37,7 @@ class CreateOrderViewModel @Inject constructor(
     init {
         // ✅ Collect userMongoId reactively from DataStore
         viewModelScope.launch {
-            deviceStore.userMongoId.collect { id ->
+            informationStore.userMongoId.collect { id ->
                 _currentUserMongoId.value = id
                 AppLogger.d(TAG, "Loaded current user Mongo _id: $id")
             }

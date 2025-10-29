@@ -3,7 +3,7 @@ package com.example.byosync_merchant.user.viewmodels
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.byosync_merchant.common.DeviceStore
+import com.example.byosync_merchant.common.InformationStore
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.common.utils.DeviceUtils
 import com.example.byosync_merchant.user.models.UserRegister
@@ -25,7 +25,7 @@ sealed class RegisterState {
 @HiltViewModel
 class UserRegisterViewModel @Inject constructor(
     private val repository: UserRegistrationRepository,
-    private val deviceStore: DeviceStore,                     // ✅ Add this line
+    private val informationStore: InformationStore,                     // ✅ Add this line
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
@@ -120,9 +120,14 @@ class UserRegisterViewModel @Inject constructor(
 
                 result.onSuccess { resp ->
                     val newDeviceId = resp.data.newDevice._id     // ✅ assuming same structure as merchant
+                    val userMongoId = resp.data.newDevice._id
                     viewModelScope.launch {
-                        deviceStore.saveDeviceMongoId(newDeviceId)
+                        informationStore.saveDeviceMongoId(newDeviceId)
                         AppLogger.d(tag, "Saved Device MongoId → $newDeviceId")
+
+                        informationStore.saveUserMongoId(userMongoId)
+                        AppLogger.d(tag, "Saving User Mongo _id: $userMongoId")
+
                     }
                     AppLogger.api(tag, "/users/user-register", null, "✅ Success: ${resp.message}", duration)
                     _registerState.value = RegisterState.Success(resp.message)

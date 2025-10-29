@@ -3,7 +3,7 @@ package com.example.byosync_merchant.common.ViewModel
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.byosync_merchant.common.DeviceStore
+import com.example.byosync_merchant.common.InformationStore
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.common.models.LoginResponse
 import com.example.byosync_merchant.common.repository.LoginRepository
@@ -25,7 +25,7 @@ sealed class LoginState {
 @HiltViewModel
 class LoginViewModel @Inject constructor(
     private val repository: LoginRepository,
-    private val deviceStore: DeviceStore,        // ✅ DataStore injection
+    private val informationStore: InformationStore,        // ✅ DataStore injection
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
@@ -46,10 +46,10 @@ class LoginViewModel @Inject constructor(
                 val deviceMongoId = response.data.device._id
                 val userMongoId = response.data.user._id
                 AppLogger.d(tag, "Saving current device Mongo _id: $deviceMongoId")
-                deviceStore.saveDeviceMongoId(deviceMongoId) // ✅ Persist locally
+                informationStore.saveDeviceMongoId(deviceMongoId) // ✅ Persist locally
 
                 AppLogger.d(tag, "Saving User Mongo _id: $userMongoId")
-                deviceStore.saveUserMongoId(userMongoId)
+                informationStore.saveUserMongoId(userMongoId)
 
                 val time = System.currentTimeMillis() - start
                 AppLogger.api(tag, "/login", "Login success", "time=${time}ms")

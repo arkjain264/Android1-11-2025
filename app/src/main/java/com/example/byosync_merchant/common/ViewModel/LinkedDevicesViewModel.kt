@@ -3,11 +3,10 @@ package com.example.byosync_merchant.common.ViewModel
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.byosync_merchant.common.DeviceStore
+import com.example.byosync_merchant.common.InformationStore
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.common.repository.LinkedDevicesRepository
 import com.example.byosync_merchant.common.models.DeviceItem
-import com.example.byosync_merchant.common.utils.DeviceUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,7 +17,7 @@ import javax.inject.Inject
 @HiltViewModel
 class LinkedDevicesViewModel @Inject constructor(
     private val repository: LinkedDevicesRepository,
-    private val deviceStore: DeviceStore,        // ✅ Injected
+    private val informationStore: InformationStore,        // ✅ Injected
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
@@ -43,7 +42,7 @@ class LinkedDevicesViewModel @Inject constructor(
     init {
         // 🔹 Collect stored device Mongo _id from DataStore
         viewModelScope.launch {
-            deviceStore.deviceMongoId.collect { id ->
+            informationStore.deviceMongoId.collect { id ->
                 _currentDeviceMongoId.value = id
                 AppLogger.d(tag, "Loaded current device Mongo _id: $id")
             }
