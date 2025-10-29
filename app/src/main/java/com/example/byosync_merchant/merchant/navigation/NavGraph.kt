@@ -7,19 +7,19 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
+import com.example.byosync_merchant.common.ViewModel.LinkedDevicesViewModel
 import com.example.byosync_merchant.common.ViewModel.LoginViewModel
 import com.example.byosync_merchant.common.ViewModel.PhoneOtpViewModel
 import com.example.byosync_merchant.common.logging.AppLogger
-import com.example.byosync_merchant.common.ViewModel.LinkedDevicesViewModel
 import com.example.byosync_merchant.common.presentation.FaceRegistrationScreen
 import com.example.byosync_merchant.merchant.MerchantMainScaffold
-import com.example.byosync_merchant.merchant.ViewModels.*
+import com.example.byosync_merchant.merchant.ViewModels.MerchantRegisterViewModel
 import com.example.byosync_merchant.merchant.presentation.*
 
 @RequiresApi(Build.VERSION_CODES.O)
 fun NavGraphBuilder.merchantNavGraph(
     rootNavController: NavHostController,
-    startDestination: String = Screen.Auth.route // default fallback
+    startDestination: String = Screen.Auth.route
 ) {
     val tag = "MerchantNavGraph"
     AppLogger.screen(tag, "NavigationGraph", "Merchant graph initialized with start=$startDestination")
@@ -35,36 +35,21 @@ fun NavGraphBuilder.merchantNavGraph(
             MerchantSplashScreen(navController = rootNavController)
         }
 
-        // 🟩 Auth Screen
+        // 🟩 Auth Screen (Login or Register → goes to Consent)
         composable(Screen.Auth.route) {
             AppLogger.screen(tag, "AuthScreen", "Opened — Initializing ViewModels")
 
-            // ViewModel initialization logs
             val phoneOtpVM: PhoneOtpViewModel = hiltViewModel()
-            AppLogger.d(tag, "PhoneOtpViewModel initialized")
-
             val merchantVM: MerchantRegisterViewModel = hiltViewModel()
-            AppLogger.d(tag, "MerchantRegisterViewModel initialized")
-
             val loginVM: LoginViewModel = hiltViewModel()
-            AppLogger.d(tag, "LoginViewModel initialized")
-
             val linkedDevicesVM: LinkedDevicesViewModel = hiltViewModel()
-            AppLogger.d(tag, "LinkedDevicesViewModel initialized")
 
             AuthScreen(
                 phoneOtpViewModel = phoneOtpVM,
                 merchantRegisterViewModel = merchantVM,
                 loginViewModel = loginVM,
                 onRegisterSuccess = {
-                    AppLogger.screen(tag, "AuthScreen", "Register success → Going to FaceRegisteration")
-                    linkedDevicesVM.fetchDevices()
-                    AppLogger.d(tag, "LinkedDevicesViewModel.fetchDevices() triggered")
-
-                    rootNavController.navigate(Screen.FaceRegistration.route) {
-                        AppLogger.screen(tag, "Navigation", "Auth → FaceRegistration")
-                        popUpTo(Screen.Auth.route) { inclusive = true }
-                    }
+                    // ⚠️ This path is no longer used here
                 },
                 onLoginSuccess = {
                     AppLogger.screen(tag, "AuthScreen", "Login success → Navigating to Main")
@@ -72,22 +57,53 @@ fun NavGraphBuilder.merchantNavGraph(
                         AppLogger.screen(tag, "Navigation", "Auth → Main")
                         popUpTo(Screen.Auth.route) { inclusive = true }
                     }
-                }
+                },
+                // 🆕 New callback: handle Register button → go to Consent
+                onRegisterRequested = {
+                    AppLogger.screen(tag, "AuthScreen", "Register clicked → ConsentScreen")
+                    rootNavController.navigate(Screen.Consent.route)
+                },
+                navController = rootNavController
+                )
+        }
+
+        // 🟨 Merchant Consent Screen (comes after clicking Register)
+        composable(Screen.Consent.route) {
+            AppLogger.screen(tag, "MerchantConsentScreen", "Opened")
+            MerchantConsentScreen(navController = rootNavController)
+        }
+
+        // 🟧 Merchant Register Screen (after Accept on Consent)
+        composable(Screen.Register.route) {
+            AppLogger.screen(tag, "MerchantRegisterFlow", "Opened via Consent")
+            val phoneOtpVM: PhoneOtpViewModel = hiltViewModel()
+            val merchantVM: MerchantRegisterViewModel = hiltViewModel()
+            val linkedDevicesVM: LinkedDevicesViewModel = hiltViewModel()
+
+            RegisterFlow(
+                onBack = { rootNavController.popBackStack() },
+                onRegisterSuccess = {
+                    AppLogger.screen(tag, "RegisterFlow", "Register success → FaceRegistration")
+                    linkedDevicesVM.fetchDevices()
+
+                    rootNavController.navigate(Screen.FaceRegistration.route) {
+                        AppLogger.screen(tag, "Navigation", "RegisterFlow → FaceRegistration")
+                        popUpTo(Screen.Register.route) { inclusive = true }
+                    }
+                },
+                phoneOtpViewModel = phoneOtpVM,
+                merchantRegisterViewModel = merchantVM
             )
         }
 
-        // 🟧 Face Registration Screen
+        // 🟦 Face Registration Screen (after successful registration)
         composable(Screen.FaceRegistration.route) {
             AppLogger.screen(tag, "FaceRegistrationScreen", "Opened")
 
             FaceRegistrationScreen(
                 navController = rootNavController,
                 onFinish = {
-                    AppLogger.screen(
-                        tag,
-                        "FaceRegistrationScreen",
-                        "Completed → Navigating to Main"
-                    )
+                    AppLogger.screen(tag, "FaceRegistrationScreen", "Completed → Navigating to Main")
                     rootNavController.navigate(Screen.Main.route) {
                         popUpTo(Screen.FaceRegistration.route) { inclusive = true }
                     }
@@ -95,7 +111,7 @@ fun NavGraphBuilder.merchantNavGraph(
             )
         }
 
-        // 🟨 Main Merchant Area
+        // 🟩 Main Merchant Area (dashboard + bottom nav)
         composable(Screen.Main.route) {
             AppLogger.screen(tag, "MerchantMainScaffold", "Opened — entering main merchant area")
             MerchantMainScaffold(rootNavController)

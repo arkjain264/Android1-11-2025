@@ -1,8 +1,6 @@
-
 package com.example.byosync_merchant.user.viewmodels
 
 import android.content.Context
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.byosync_merchant.common.logging.AppLogger
@@ -12,16 +10,16 @@ import com.example.byosync_merchant.user.repository.UserRegistrationRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-data class RegistrationState(
-    val isLoading: Boolean = false,
-    val isSuccess: Boolean = false,
-    val errorMessage: String? = null,
-    val successMessage: String? = null
-)
+sealed class RegisterState {
+    object Idle : RegisterState()
+    object Loading : RegisterState()
+    data class Success(val message: String) : RegisterState()
+    data class Error(val message: String) : RegisterState()
+}
 
 @HiltViewModel
 class UserRegisterViewModel @Inject constructor(
@@ -29,61 +27,110 @@ class UserRegisterViewModel @Inject constructor(
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
-    private val TAG = "UserRegisterVM"
+    private val tag = "UserRegisterVM"
 
-    private val _state = MutableStateFlow(RegistrationState())
-    val state: StateFlow<RegistrationState> = _state
+    // --- FORM FIELDS ---
+    val firstName = MutableStateFlow("")
+    val lastName = MutableStateFlow("")
+    val email = MutableStateFlow("")
+    val upiId = MutableStateFlow("")
+    val phoneNumber = MutableStateFlow("")
 
-    fun registerUser(
-        firstName: String,
-        lastName: String,
-        email: String,
-        phoneNumber: String
-    ) {
+    // --- VALIDATION ERRORS ---
+    val emailError = MutableStateFlow<String?>(null)
+    val upiError = MutableStateFlow<String?>(null)
+
+    // --- STATE ---
+    private val _registerState = MutableStateFlow<RegisterState>(RegisterState.Idle)
+    val registerState = _registerState.asStateFlow()
+
+    // ============================================================
+    // VALIDATION HELPERS
+    // ============================================================
+
+    fun onEmailChange(newEmail: String) {
+        email.value = newEmail
+        emailError.value = if (!newEmail.endsWith("@gmail.com") || newEmail.length <= 10)
+            "Invalid email format" else null
+    }
+
+    fun onUpiChange(newUpi: String) {
+        upiId.value = newUpi.trim()
+        val upiRegex = Regex("^[a-zA-Z0-9._-]{2,256}@[a-zA-Z]{2,64}$")
+        upiError.value = when {
+            upiId.value.isBlank() -> "UPI ID cannot be empty"
+            !upiId.value.contains("@") -> "Missing '@' in UPI ID"
+            !upiId.value.matches(upiRegex) -> "Invalid UPI format (e.g. name@okaxis)"
+            else -> null
+        }
+    }
+
+    private fun validateForm(): Boolean {
+        onEmailChange(email.value)
+        onUpiChange(upiId.value)
+        val valid = firstName.value.isNotBlank() &&
+                lastName.value.isNotBlank() &&
+                emailError.value == null &&
+                upiError.value == null
+        AppLogger.d(tag, "Form validation result: $valid")
+        return valid
+    }
+
+    // ============================================================
+    // REGISTER CALL — via Repository
+    // ============================================================
+
+    fun registerUser(firstName: String, lastName: String, email: String, phoneNumber: String, upiId: String) {
+        this.firstName.value = firstName
+        this.lastName.value = lastName
+        this.email.value = email
+        this.phoneNumber.value = phoneNumber
+        this.upiId.value = upiId
+
+        if (!validateForm()) {
+            AppLogger.d(tag, "❌ Registration blocked — invalid inputs")
+            _registerState.value = RegisterState.Error("Invalid form fields")
+            return
+        }
+
+        _registerState.value = RegisterState.Loading
         viewModelScope.launch {
-            AppLogger.i(TAG, "Starting user registration")
-            _state.value = RegistrationState(isLoading = true)
-
-            val deviceId = DeviceUtils.getDeviceId(context)
-            val deviceName = DeviceUtils.getDeviceName()
-
+            val start = System.currentTimeMillis()
+            AppLogger.api(tag, "/users/user-register", "Start", "Initiating registration")
 
             try {
+                val deviceId = DeviceUtils.getDeviceId(context)
+                val deviceName = DeviceUtils.getDeviceName()
+
                 val user = UserRegister(
                     firstName = firstName,
                     lastName = lastName,
                     email = email,
                     phoneNumber = phoneNumber,
+                    upiId = upiId,
                     deviceId = deviceId,
                     deviceName = deviceName
                 )
 
                 val result = repository.registerUser(user)
+                val duration = System.currentTimeMillis() - start
 
-                if (result.isSuccess) {
-                    val body = result.getOrNull()
-                    _state.value = RegistrationState(
-                        isSuccess = true,
-                        successMessage = body?.message ?: "Registration successful"
-                    )
-                    AppLogger.api(TAG, "/users/user-register", null, "✅ Registration successful")
-                } else {
-                    val errorMsg = result.exceptionOrNull()?.message ?: "Unknown error"
-                    _state.value = RegistrationState(errorMessage = errorMsg)
-                    AppLogger.e(TAG, "❌ Registration failed: $errorMsg")
+                result.onSuccess { resp ->
+                    AppLogger.api(tag, "/users/user-register", null, "✅ Success: ${resp.message}", duration)
+                    _registerState.value = RegisterState.Success(resp.message)
+                }.onFailure { e ->
+                    AppLogger.e(tag, "❌ Registration failed", e)
+                    _registerState.value = RegisterState.Error(e.message ?: "Registration failed")
                 }
+
             } catch (e: Exception) {
-                val msg = e.localizedMessage ?: "Network error"
-                _state.value = RegistrationState(errorMessage = "Network error: $msg")
-                AppLogger.e(TAG, "💥 Exception during registration", e)
+                AppLogger.e(tag, "❌ Exception during registration", e)
+                _registerState.value = RegisterState.Error(e.message ?: "Unexpected error")
             }
         }
     }
 
     fun resetState() {
-        _state.value = RegistrationState()
-        AppLogger.i(TAG, "State reset to default")
+        _registerState.value = RegisterState.Idle
     }
 }
-
-

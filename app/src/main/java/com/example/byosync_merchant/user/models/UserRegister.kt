@@ -7,7 +7,8 @@ data class UserRegister(
     val email: String,
     val phoneNumber: String,
     val deviceId: String = "",
-    val deviceName: String = ""
+    val deviceName: String = "",
+    val upiId : String
 )
 
 data class UserRegisterResponse(

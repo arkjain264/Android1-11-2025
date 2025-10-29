@@ -1,6 +1,9 @@
 package com.example.byosync_merchant.user.navigation
 
 sealed class Screen_User(val route: String) {
+    object Register : Screen_User("user_register")
+    object Consent : Screen_User("user_consent")
+
 
     // 🔹 App-level routes (user-prefixed)
     object Splash : Screen_User("user_splash")
@@ -31,8 +34,6 @@ sealed class Screen_User(val route: String) {
             "user_payment_success/$amount/$merchantName"
     }
 
-    // 🔹 (Optional) Consent or Additional onboarding screens
-    object Consent : Screen_User("user_consent")
 
     // 🔹 (Optional) Registration Form (if OTP passes phone param)
     object Registration : Screen_User("user_registration/{phone}") {

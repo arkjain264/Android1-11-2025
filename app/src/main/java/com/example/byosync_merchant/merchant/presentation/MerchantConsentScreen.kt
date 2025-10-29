@@ -28,6 +28,7 @@ import androidx.navigation.NavController
 import com.example.byosync_merchant.R
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.common.utils.LocaleManager
+import com.example.byosync_merchant.merchant.navigation.Screen
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -240,23 +241,23 @@ fun MerchantConsentScreen(navController: NavController) {
 
                         Button(
                             onClick = {
-                                AppLogger.i(TAG, "[UI] Accept clicked (checked=$checked)")
                                 if (checked) {
-                                    navController.navigate("merchant_nav")
-                                    AppLogger.screen(TAG, "MerchantConsentScreen", "Proceed to merchant_nav")
-                                } else {
-                                    AppLogger.i(TAG, "[WARN] Accept clicked without consent checkbox")
+                                    AppLogger.screen(TAG, "MerchantConsentScreen", "Proceed to merchant_register")
+                                    navController.navigate(Screen.Register.route) {
+                                        popUpTo(Screen.Consent.route) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
                                 }
                             },
                             enabled = checked,
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFF3C4CA3),
                                 disabledContainerColor = Color.LightGray
-                            ),
-                            modifier = Modifier.weight(1f)
+                            )
                         ) {
-                            Text(stringResource(R.string.consent_accept))
+                            Text("Accept & Continue", color = Color.White)
                         }
+
                     }
                 }
             }

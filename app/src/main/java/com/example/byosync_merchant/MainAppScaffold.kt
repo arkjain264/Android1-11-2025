@@ -25,6 +25,7 @@ import com.example.byosync_merchant.merchant.navigation.merchantNavGraph
 import com.example.byosync_merchant.merchant.presentation.MerchantConsentScreen
 import com.example.byosync_merchant.user.navigation.Screen_User
 import com.example.byosync_merchant.user.navigation.userNavGraph
+import com.example.byosync_merchant.user.presentation.UserConsentScreen
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -36,24 +37,15 @@ fun MainAppScaffold(rootNavController: NavHostController) {
     val currentRoute = navBackStackEntry?.destination?.route
     val tag = "MainAppScaffold"
 
-    // 🔙 Back press logic
-    BackHandler {
-        when (currentRoute) {
-            "role_selection" -> {
-                if (System.currentTimeMillis() - backPressTime < 2000) {
-                    AppLogger.screen(tag, "App", "Exit via BackPress")
-                    (context as? Activity)?.finish()
-                } else {
-                    Toast.makeText(context, "Press back again to exit", Toast.LENGTH_SHORT).show()
-                    backPressTime = System.currentTimeMillis()
-                    AppLogger.d(tag, "Back press detected at role_selection (waiting for confirm)")
-                }
-            }
-
-            else -> {
-                AppLogger.screen(tag, currentRoute ?: "Unknown", "Navigating Back")
-                rootNavController.popBackStack()
-            }
+    // 🔙 Handle back press ONLY when at root (role_selection)
+    BackHandler(enabled = currentRoute == "role_selection") {
+        if (System.currentTimeMillis() - backPressTime < 2000) {
+            AppLogger.screen(tag, "App", "Exit via BackPress")
+            (context as? Activity)?.finish()
+        } else {
+            Toast.makeText(context, "Press back again to exit", Toast.LENGTH_SHORT).show()
+            backPressTime = System.currentTimeMillis()
+            AppLogger.d(tag, "Back press detected at role_selection (waiting for confirm)")
         }
     }
 
@@ -71,25 +63,34 @@ fun MainAppScaffold(rootNavController: NavHostController) {
                 navController = rootNavController,
                 startDestination = "role_selection"
             ) {
+                // 🔹 Role selection (root)
                 composable("role_selection") {
                     AppLogger.screen(tag, "RoleSelectionScreen", "Opened")
                     RoleSelectionScreen(navController = rootNavController)
                 }
 
+                // 🔹 Merchant Consent
                 composable("merchant_consent") {
                     AppLogger.screen(tag, "MerchantConsentScreen", "Opened")
                     MerchantConsentScreen(navController = rootNavController)
                 }
 
-                val merchantStartDestination = Screen.Auth.route
-                val userStartDestination = Screen_User.Auth.route
+                // 🔹 User Consent
+                composable("user_consent") {
+                    AppLogger.screen(tag, "UserConsentScreen", "Opened")
+                    UserConsentScreen(navController = rootNavController)
+                }
 
+                // 🔹 Nested Graphs
                 merchantNavGraph(
                     rootNavController = rootNavController,
-                    startDestination = merchantStartDestination
+                    startDestination = Screen.Auth.route
                 )
 
-                userNavGraph(rootNavController , startDestination = userStartDestination)
+                userNavGraph(
+                    rootNavController = rootNavController,
+                    startDestination = Screen_User.Auth.route
+                )
             }
         }
     }

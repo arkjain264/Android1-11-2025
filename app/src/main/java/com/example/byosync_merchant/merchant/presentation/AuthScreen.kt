@@ -34,9 +34,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -66,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavController
 import com.example.byosync_merchant.common.ViewModel.LoginState
 import com.example.byosync_merchant.common.ViewModel.LoginViewModel
 import com.example.byosync_merchant.merchant.ViewModels.MerchantRegisterViewModel
@@ -77,19 +82,22 @@ import com.example.byosync_merchant.common.logging.AppLogger
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
+import kotlinx.coroutines.delay
 
 
 @Composable
 fun AuthScreen(
+    navController: NavController,
     phoneOtpViewModel: PhoneOtpViewModel,
     merchantRegisterViewModel: MerchantRegisterViewModel,
     loginViewModel: LoginViewModel,
     onRegisterSuccess: () -> Unit,
-    onLoginSuccess: () -> Unit
-) {
+    onLoginSuccess: () -> Unit,
+    onRegisterRequested: () -> Unit
+)
+ {
     val TAG = "AuthScreen"
     var showLogin by remember { mutableStateOf(false) }
-    var showRegister by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { AppLogger.screen(TAG, "AuthScreen", "Opened") }
     DisposableEffect(Unit) { onDispose { AppLogger.screen(TAG, "AuthScreen", "Closed") } }
@@ -101,6 +109,7 @@ fun AuthScreen(
             .fillMaxSize()
             .background(Color.White)
     ) {
+        // subtle radial background
         Canvas(modifier = Modifier.fillMaxSize()) {
             drawCircle(
                 brush = Brush.radialGradient(
@@ -121,6 +130,21 @@ fun AuthScreen(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            IconButton(
+                onClick = {
+                    AppLogger.i(TAG, "[UI] AuthScreen back clicked → popBackStack()")
+                    // popBackStack via the navController (we'll pass it in)
+                    navController.popBackStack()
+                },
+                modifier = Modifier.align(Alignment.Start)
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = primaryBlue
+                )
+            }
+
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -137,8 +161,9 @@ fun AuthScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    // 🧭 Header
                     AnimatedVisibility(
-                        visible = !showLogin && !showRegister,
+                        visible = !showLogin,
                         enter = fadeIn(animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy)) +
                                 scaleIn(initialScale = 0.9f, animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy)),
                         exit = fadeOut(animationSpec = tween(200)) +
@@ -175,8 +200,9 @@ fun AuthScreen(
                         }
                     }
 
+                    // 🟦 Choice buttons (Login / Register)
                     AnimatedVisibility(
-                        visible = !showLogin && !showRegister,
+                        visible = !showLogin,
                         enter = fadeIn(
                             animationSpec = spring(
                                 dampingRatio = Spring.DampingRatioMediumBouncy,
@@ -189,13 +215,16 @@ fun AuthScreen(
                         AuthChoiceSection(
                             onLoginClick = {
                                 AppLogger.i(TAG, "[UI] Button clicked: Login")
-                                showLogin = true },
+                                showLogin = true
+                            },
                             onRegisterClick = {
-                                AppLogger.i(TAG, "[UI] Button clicked: Register")
-                                showRegister = true }
+                                AppLogger.i(TAG, "[UI] Button clicked: Register → navigate to Consent")
+                                onRegisterRequested() // 👈 direct navigation to consent
+                            }
                         )
                     }
 
+                    // 🟨 Login Flow
                     AnimatedVisibility(
                         visible = showLogin,
                         enter = fadeIn(animationSpec = tween(250, easing = FastOutSlowInEasing)) +
@@ -212,36 +241,13 @@ fun AuthScreen(
                         LoginSection(
                             onBack = {
                                 AppLogger.i(TAG, "[UI] Back clicked in LoginSection")
-                                showLogin = false },
+                                showLogin = false
+                            },
                             onLoginSuccess = {
                                 AppLogger.i(TAG, "[NAV] Login success → HomeScreen")
-                                onLoginSuccess() },
+                                onLoginSuccess()
+                            },
                             loginViewModel = loginViewModel
-                        )
-                    }
-
-                    AnimatedVisibility(
-                        visible = showRegister,
-                        enter = fadeIn(animationSpec = tween(250, easing = FastOutSlowInEasing)) +
-                                slideInVertically(
-                                    initialOffsetY = { it / 4 },
-                                    animationSpec = tween(250, easing = FastOutSlowInEasing)
-                                ),
-                        exit = fadeOut(animationSpec = tween(200)) +
-                                slideOutVertically(
-                                    targetOffsetY = { it / 4 },
-                                    animationSpec = tween(200)
-                                )
-                    ) {
-                        RegisterFlow(
-                            onBack = {
-                                AppLogger.i(TAG, "[UI] Back clicked in RegisterFlow")
-                                showRegister = false },
-                            onRegisterSuccess = {
-                                AppLogger.i(TAG, "[NAV] Registration success → MainGraph")
-                                onRegisterSuccess() },
-                            phoneOtpViewModel = phoneOtpViewModel,
-                            merchantRegisterViewModel = merchantRegisterViewModel
                         )
                     }
                 }
@@ -249,6 +255,7 @@ fun AuthScreen(
         }
     }
 }
+
 
 @Composable
 fun AuthChoiceSection(onLoginClick: () -> Unit, onRegisterClick: () -> Unit) {
@@ -496,6 +503,23 @@ fun OtpScreen(
     val TAG = "OtpScreen"
     val primaryBlue = Color(0xFF4B548D)
 
+    // 🕒 Resend OTP timer state
+    var resendTimer by remember { mutableStateOf(60) }
+    var isResendEnabled by remember { mutableStateOf(false) }
+
+    // Start countdown when OTP is first requested
+    LaunchedEffect(otpRequested) {
+        if (otpRequested) {
+            isResendEnabled = false
+            resendTimer = 60
+            while (resendTimer > 0) {
+                delay(1000)
+                resendTimer--
+            }
+            isResendEnabled = true
+        }
+    }
+
     LaunchedEffect(Unit) { AppLogger.screen(TAG, "OtpScreen", "Opened") }
     DisposableEffect(Unit) { onDispose { AppLogger.screen(TAG, "OtpScreen", "Closed") } }
 
@@ -512,8 +536,10 @@ fun OtpScreen(
         ) {
             // 🔙 Back button
             TextButton(
-                onClick = { AppLogger.i(TAG, "[UI] Back clicked")
-                    onBack() },
+                onClick = {
+                    AppLogger.i(TAG, "[UI] Back clicked")
+                    onBack()
+                },
                 modifier = Modifier.align(Alignment.Start)
             ) {
                 Text(
@@ -608,6 +634,31 @@ fun OtpScreen(
                         cursorColor = primaryBlue
                     )
                 )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // 🔁 Resend OTP section
+                TextButton(
+                    onClick = {
+                        if (isResendEnabled) {
+                            AppLogger.i(TAG, "[UI] Resend OTP clicked → requestOtp()")
+                            onRequestOtp()
+                            isResendEnabled = false
+                            resendTimer = 60
+                        }
+                    },
+                    enabled = isResendEnabled
+                ) {
+                    Text(
+                        text = if (isResendEnabled)
+                            "Resend OTP"
+                        else
+                            "Resend OTP in ${resendTimer}s",
+                        color = if (isResendEnabled) primaryBlue else Color.Gray,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(24.dp))
             }
 
@@ -633,10 +684,7 @@ fun OtpScreen(
                     disabledContainerColor = primaryBlue.copy(alpha = 0.5f),
                     disabledContentColor = Color.White.copy(alpha = 0.7f)
                 ),
-                elevation = ButtonDefaults.buttonElevation(
-                    defaultElevation = 0.dp,
-                    pressedElevation = 0.dp
-                )
+                elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp)
             ) {
                 if (isLoading) {
                     AppLogger.i(TAG, "[STATE] Loading OTP action")
@@ -659,6 +707,7 @@ fun OtpScreen(
         }
     }
 }
+
 
 
 

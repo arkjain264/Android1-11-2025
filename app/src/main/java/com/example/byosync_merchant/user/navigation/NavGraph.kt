@@ -7,18 +7,18 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
+import com.example.byosync_merchant.common.ViewModel.LinkedDevicesViewModel
+import com.example.byosync_merchant.common.ViewModel.LoginViewModel
 import com.example.byosync_merchant.common.ViewModel.PhoneOtpViewModel
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.common.presentation.FaceRegistrationScreen
-import com.example.byosync_merchant.common.ViewModel.LinkedDevicesViewModel
 import com.example.byosync_merchant.user.presentation.*
-import com.example.byosync_merchant.user.viewmodels.*
-import com.example.byosync_merchant.common.ViewModel.LoginViewModel // shared for now
+import com.example.byosync_merchant.user.viewmodels.UserRegisterViewModel
 
 @RequiresApi(Build.VERSION_CODES.O)
 fun NavGraphBuilder.userNavGraph(
     rootNavController: NavHostController,
-    startDestination: String = Screen_User.Auth.route // default
+    startDestination: String = Screen_User.Auth.route
 ) {
     val tag = "UserNavGraph"
     AppLogger.screen(tag, "NavigationGraph", "User graph initialized with start=$startDestination")
@@ -28,42 +28,28 @@ fun NavGraphBuilder.userNavGraph(
         route = "user_nav"
     ) {
 
-        // 🟦 Splash Screen
+        // 🟦 Splash
         composable(Screen_User.Splash.route) {
-            AppLogger.screen(tag, "SplashScreen", "Opened")
+            AppLogger.screen(tag, "UserSplashScreen", "Opened")
             UserSplashScreen(navController = rootNavController)
         }
 
-        // 🟩 Auth Screen
+        // 🟩 Auth Screen (Login or Register → goes to Consent)
         composable(Screen_User.Auth.route) {
-            AppLogger.screen(tag, "AuthScreen", "Opened — Initializing ViewModels")
+            AppLogger.screen(tag, "AuthScreen_User", "Opened — Initializing ViewModels")
 
-            // Initialize shared viewmodels
             val phoneOtpVM: PhoneOtpViewModel = hiltViewModel()
-            AppLogger.d(tag, "PhoneOtpViewModel initialized")
-
             val userRegisterVM: UserRegisterViewModel = hiltViewModel()
-            AppLogger.d(tag, "UserRegisterViewModel initialized")
-
             val loginVM: LoginViewModel = hiltViewModel()
-            AppLogger.d(tag, "LoginViewModel initialized")
-
             val linkedDevicesVM: LinkedDevicesViewModel = hiltViewModel()
-            AppLogger.d(tag, "LinkedDevicesViewModel initialized")
 
             AuthScreen(
+                navController = rootNavController,
                 phoneOtpViewModel = phoneOtpVM,
                 userRegisterViewModel = userRegisterVM,
                 loginViewModel = loginVM,
                 onRegisterSuccess = {
-                    AppLogger.screen(tag, "AuthScreen", "Register success → Fetching linked devices")
-                    linkedDevicesVM.fetchDevices()
-                    AppLogger.d(tag, "LinkedDevicesViewModel.fetchDevices() triggered")
-
-                    rootNavController.navigate(Screen_User.FaceRegistration.route) {
-                        AppLogger.screen(tag, "Navigation", "Auth → FaceRegistration")
-                        popUpTo(Screen_User.Auth.route) { inclusive = true }
-                    }
+                    // ⚠️ not used here — handled via RegisterFlow
                 },
                 onLoginSuccess = {
                     AppLogger.screen(tag, "AuthScreen", "Login success → Navigating to Main")
@@ -71,22 +57,53 @@ fun NavGraphBuilder.userNavGraph(
                         AppLogger.screen(tag, "Navigation", "Auth → Main")
                         popUpTo(Screen_User.Auth.route) { inclusive = true }
                     }
+                },
+                // 🆕 onRegisterRequested — go to Consent
+                onRegisterRequested = {
+                    AppLogger.screen(tag, "AuthScreen", "Register clicked → UserConsentScreen")
+                    rootNavController.navigate(Screen_User.Consent.route)
                 }
             )
         }
 
-        // 🟧 Face Registration Screen
+        // 🟨 User Consent Screen (after clicking Register)
+        composable(Screen_User.Consent.route) {
+            AppLogger.screen(tag, "UserConsentScreen", "Opened")
+            UserConsentScreen(navController = rootNavController)
+        }
+
+        // 🟧 Register Flow (after Accept on Consent)
+        composable(Screen_User.Register.route) {
+            AppLogger.screen(tag, "UserRegisterFlow", "Opened via Consent")
+
+            val phoneOtpVM: PhoneOtpViewModel = hiltViewModel()
+            val userRegisterVM: UserRegisterViewModel = hiltViewModel()
+            val linkedDevicesVM: LinkedDevicesViewModel = hiltViewModel()
+
+            RegisterFlow_User(
+                onBack = { rootNavController.popBackStack() },
+                onRegisterSuccess = {
+                    AppLogger.screen(tag, "RegisterFlow_User", "Register success → FaceRegistration")
+                    linkedDevicesVM.fetchDevices()
+
+                    rootNavController.navigate(Screen_User.FaceRegistration.route) {
+                        AppLogger.screen(tag, "Navigation", "RegisterFlow → FaceRegistration")
+                        popUpTo(Screen_User.Register.route) { inclusive = true }
+                    }
+                },
+                phoneOtpViewModel = phoneOtpVM,
+                userRegisterViewModel = userRegisterVM
+            )
+        }
+
+        // 🟦 Face Registration Screen (after successful registration)
         composable(Screen_User.FaceRegistration.route) {
             AppLogger.screen(tag, "FaceRegistrationScreen", "Opened")
 
             FaceRegistrationScreen(
                 navController = rootNavController,
                 onFinish = {
-                    AppLogger.screen(
-                        tag,
-                        "FaceRegistrationScreen",
-                        "Completed → Navigating to Main"
-                    )
+                    AppLogger.screen(tag, "FaceRegistrationScreen", "Completed → Navigating to Main")
                     rootNavController.navigate(Screen_User.Main.route) {
                         popUpTo(Screen_User.FaceRegistration.route) { inclusive = true }
                     }
@@ -94,10 +111,11 @@ fun NavGraphBuilder.userNavGraph(
             )
         }
 
-        // 🟨 Main User Area
+        // 🟩 Main User Area (home + bottom nav)
         composable(Screen_User.Main.route) {
             AppLogger.screen(tag, "UserMainScaffold", "Opened — entering main user area")
             UserMainScaffold(rootNavController)
         }
     }
 }
+

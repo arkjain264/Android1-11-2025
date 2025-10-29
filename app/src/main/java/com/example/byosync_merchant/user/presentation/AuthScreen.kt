@@ -1,6 +1,7 @@
 package com.example.byosync_merchant.user.presentation
 
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
@@ -10,6 +11,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -22,6 +25,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavController
 import com.example.byosync_merchant.R
 import com.example.byosync_merchant.common.ViewModel.PhoneOtpViewModel
 import com.example.byosync_merchant.common.logging.AppLogger
@@ -30,6 +34,7 @@ import com.example.byosync_merchant.merchant.presentation.AuthChoiceSection
 import com.example.byosync_merchant.merchant.presentation.LoginSection
 import com.example.byosync_merchant.merchant.presentation.OtpScreen
 import com.example.byosync_merchant.merchant.presentation.SimpleTextField
+import com.example.byosync_merchant.user.viewmodels.RegisterState
 import com.example.byosync_merchant.user.viewmodels.UserRegisterViewModel
 
 /**
@@ -38,20 +43,20 @@ import com.example.byosync_merchant.user.viewmodels.UserRegisterViewModel
  */
 @Composable
 fun AuthScreen(
+    navController: NavController,
     phoneOtpViewModel: PhoneOtpViewModel,
     userRegisterViewModel: UserRegisterViewModel,
     loginViewModel: LoginViewModel,
-    onRegisterSuccess: () -> Unit,
-    onLoginSuccess: () -> Unit
+    onRegisterSuccess: () -> Unit, // not used here anymore
+    onLoginSuccess: () -> Unit,
+    onRegisterRequested: () -> Unit // 👈 new param (like merchant)
 ) {
     val TAG = "AuthScreen_User"
     var showLogin by remember { mutableStateOf(false) }
-    var showRegister by remember { mutableStateOf(false) }
+    val primaryBlue = Color(0xFF4B548D)
 
     LaunchedEffect(Unit) { AppLogger.screen(TAG, "AuthScreen_User", "Opened") }
     DisposableEffect(Unit) { onDispose { AppLogger.screen(TAG, "AuthScreen_User", "Closed") } }
-
-    val primaryBlue = Color(0xFF4B548D)
 
     Box(
         modifier = Modifier
@@ -60,11 +65,24 @@ fun AuthScreen(
             .padding(horizontal = 5.dp)
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxSize(),
+            modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            IconButton(
+                onClick = {
+                    AppLogger.i(TAG, "[UI] AuthScreen back clicked → popBackStack()")
+                    // popBackStack via the navController (we'll pass it in)
+                    navController.popBackStack()
+                },
+                modifier = Modifier.align(Alignment.Start)
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = primaryBlue
+                )
+            }
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -75,9 +93,9 @@ fun AuthScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    // Header (simple welcome like Merchant)
-                    androidx.compose.animation.AnimatedVisibility(
-                        visible = !showLogin && !showRegister,
+                    // Header (unchanged)
+                    AnimatedVisibility(
+                        visible = !showLogin,
                         enter = fadeIn(animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy)) +
                                 scaleIn(initialScale = 0.9f, animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy))
                     ) {
@@ -111,22 +129,22 @@ fun AuthScreen(
                         }
                     }
 
-                    // Choice (reuse Merchant)
-                    androidx.compose.animation.AnimatedVisibility(visible = !showLogin && !showRegister) {
+                    // Choice buttons
+                    AnimatedVisibility(visible = !showLogin) {
                         AuthChoiceSection(
                             onLoginClick = {
                                 AppLogger.i(TAG, "[UI] Button clicked: Login")
                                 showLogin = true
                             },
                             onRegisterClick = {
-                                AppLogger.i(TAG, "[UI] Button clicked: Register")
-                                showRegister = true
+                                AppLogger.i(TAG, "[UI] Button clicked: Register → Navigate to ConsentScreen")
+                                onRegisterRequested() // 👈 hand off control to NavGraph
                             }
                         )
                     }
 
-                    // Login (reuse Merchant)
-                    androidx.compose.animation.AnimatedVisibility(visible = showLogin) {
+                    // Login Section
+                    AnimatedVisibility(visible = showLogin) {
                         LoginSection(
                             onBack = {
                                 AppLogger.i(TAG, "[UI] Back clicked in LoginSection")
@@ -139,31 +157,16 @@ fun AuthScreen(
                             loginViewModel = loginViewModel
                         )
                     }
-
-                    // Register (USER flow below)
-                    androidx.compose.animation.AnimatedVisibility(visible = showRegister) {
-                        RegisterFlow_User(
-                            onBack = {
-                                AppLogger.i(TAG, "[UI] Back clicked in RegisterFlow_User")
-                                showRegister = false
-                            },
-                            onRegisterSuccess = {
-                                AppLogger.i(TAG, "[NAV] Registration success → Face Registration / Home")
-                                onRegisterSuccess()
-                            },
-                            phoneOtpViewModel = phoneOtpViewModel,
-                            userRegisterViewModel = userRegisterViewModel
-                        )
-                    }
                 }
             }
         }
     }
 }
 
+
 /** USER RegisterFlow: OTP → UserRegisterForm */
 @Composable
-private fun RegisterFlow_User(
+ fun RegisterFlow_User(
     onBack: () -> Unit,
     onRegisterSuccess: () -> Unit,
     phoneOtpViewModel: PhoneOtpViewModel,
@@ -227,134 +230,160 @@ private fun UserRegisterForm(
     userRegisterViewModel: UserRegisterViewModel
 ) {
     val TAG = "UserRegisterForm"
-    val state by userRegisterViewModel.state.collectAsStateWithLifecycle()
+    val registerState by userRegisterViewModel.registerState.collectAsStateWithLifecycle()
+    val ctx = LocalContext.current
+    val primaryBlue = Color(0xFF4B548D)
+
+    // observe fields & validation
+    val email by userRegisterViewModel.email.collectAsState()
+    val upiId by userRegisterViewModel.upiId.collectAsState()
+    val emailError by userRegisterViewModel.emailError.collectAsState()
+    val upiError by userRegisterViewModel.upiError.collectAsState()
 
     var firstName by remember { mutableStateOf("") }
     var lastName by remember { mutableStateOf("") }
-    var email by remember { mutableStateOf("") }
-
-    val ctx = LocalContext.current
-    val primaryBlue = Color(0xFF4B548D)
 
     LaunchedEffect(Unit) { AppLogger.screen(TAG, "UserRegisterForm", "Opened") }
     DisposableEffect(Unit) { onDispose { AppLogger.screen(TAG, "UserRegisterForm", "Closed") } }
 
-    LaunchedEffect(phoneNumber) {
-        AppLogger.i(TAG, "[STATE] Prefill phone: $phoneNumber")
-    }
-
-    LaunchedEffect(state.isSuccess, state.errorMessage) {
-        when {
-            state.isSuccess -> {
+    // handle success & error states
+    LaunchedEffect(registerState) {
+        when (registerState) {
+            is RegisterState.Success -> {
                 Toast.makeText(ctx, ctx.getString(R.string.register_form_success_toast), Toast.LENGTH_SHORT).show()
                 onRegisterSuccess()
                 userRegisterViewModel.resetState()
             }
-            state.errorMessage != null -> {
-                AppLogger.e(TAG, "Registration error: ${state.errorMessage}")
+            is RegisterState.Error -> {
+                Toast.makeText(ctx, (registerState as RegisterState.Error).message, Toast.LENGTH_SHORT).show()
             }
+            else -> {}
         }
     }
 
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.White)
+            .padding(horizontal = 24.dp, vertical = 16.dp)
+            .verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(
+        Text(
+            text = stringResource(R.string.user_register_form_title),
+            style = MaterialTheme.typography.headlineMedium.copy(
+                fontWeight = FontWeight.Bold,
+                color = primaryBlue
+            )
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+            text = stringResource(R.string.user_register_form_subtitle),
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color(0xFF6B7280)
+        )
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // --- First name
+        SimpleTextField(
+            value = firstName,
+            onValueChange = { firstName = it },
+            label = stringResource(R.string.user_register_form_first_name_label)
+        )
+
+        // --- Last name
+        SimpleTextField(
+            value = lastName,
+            onValueChange = { lastName = it },
+            label = stringResource(R.string.user_register_form_last_name_label)
+        )
+
+        // --- Email (validated)
+        // --- Email (validated)
+        SimpleTextField(
+            value = email,
+            onValueChange = { userRegisterViewModel.onEmailChange(it) },
+            label = stringResource(R.string.user_register_form_email_label),
+            keyboardType = KeyboardType.Email,
+            isError = emailError != null,
+            errorMessage = emailError
+        )
+
+// --- UPI ID (validated)
+        SimpleTextField(
+            value = upiId,
+            onValueChange = { userRegisterViewModel.onUpiChange(it) },
+            label = "UPI ID (e.g. name@okaxis)",
+            keyboardType = KeyboardType.Email,
+            isError = upiError != null,
+            errorMessage = upiError
+        )
+
+
+        // --- Phone (disabled)
+        OutlinedTextField(
+            value = phoneNumber,
+            onValueChange = {},
+            label = { Text(stringResource(R.string.user_register_form_phone_label)) },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = false,
+            readOnly = true,
+            shape = RoundedCornerShape(12.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                disabledTextColor = primaryBlue,
+                disabledBorderColor = Color(0xFFE5E7EB),
+                disabledLabelColor = Color(0xFF6B7280),
+                disabledContainerColor = Color(0xFFF9FAFB)
+            )
+        )
+
+        Spacer(modifier = Modifier.height(28.dp))
+
+        // --- Submit button
+        Button(
+            onClick = {
+                AppLogger.i(TAG, "[UI] Submit registration clicked")
+                userRegisterViewModel.registerUser(
+                    firstName = firstName.trim(),
+                    lastName = lastName.trim(),
+                    email = email.trim(),
+                    phoneNumber = phoneNumber,
+                    upiId = upiId.trim()
+                )
+            },
+            enabled = registerState !is RegisterState.Loading &&
+                    firstName.isNotBlank() &&
+                    lastName.isNotBlank() &&
+                    email.isNotBlank() &&
+                    upiId.isNotBlank() &&
+                    emailError == null &&
+                    upiError == null,
             modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 24.dp, vertical = 16.dp)
-                .verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .fillMaxWidth()
+                .height(52.dp),
+            shape = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = primaryBlue,
+                contentColor = Color.White,
+                disabledContainerColor = primaryBlue.copy(alpha = 0.5f)
+            )
         ) {
-            Text(
-                text = stringResource(R.string.user_register_form_title),
-                style = MaterialTheme.typography.headlineMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    color = primaryBlue
+            if (registerState is RegisterState.Loading) {
+                CircularProgressIndicator(
+                    color = Color.White,
+                    strokeWidth = 2.dp,
+                    modifier = Modifier.size(20.dp)
                 )
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = stringResource(R.string.user_register_form_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color(0xFF6B7280)
-            )
-            Spacer(modifier = Modifier.height(24.dp))
-
-            SimpleTextField(
-                value = firstName,
-                onValueChange = { firstName = it },
-                label = stringResource(R.string.user_register_form_first_name_label)
-            )
-            SimpleTextField(
-                value = lastName,
-                onValueChange = { lastName = it },
-                label = stringResource(R.string.user_register_form_last_name_label)
-            )
-            SimpleTextField(
-                value = email,
-                onValueChange = { email = it },
-                label = stringResource(R.string.user_register_form_email_label),
-                keyboardType = KeyboardType.Email
-            )
-
-            OutlinedTextField(
-                value = phoneNumber,
-                onValueChange = {},
-                label = { Text(stringResource(R.string.user_register_form_phone_label)) },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = false,
-                readOnly = true,
-                shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    disabledTextColor = primaryBlue,
-                    disabledBorderColor = Color(0xFFE5E7EB),
-                    disabledLabelColor = Color(0xFF6B7280),
-                    disabledContainerColor = Color(0xFFF9FAFB)
+            } else {
+                Text(
+                    text = stringResource(R.string.user_register_form_button_text),
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold
                 )
-            )
-
-            Spacer(modifier = Modifier.height(28.dp))
-
-            Button(
-                onClick = {
-                    AppLogger.i(TAG, "[UI] Submit registration clicked")
-                    userRegisterViewModel.registerUser(
-                        firstName = firstName.trim(),
-                        lastName = lastName.trim(),
-                        email = email.trim(),
-                        phoneNumber = phoneNumber
-                    )
-                },
-                enabled = !state.isLoading && firstName.isNotBlank() && lastName.isNotBlank() && email.isNotBlank(),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = primaryBlue,
-                    contentColor = Color.White,
-                    disabledContainerColor = primaryBlue.copy(alpha = 0.5f)
-                )
-            ) {
-                if (state.isLoading) {
-                    CircularProgressIndicator(
-                        color = Color.White,
-                        strokeWidth = 2.dp,
-                        modifier = Modifier.size(20.dp)
-                    )
-                } else {
-                    Text(
-                        text = stringResource(R.string.user_register_form_button_text),
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
             }
-
-            Spacer(modifier = Modifier.height(40.dp))
         }
+
+        Spacer(modifier = Modifier.height(40.dp))
     }
 }
+

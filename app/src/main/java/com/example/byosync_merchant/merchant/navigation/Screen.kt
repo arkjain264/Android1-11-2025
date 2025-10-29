@@ -1,6 +1,12 @@
 package com.example.byosync_merchant.merchant.navigation
 
 sealed class Screen(val route: String) {
+
+    // 🟩 Registration and Consent routes
+    object Consent : Screen("merchant_consent")
+    object Register : Screen("merchant_register")
+
+
     // App-level routes (merchant-prefixed)
     object Splash : Screen("merchant_splash")
     object Auth : Screen("merchant_auth")

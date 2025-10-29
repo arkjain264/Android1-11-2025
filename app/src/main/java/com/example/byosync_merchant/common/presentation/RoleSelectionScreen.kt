@@ -34,6 +34,8 @@ import com.example.byosync_merchant.SessionManager
 // import com.example.byosync_merchant.SessionManager // 🔕 Disabled for now
 import com.example.byosync_merchant.common.utils.LocaleManager
 import com.example.byosync_merchant.common.utils.dataStore
+import com.example.byosync_merchant.merchant.navigation.Screen
+import com.example.byosync_merchant.user.navigation.Screen_User
 import kotlinx.coroutines.launch
 
 private const val TAG = "RoleSelection"
@@ -45,12 +47,11 @@ fun RoleSelectionScreen(navController: NavController) {
     val scope = rememberCoroutineScope()
     var showLangDialog by remember { mutableStateOf(false) }
     var checkedSession by remember { mutableStateOf(false) }
-    val tag = "RoleSelection"
     val sessionManager = remember { SessionManager(context.dataStore) } // If using Hilt, inject via ViewModel
 
 
     LaunchedEffect(Unit) {
-        AppLogger.screen(tag, "RoleSelectionScreen", "Loaded")
+        AppLogger.screen(TAG, "RoleSelectionScreen", "Loaded")
         checkedSession = true
     }
 
@@ -91,7 +92,7 @@ fun RoleSelectionScreen(navController: NavController) {
                         .padding(10.dp)
                         .clickable {
                             showLangDialog = true
-                            AppLogger.d(tag, "Language picker opened")
+                            AppLogger.d(TAG, "Language picker opened")
                         }
                 ) {
                     Icon(
@@ -121,17 +122,21 @@ fun RoleSelectionScreen(navController: NavController) {
                 )
 
                 // 👤 User
+                // 👤 User
                 RoleButton(
                     title = stringResource(R.string.role_user),
                     gradient = Brush.horizontalGradient(listOf(Color(0xFF6C63FF), Color(0xFF8F84FF))),
                     onClick = {
                         AppLogger.screen(TAG, "RoleSelectionScreen", "User selected")
-                        scope.launch {
-                            sessionManager.saveUserRole("USER")
+                        scope.launch { sessionManager.saveUserRole("USER") }
+                        navController.navigate(Screen_User.Auth.route) {
+                            launchSingleTop = true
+                            popUpTo("role_selection") { inclusive = false }
                         }
-                        navController.navigate("user_nav")
                     }
                 )
+
+
 
                 Spacer(modifier = Modifier.height(24.dp))
 
@@ -141,12 +146,15 @@ fun RoleSelectionScreen(navController: NavController) {
                     gradient = Brush.horizontalGradient(listOf(Color(0xFF00BFA5), Color(0xFF00E0C0))),
                     onClick = {
                         AppLogger.screen(TAG, "RoleSelectionScreen", "Merchant selected")
-                        scope.launch {
-                            sessionManager.saveUserRole("MERCHANT")
+                        scope.launch { sessionManager.saveUserRole("MERCHANT") }
+
+                        navController.navigate(Screen.Auth.route) {
+                            launchSingleTop = true
+                            popUpTo("role_selection") { inclusive = false }
                         }
-                        navController.navigate("merchant_consent")
                     }
                 )
+
 
                 Spacer(modifier = Modifier.height(48.dp))
 
@@ -164,7 +172,7 @@ fun RoleSelectionScreen(navController: NavController) {
         AlertDialog(
             onDismissRequest = {
                 showLangDialog = false
-                AppLogger.d(tag, "Language picker closed (dismiss)")
+                AppLogger.d(TAG, "Language picker closed (dismiss)")
             },
             confirmButton = {},
             title = { Text(stringResource(R.string.change_language)) },
@@ -181,14 +189,14 @@ fun RoleSelectionScreen(navController: NavController) {
                     languages.forEach { (code, name) ->
                         TextButton(onClick = {
                             scope.launch {
-                                AppLogger.d(tag, "Language selected: $code")
+                                AppLogger.d(TAG, "Language selected: $code")
                                 LocaleManager.saveLanguage(context, code)
                                 AppCompatDelegate.setApplicationLocales(
                                     LocaleListCompat.forLanguageTags(code)
                                 )
                                 val applied =
                                     AppCompatDelegate.getApplicationLocales().toLanguageTags()
-                                AppLogger.i(tag, "Locale applied: $applied")
+                                AppLogger.i(TAG, "Locale applied: $applied")
                                 showLangDialog = false
                             }
                         }) {
