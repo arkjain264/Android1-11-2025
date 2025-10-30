@@ -1,6 +1,7 @@
 package com.example.byosync_merchant.merchant.retro
 
 import com.example.byosync_merchant.merchant.models.CreateOrderRequest
+import com.example.byosync_merchant.merchant.models.CreateOrderResponse
 import com.example.byosync_merchant.merchant.models.MerchantRegisterResponse
 import okhttp3.ResponseBody
 import retrofit2.Response
@@ -21,7 +22,7 @@ interface MerchantApiService {
     @POST("/api/v1/orders/create")
     suspend fun createOrder(
         @Body request: CreateOrderRequest
-    ): Response<ResponseBody> // temporary, until backend response is defined
+    ): Response<CreateOrderResponse> // temporary, until backend response is defined
 
 
 

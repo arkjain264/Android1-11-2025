@@ -158,7 +158,6 @@ fun ScanScreen(
                 onClick = {
                     AppLogger.i(TAG, "[UI] Complete Scan clicked → createOrder() called")
                     createOrderVM.createOrder(
-                        merchantId = "68e9efd36e83b17238b9f2a4",
                         amount = amount,
                         currency = "INR"
                     )

@@ -25,7 +25,7 @@ data class CreateOrderResponse(
     val statusCode: Int,
 
     @SerializedName("data")
-    val data: OrderData,
+    val data: OrderData? = null,
 
     @SerializedName("message")
     val message: String,

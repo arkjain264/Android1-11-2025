@@ -23,7 +23,7 @@ import javax.inject.Singleton
 object NetworkModule {
 
     // ✅ Single base URL for both flows
-    const val BASE_URL = "http://192.168.1.10:7000/"
+    const val BASE_URL = "https://unrealmed-flittingly-makeda.ngrok-free.dev"
 
     /** ===============================
      *  Common OkHttp + Logging

@@ -45,8 +45,10 @@ class CreateOrderViewModel @Inject constructor(
     }
 
 
-    fun createOrder(merchantId: String, amount: Double, currency: String) {
+    fun createOrder( amount: Double, currency: String) {
         viewModelScope.launch {
+            _state.value = CreateOrderState.Loading
+
             val userMongoId = currentUserMongoId.value
             if (userMongoId.isNullOrEmpty()) {
                 _state.value = CreateOrderState.Error("User ID not found in DeviceStore")
