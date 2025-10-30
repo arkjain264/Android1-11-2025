@@ -1,6 +1,7 @@
 package com.example.byosync_merchant.common.database
 
 import androidx.room.*
+import com.example.byosync_merchant.common.database.entities.CachedDevice
 import com.example.byosync_merchant.common.database.entities.CachedMerchantProfile
 import com.example.byosync_merchant.common.database.entities.CachedUserProfile
 import kotlinx.coroutines.flow.Flow
@@ -71,4 +72,20 @@ interface UserProfileDao {
 
     @Query("SELECT (:currentTime - lastFetched) FROM user_profiles WHERE id = :userId")
     suspend fun getCacheAge(userId: String, currentTime: Long): Long?
+}
+
+
+@Dao
+interface LinkedDevicesDao {
+    @Query("SELECT * FROM linked_devices ORDER BY isPrimary DESC, createdAt DESC")
+    suspend fun getAllDevices(): List<CachedDevice>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertDevices(devices: List<CachedDevice>)
+
+    @Query("DELETE FROM linked_devices")
+    suspend fun clearAll()
+
+    @Query("SELECT MAX(lastFetched) FROM linked_devices")
+    suspend fun getLastFetchedTime(): Long?
 }

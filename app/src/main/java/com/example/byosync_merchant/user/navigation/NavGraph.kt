@@ -100,7 +100,6 @@ fun NavGraphBuilder.userNavGraph(
                     scope.launch {
                         sessionManager.markRegistered() // ✅ Mark registered
                     }
-                    linkedDevicesVM.fetchDevices()
 
                     rootNavController.navigate(Screen_User.FaceRegistration.route) {
                         AppLogger.screen(tag, "Navigation", "RegisterFlow → FaceRegistration")

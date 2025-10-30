@@ -5,16 +5,19 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import com.example.byosync_merchant.common.database.entities.CachedDevice
 import com.example.byosync_merchant.common.database.entities.CachedMerchantProfile
 import com.example.byosync_merchant.common.database.entities.CachedUserProfile
 import com.example.byosync_merchant.common.database.entities.ProfileTypeConverters
+import dagger.Provides
 
 @Database(
     entities = [
         CachedMerchantProfile::class,
-        CachedUserProfile::class
+        CachedUserProfile::class,
+        CachedDevice::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 @TypeConverters(ProfileTypeConverters::class)
@@ -22,6 +25,8 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun merchantProfileDao(): MerchantProfileDao
     abstract fun userProfileDao(): UserProfileDao
+
+    abstract fun linkedDevicesDao(): LinkedDevicesDao
 
     companion object {
         @Volatile
@@ -64,5 +69,10 @@ object DatabaseModule {
     @dagger.Provides
     fun provideUserProfileDao(database: AppDatabase): UserProfileDao {
         return database.userProfileDao()
+    }
+
+    @Provides
+    fun provideLinkedDevicesDao(database: AppDatabase): LinkedDevicesDao {
+        return database.linkedDevicesDao()
     }
 }

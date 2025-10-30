@@ -17,6 +17,7 @@ import com.example.byosync_merchant.merchant.models.MerchantProfileResponse
 import com.example.byosync_merchant.common.models.MessageResponse
 import com.example.byosync_merchant.common.models.SendEmailOtpRequest
 import com.example.byosync_merchant.common.models.VerifyEmailOtpRequest
+import com.google.gson.JsonObject
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
@@ -32,7 +33,7 @@ interface CommonApiService {
     suspend fun getUserDevices(): Response<DeviceResponse>
 
     @GET("/api/v1/users/get-user-data")
-    suspend fun getUserData(): Response<MerchantProfileResponse>
+    suspend fun getUserData(): Response<JsonObject>
 
 
     // -------------------------------------
@@ -56,11 +57,11 @@ interface CommonApiService {
         @Body body: ChangeProfilePicRequest
     ): Response<ChangeProfilePicResponse>
 
-    // 2️⃣ Change Merchant Details (first name, last name, email)
+    // 2️⃣ Change Profile Details (first name, last name, email)
     @PATCH("/api/v1/users/change-details")
-    suspend fun changeMerchantDetails(
+    suspend fun changeProfileDetails(
         @Body body: ChangeProfileDetailsRequest
-    ): Response<MerchantProfileResponse>
+    ): Response<JsonObject>
 
     // 3️⃣ Send Email OTP (when email is changed)
     @POST("/api/v1/users/send-email")

@@ -181,7 +181,7 @@ private fun UserProfileContent(
         onRefresh = {
             isRefreshing = true
             scope.launch {
-                userProfileViewModel.fetchUserData()
+                userProfileViewModel.fetchUserData(forceRefresh = true)
                 delay(1000)
                 isRefreshing = false
             }

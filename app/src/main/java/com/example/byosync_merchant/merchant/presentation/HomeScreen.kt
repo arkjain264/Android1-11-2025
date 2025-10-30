@@ -95,10 +95,10 @@ fun HomeScreen(
     /* =========================================================
        🔹 Lifecycle & Logout Listeners (same as before)
        ========================================================= */
-    LaunchedEffect(Unit) {
+    LaunchedEffect(true) {
         AppLogger.screen(TAG, "HomeScreen", "Opened")
-        merchantProfileViewModel.fetchUserData()
-        linkedDevicesViewModel.fetchDevices() // ensure latest device info
+        merchantProfileViewModel.fetchUserData(forceRefresh = false)
+        linkedDevicesViewModel.fetchDevices(forceRefresh = false)
     }
 
     DisposableEffect(Unit) { onDispose { AppLogger.screen(TAG, "HomeScreen", "Closed") } }

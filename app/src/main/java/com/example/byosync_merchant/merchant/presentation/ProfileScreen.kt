@@ -230,14 +230,16 @@ private fun ProfileContent(
             AppLogger.i(TAG, "[UI] Pull-to-refresh triggered")
             isRefreshing = true
             scope.launch {
-                merchantProfileViewModel.fetchUserData()
+                // ✅ Force a backend refresh
+                merchantProfileViewModel.fetchUserData(forceRefresh = true)
                 delay(1000)
                 isRefreshing = false
                 AppLogger.i(TAG, "[UI] Refresh completed")
             }
         },
         modifier = Modifier.fillMaxSize()
-    ) {
+    )
+    {
         Column(
             modifier = Modifier
                 .fillMaxSize()

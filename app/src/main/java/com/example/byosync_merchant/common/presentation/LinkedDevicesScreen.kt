@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.byosync_merchant.common.ViewModel.LinkedDevicesViewModel
 import com.example.byosync_merchant.common.logging.AppLogger
+import com.google.accompanist.swiperefresh.SwipeRefresh
+import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -40,6 +42,9 @@ fun LinkedDevicesScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
+    val isRefreshing = remember { mutableStateOf(false) }
+
+
     // ✅ Get current device ID (from VM → DeviceUtils or test fallback)
     val currentDeviceMongoId by viewModel.currentDeviceMongoId.collectAsState()
     AppLogger.d(TAG, "Current Device ID: $currentDeviceMongoId")
@@ -48,7 +53,7 @@ fun LinkedDevicesScreen(
     // 🔹 Lifecycle
     LaunchedEffect(Unit) {
         AppLogger.screen(TAG, "LinkedDevicesScreen", "Opened")
-        viewModel.fetchDevices()
+        viewModel.fetchDevices(forceRefresh =false )
     }
     DisposableEffect(Unit) { onDispose { AppLogger.screen(TAG, "LinkedDevicesScreen", "Closed") } }
 
@@ -128,35 +133,57 @@ fun LinkedDevicesScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            when {
-                isLoading -> {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = Color(0xFF1E3A8A))
+            SwipeRefresh(
+                state = rememberSwipeRefreshState(isRefreshing.value),
+                onRefresh = {
+                    AppLogger.i(TAG, "[UI] Swipe-to-refresh triggered")
+                    isRefreshing.value = true
+                    scope.launch {
+                        viewModel.fetchDevices(forceRefresh = true)
+                        isRefreshing.value = false
                     }
-                }
-
-                devices.isEmpty() -> {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("No linked devices found.", color = Color.Gray)
+                },
+                modifier = Modifier.fillMaxSize()
+            ) {
+                when {
+                    isLoading && devices.isEmpty() -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(color = Color(0xFF1E3A8A))
+                        }
                     }
-                }
 
-                else -> {
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        items(devices) { device ->
-                            val isPrimary = device.isPrimary
-                            val isCurrent = device._id == currentDeviceMongoId
-                            AppLogger.d("LinkedDevicesScreen", "Compare → list=${device._id}, current=$currentDeviceMongoId, match=$isCurrent")
+                    devices.isEmpty() -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("No linked devices found.", color = Color.Gray)
+                        }
+                    }
 
-                            DeviceCard(
-                                deviceName = device.deviceName,
-                                deviceId = device._id,
-                                isPrimary = isPrimary,
-                                isCurrent = isCurrent,
-                                lastActive = device.createdAt,
-                                onChangePrimary = { viewModel.changePrimaryDevice(device._id) },
-                                onUnlink = { viewModel.unlinkDevice(device._id) }
-                            )
+                    else -> {
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            items(devices) { device ->
+                                val isPrimary = device.isPrimary
+                                val isCurrent = device._id == currentDeviceMongoId
+                                AppLogger.d(
+                                    "LinkedDevicesScreen",
+                                    "Compare → list=${device._id}, current=$currentDeviceMongoId, match=$isCurrent"
+                                )
+
+                                DeviceCard(
+                                    deviceName = device.deviceName,
+                                    deviceId = device._id,
+                                    isPrimary = isPrimary,
+                                    isCurrent = isCurrent,
+                                    lastActive = device.createdAt,
+                                    onChangePrimary = { viewModel.changePrimaryDevice(device._id) },
+                                    onUnlink = { viewModel.unlinkDevice(device._id) }
+                                )
+                            }
                         }
                     }
                 }

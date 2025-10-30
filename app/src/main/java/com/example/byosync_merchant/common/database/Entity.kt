@@ -5,6 +5,7 @@ import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverter
+import com.example.byosync_merchant.common.models.DeviceItem
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 
@@ -70,6 +71,32 @@ data class CachedAddress(
     val state: String? = null,
     val pincode: String? = null
 )
+
+@Entity(tableName = "linked_devices")
+data class CachedDevice(
+    @PrimaryKey val _id: String,
+    val deviceName: String,
+    val isPrimary: Boolean,
+    val createdAt: String,
+    val lastFetched: Long // ✅ timestamp for cache freshness
+)
+
+fun DeviceItem.toCached(): CachedDevice =
+    CachedDevice(
+        _id = _id,
+        deviceName = deviceName,
+        isPrimary = isPrimary,
+        createdAt = createdAt,
+        lastFetched = System.currentTimeMillis()
+    )
+
+fun CachedDevice.toApiModel(): DeviceItem =
+    DeviceItem(
+        _id = _id,
+        deviceName = deviceName,
+        isPrimary = isPrimary,
+        createdAt = createdAt
+    )
 
 /**
  * Type Converters for Room (converts complex types to/from strings)

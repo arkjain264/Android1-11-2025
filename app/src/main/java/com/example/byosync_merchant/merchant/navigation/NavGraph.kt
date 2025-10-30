@@ -99,7 +99,6 @@ fun NavGraphBuilder.merchantNavGraph(
                     scope.launch {
                         sessionManager.markRegistered() // ✅ Mark registered
                     }
-                    linkedDevicesVM.fetchDevices()
 
                     rootNavController.navigate(Screen.FaceRegistration.route) {
                         AppLogger.screen(tag, "Navigation", "RegisterFlow → FaceRegistration")

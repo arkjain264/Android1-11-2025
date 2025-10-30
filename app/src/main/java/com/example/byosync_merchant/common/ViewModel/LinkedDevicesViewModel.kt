@@ -49,14 +49,14 @@ class LinkedDevicesViewModel @Inject constructor(
         }
     }
 
-    fun fetchDevices() {
+    fun fetchDevices(forceRefresh : Boolean) {
         viewModelScope.launch {
             AppLogger.api(tag, "/device/list", "Fetching linked devices started")
             _isLoading.value = true
             _errorMessage.value = null
             val start = System.currentTimeMillis()
 
-            val result = repository.fetchDevices()
+            val result = repository.fetchDevices(forceRefresh)
             result.onSuccess { deviceList ->
                 _devices.value = deviceList.sortedByDescending { it.isPrimary }
                 val time = System.currentTimeMillis() - start
@@ -82,7 +82,7 @@ class LinkedDevicesViewModel @Inject constructor(
                 val time = System.currentTimeMillis() - start
                 AppLogger.api(tag, "/device/changePrimary", "deviceId=$deviceId", msg, time)
                 _successMessage.value = msg
-                fetchDevices()
+                fetchDevices(forceRefresh = true)
             }.onFailure { e ->
                 val time = System.currentTimeMillis() - start
                 AppLogger.e(tag, "Failed to change primary device in ${time}ms", e)
@@ -104,7 +104,7 @@ class LinkedDevicesViewModel @Inject constructor(
                 val time = System.currentTimeMillis() - start
                 AppLogger.api(tag, "/device/unlink", "deviceId=$deviceId", msg, time)
                 _successMessage.value = msg
-                fetchDevices()
+                fetchDevices(forceRefresh = true)
             }.onFailure { e ->
                 val time = System.currentTimeMillis() - start
                 AppLogger.e(tag, "Failed to unlink device in ${time}ms", e)

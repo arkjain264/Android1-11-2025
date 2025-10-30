@@ -1,45 +1,70 @@
 package com.example.byosync_merchant.common.repository
 
+import com.example.byosync_merchant.common.database.LinkedDevicesDao
+import com.example.byosync_merchant.common.database.entities.toCached
+import com.example.byosync_merchant.common.database.entities.toApiModel
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.common.models.ChangePrimaryDeviceOrUnlinkDevice
 import com.example.byosync_merchant.common.models.DeviceItem
 import com.example.byosync_merchant.common.retro.CommonApiService
-import com.example.byosync_merchant.merchant.retro.MerchantApiService
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import retrofit2.HttpException
 import java.io.IOException
 import javax.inject.Inject
 
 class LinkedDevicesRepository @Inject constructor(
-    private val apiService: CommonApiService
+    private val apiService: CommonApiService,
+    private val linkedDevicesDao: LinkedDevicesDao
 ) {
-
     private val tag = "LinkedDevicesRepo"
+    private val CACHE_VALIDITY_MS = 10 * 60 * 1000L // 10 min
 
-    suspend fun fetchDevices(): Result<List<DeviceItem>> {
-        val start = System.currentTimeMillis()
-        AppLogger.api(tag, "/device/list", null, "Started")
-        return try {
-            val response = apiService.getUserDevices()
-            val time = System.currentTimeMillis() - start
-            if (response.isSuccessful && response.body() != null) {
-                AppLogger.api(tag, "/device/list", null, "Success (${response.body()!!.data.size} devices)", time)
-                Result.success(response.body()!!.data)
-            } else {
-                val msg = response.errorBody()?.string() ?: "Unable to fetch devices"
-                AppLogger.e(tag, "Fetch devices failed: $msg")
-                Result.failure(Exception(msg))
+    suspend fun fetchDevices(forceRefresh: Boolean = false): Result<List<DeviceItem>> =
+        withContext(Dispatchers.IO) {
+            try {
+                val lastFetched = linkedDevicesDao.getLastFetchedTime() ?: 0L
+                val now = System.currentTimeMillis()
+                val isCacheFresh = (now - lastFetched) < CACHE_VALIDITY_MS
+
+                if (!forceRefresh && isCacheFresh) {
+                    val cached = linkedDevicesDao.getAllDevices()
+                    if (cached.isNotEmpty()) {
+                        AppLogger.d(tag, "✅ Returning ${cached.size} cached devices")
+                        return@withContext Result.success(cached.map { it.toApiModel() })
+                    }
+                }
+
+                // 🌐 Fetch from API
+                AppLogger.api(tag, "/device/list", null, "Fetching from network")
+                val response = apiService.getUserDevices()
+                if (response.isSuccessful && response.body() != null) {
+                    val devices = response.body()!!.data
+                    linkedDevicesDao.clearAll()
+                    linkedDevicesDao.insertDevices(devices.map { it.toCached() })
+                    AppLogger.d(tag, "💾 Cached ${devices.size} devices")
+                    Result.success(devices)
+                } else {
+                    val msg = response.errorBody()?.string() ?: "Unable to fetch devices"
+                    AppLogger.e(tag, "❌ API failed: $msg")
+                    val fallback = linkedDevicesDao.getAllDevices()
+                    if (fallback.isNotEmpty()) {
+                        Result.success(fallback.map { it.toApiModel() })
+                    } else {
+                        Result.failure(Exception(msg))
+                    }
+                }
+            } catch (e: IOException) {
+                AppLogger.e(tag, "Network error", e)
+                fallbackFromCache("Network error: ${e.message}")
+            } catch (e: HttpException) {
+                AppLogger.e(tag, "Server error", e)
+                fallbackFromCache("Server error: ${e.message}")
+            } catch (e: Exception) {
+                AppLogger.e(tag, "Unexpected exception", e)
+                fallbackFromCache("Error: ${e.message}")
             }
-        } catch (e: IOException) {
-            AppLogger.e(tag, "Network error", e)
-            Result.failure(Exception("Network error: Please check your connection."))
-        } catch (e: HttpException) {
-            AppLogger.e(tag, "Server error", e)
-            Result.failure(Exception("Server error: Please try again later."))
-        } catch (e: Exception) {
-            AppLogger.e(tag, "Unexpected exception", e)
-            Result.failure(e)
         }
-    }
 
     suspend fun changePrimaryDevice(deviceId: String): Result<String> {
         val start = System.currentTimeMillis()
@@ -92,4 +117,16 @@ class LinkedDevicesRepository @Inject constructor(
             Result.failure(e)
         }
     }
+
+    private suspend fun fallbackFromCache(message: String): Result<List<DeviceItem>> {
+        val cached = linkedDevicesDao.getAllDevices()
+        return if (cached.isNotEmpty()) {
+            AppLogger.d(tag, "⚠️ Returning stale cached devices due to $message")
+            Result.success(cached.map { it.toApiModel() })
+        } else {
+            Result.failure(Exception(message))
+        }
+    }
+
+    suspend fun clearCache() = linkedDevicesDao.clearAll()
 }

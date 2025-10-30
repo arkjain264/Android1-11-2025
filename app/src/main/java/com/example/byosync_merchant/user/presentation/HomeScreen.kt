@@ -80,8 +80,8 @@ fun HomeScreen(
     // 🟦 Lifecycle
     LaunchedEffect(Unit) {
         AppLogger.screen(TAG, "HomeScreen", "Opened")
-        userProfileViewModel.fetchUserData()
-        linkedDevicesViewModel.fetchDevices() // ✅ ensure latest device info
+        userProfileViewModel.fetchUserData(forceRefresh = false)
+        linkedDevicesViewModel.fetchDevices(forceRefresh = false)
     }
     DisposableEffect(Unit) { onDispose { AppLogger.screen(TAG, "HomeScreen", "Closed") } }
 
