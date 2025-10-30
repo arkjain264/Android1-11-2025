@@ -3,7 +3,7 @@ package com.example.byosync_merchant.merchant.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Receipt
@@ -16,14 +16,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.byosync_merchant.R
@@ -37,43 +35,39 @@ fun MerchantBottomNavBar(navController: NavController) {
     val currentRoute = navBackStackEntry?.destination?.route
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
+    val primaryBlue = Color(0xFF4B548D)
+    val unselectedGray = Color(0xFF9CA3AF)
+
     // 🔹 Lifecycle log
     LaunchedEffect(Unit) {
         AppLogger.screen(TAG, "BottomNavBar", "Rendered")
     }
 
-    Box(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color.White)
-            .height(70.dp + bottomInset)
-            .navigationBarsPadding()
+            .height(65.dp + bottomInset)
+            .navigationBarsPadding(),
+        color = Color.White,
+        shadowElevation = 12.dp
     ) {
-        // 🩶 Top border divider
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(Color(0x33000000))
-        )
+        Column(modifier = Modifier.fillMaxSize()) {
+            // 🩶 Top border divider
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(Color(0x1A000000))
+            )
 
-        // 🧊 Bottom bar surface
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.BottomCenter)
-                .height(70.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
-        ) {
-            NavigationBar(
+            // Navigation content
+            Row(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.White, shape = RectangleShape),
-                containerColor = Color.Transparent,
-                tonalElevation = 0.dp,
-                contentColor = MaterialTheme.colorScheme.onSurface,
+                    .padding(horizontal = 24.dp)
+                    .padding(top = 8.dp, bottom = 6.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 // 🏠 Home tab
                 BottomNavItem(
@@ -81,6 +75,8 @@ fun MerchantBottomNavBar(navController: NavController) {
                     iconSelected = Icons.Filled.Home,
                     iconUnselected = Icons.Outlined.Home,
                     selected = currentRoute == Screen.Dashboard.route,
+                    primaryColor = primaryBlue,
+                    unselectedColor = unselectedGray,
                     onClick = {
                         AppLogger.i(TAG, "[NAV] Home clicked → navigating to Dashboard")
                         navController.navigate(Screen.Dashboard.route) {
@@ -88,10 +84,9 @@ fun MerchantBottomNavBar(navController: NavController) {
                             launchSingleTop = true
                             restoreState = true
                         }
-                    }
+                    },
+                    modifier = Modifier.weight(1f)
                 )
-
-                Spacer(modifier = Modifier.width(80.dp))
 
                 // 📜 History tab
                 BottomNavItem(
@@ -99,80 +94,77 @@ fun MerchantBottomNavBar(navController: NavController) {
                     iconSelected = Icons.Filled.Receipt,
                     iconUnselected = Icons.Outlined.Receipt,
                     selected = currentRoute == Screen.Transaction.route,
+                    primaryColor = primaryBlue,
+                    unselectedColor = unselectedGray,
                     onClick = {
                         AppLogger.i(TAG, "[NAV] History clicked → navigating to Transaction")
                         navController.navigate(Screen.Transaction.route) {
                             popUpTo(Screen.Main.route)
                             launchSingleTop = true
                         }
-                    }
+                    },
+                    modifier = Modifier.weight(1f)
                 )
             }
         }
+    }
 
-        // 🟣 Floating Scan Button
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .offset(y = (-28).dp)
-                .size(66.dp)
-                .shadow(12.dp, CircleShape)
-                .clip(CircleShape)
-                .background(
-                    brush = Brush.horizontalGradient(
-                        colors = listOf(
-                            MaterialTheme.colorScheme.primary,
-                            MaterialTheme.colorScheme.tertiary
-                        )
-                    )
-                )
-                .clickable {
-                    AppLogger.i(TAG, "[NAV] Scan clicked → navigating to ScanScreen")
-                    navController.navigate(Screen.Scan.createRoute("0.0"))
-                },
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_scan),
-                contentDescription = stringResource(R.string.bottom_nav_scan_content_description),
-                tint = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(30.dp)
-            )
-        }
-
-        // 🪄 Debug active route
-        LaunchedEffect(currentRoute) {
-            AppLogger.d(TAG, "Active route: ${currentRoute ?: "null"}")
-        }
+    // 🪄 Debug active route
+    LaunchedEffect(currentRoute) {
+        AppLogger.d(TAG, "Active route: ${currentRoute ?: "null"}")
     }
 }
 
 @Composable
-fun RowScope.BottomNavItem(
+fun BottomNavItem(
     label: String,
     iconSelected: ImageVector,
     iconUnselected: ImageVector,
     selected: Boolean,
-    onClick: () -> Unit
+    primaryColor: Color,
+    unselectedColor: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    NavigationBarItem(
-        selected = selected,
-        onClick = onClick,
-        icon = {
+    Box(
+        modifier = modifier
+            .fillMaxHeight()
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick)
+            .then(
+                if (selected) {
+                    Modifier.background(
+                        color = primaryColor.copy(alpha = 0.08f),
+                        shape = RoundedCornerShape(16.dp)
+                    )
+                } else {
+                    Modifier
+                }
+            )
+            .padding(horizontal = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier.padding(vertical = 2.dp)
+        ) {
             Icon(
                 imageVector = if (selected) iconSelected else iconUnselected,
                 contentDescription = label,
-                modifier = Modifier.size(26.dp)
+                modifier = Modifier.size(26.dp),
+                tint = if (selected) primaryColor else unselectedColor
             )
-        },
-        label = { Text(text = label) },
-        colors = NavigationBarItemDefaults.colors(
-            selectedIconColor = MaterialTheme.colorScheme.primary,
-            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            selectedTextColor = MaterialTheme.colorScheme.primary,
-            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
-        )
-    )
-}
 
+            Spacer(modifier = Modifier.height(1.dp))
+
+            Text(
+                text = label,
+                fontSize = 12.sp,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                color = if (selected) primaryColor else unselectedColor,
+                maxLines = 1
+            )
+        }
+    }
+}

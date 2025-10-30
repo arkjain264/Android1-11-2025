@@ -278,7 +278,7 @@
     <string name="scan_screen_back_desc">Back</string>
     <string name="scan_screen_camera_preview_desc">Camera Preview Area</string>
     <string name="scan_screen_amount_label">Amount to be paid</string>
-    <string name="scan_screen_instruction">Position the customer\'s face or QR code within the frame.</string>
+    <string name="scan_screen_instruction">Position the customer\'s face </string>
     <string name="scan_screen_button_text">Complete Scan</string>
 
     <!-- 💳 Payment Route Placeholder -->

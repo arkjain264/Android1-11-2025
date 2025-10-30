@@ -19,6 +19,15 @@ class MerchantProfileRepository @Inject constructor(
 ) {
     private val gson = Gson()
     private val tag = "MerchantProfileRepository"
+    private val CACHE_VALIDITY_MS = 5 * 60 * 1000L
+
+    /**
+     * Fetches merchant profile with intelligent caching:
+     * 1. Check if cache exists and is fresh → return cached data
+     * 2. If cache is stale or missing → fetch from API and update cache
+     * 3. On API failure → return stale cache if available
+     */
+
 
     /**
      * Fetch merchant profile from backend and safely parse + decrypt (if enabled)

@@ -78,4 +78,8 @@ class CreateOrderViewModel @Inject constructor(
                 }
         }
     }
+    fun resetState() {
+        _state.value = CreateOrderState.Idle
+        AppLogger.d(TAG, "[STATE] Reset to Idle")
+    }
 }
