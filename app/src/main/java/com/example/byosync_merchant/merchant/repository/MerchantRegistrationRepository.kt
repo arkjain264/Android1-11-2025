@@ -1,5 +1,6 @@
 package com.example.byosync_merchant.merchant.repository
 
+import androidx.datastore.dataStore
 import com.example.byosync_merchant.common.InformationStore
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.merchant.models.Merchant

@@ -36,6 +36,7 @@ import com.example.byosync_merchant.merchant.presentation.OtpScreen
 import com.example.byosync_merchant.merchant.presentation.SimpleTextField
 import com.example.byosync_merchant.user.viewmodels.RegisterState
 import com.example.byosync_merchant.user.viewmodels.UserRegisterViewModel
+import kotlin.math.exp
 
 /**
  * USER AuthScreen (separate from Merchant AuthScreen)
@@ -68,17 +69,25 @@ fun AuthScreen(
         // Back arrow on top left
         IconButton(
             onClick = {
-                AppLogger.i(TAG, "[UI] AuthScreen back clicked → popBackStack()")
-                navController.popBackStack()
+                if (showLogin) {
+                    // 👈 inside login flow → go back to AuthChoiceSection
+                    AppLogger.i(TAG, "[UI] AuthScreen back clicked while in login → show choice section")
+                    showLogin = false
+                } else {
+                    // 👈 on main choice screen → go back to RoleSelection
+                    AppLogger.i(TAG, "[UI] AuthScreen back clicked → popBackStack()")
+                    navController.popBackStack()
+                }
             },
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(top = 8.dp, start = 8.dp)
+                .padding(16.dp)
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = "Back",
-                tint = primaryBlue
+                tint = primaryBlue,
+                modifier = Modifier.size(28.dp)
             )
         }
 
@@ -160,7 +169,8 @@ fun AuthScreen(
                                 AppLogger.i(TAG, "[NAV] Login success → Home")
                                 onLoginSuccess()
                             },
-                            loginViewModel = loginViewModel
+                            loginViewModel = loginViewModel,
+                            expectedRole = "USER"
                         )
                     }
                 }

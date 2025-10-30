@@ -3,6 +3,7 @@ package com.example.byosync_merchant.common.ViewModel
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.byosync_merchant.SessionManager
 import com.example.byosync_merchant.common.InformationStore
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.common.models.LoginResponse
@@ -26,7 +27,8 @@ sealed class LoginState {
 class LoginViewModel @Inject constructor(
     private val repository: LoginRepository,
     private val informationStore: InformationStore,        // ✅ DataStore injection
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val sessionManager: SessionManager
 ) : ViewModel() {
 
     private val _loginState = MutableStateFlow<LoginState>(LoginState.Idle)
@@ -35,8 +37,18 @@ class LoginViewModel @Inject constructor(
     private val tag = "LoginVM"
     private val currentDeviceId: String = DeviceUtils.getDeviceId(context)
 
-    fun loginUser(name: String) {
+    fun loginUser(name: String , expectedRole :String) {
         viewModelScope.launch {
+            val canLogin = sessionManager.canLoginAs(expectedRole)
+            if (!canLogin){
+                val savedRole = sessionManager.getUserRole()
+                _loginState.value = LoginState.Error("You are not authorized to login as $savedRole")
+
+                AppLogger.i(tag, "Role mismatch → expected=$expectedRole but found=$savedRole")
+                return@launch
+
+            }
+
             val start = System.currentTimeMillis()
             AppLogger.api(tag, "/login", "name=$name", "Started")
             _loginState.value = LoginState.Loading
@@ -45,15 +57,17 @@ class LoginViewModel @Inject constructor(
             result.onSuccess { response ->
                 val deviceMongoId = response.data.device._id
                 val userMongoId = response.data.user._id
-                AppLogger.d(tag, "Saving current device Mongo _id: $deviceMongoId")
-                informationStore.saveDeviceMongoId(deviceMongoId) // ✅ Persist locally
-
-                AppLogger.d(tag, "Saving User Mongo _id: $userMongoId")
+                val role = response.data.user.role
+                informationStore.saveDeviceMongoId(deviceMongoId)
                 informationStore.saveUserMongoId(userMongoId)
+                sessionManager.saveUserRole(role)
+                sessionManager.markLoggedIn()
+                _loginState.value = LoginState.Success(response)
 
                 val time = System.currentTimeMillis() - start
-                AppLogger.api(tag, "/login", "Login success", "time=${time}ms")
+                AppLogger.api(tag, "/login", "Login success", "time=${time}ms, role=$role")
                 _loginState.value = LoginState.Success(response)
+
             }.onFailure { e ->
                 val time = System.currentTimeMillis() - start
                 AppLogger.e(tag, "Login failed in ${time}ms", e)

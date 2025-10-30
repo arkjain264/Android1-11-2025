@@ -4,7 +4,6 @@ import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.view.WindowInsetsController
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.RequiresApi
@@ -14,6 +13,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.WindowCompat
 import androidx.navigation.compose.rememberNavController
 import com.example.byosync_merchant.common.logging.AppLogger
+import com.example.byosync_merchant.common.utils.dataStore
 import com.example.byosync_merchant.ui.theme.ByoSync_MerchantTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -29,6 +29,8 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         AppLogger.screen(TAG, "App", "Launched")
+        val sessionManager = SessionManager(applicationContext.dataStore)
+
 
         enableEdgeToEdge()
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -54,7 +56,9 @@ class MainActivity : AppCompatActivity() {
         setContent {
             ByoSync_MerchantTheme {
                 val rootNavController = rememberNavController()
-                MainAppScaffold(rootNavController = rootNavController)
+                MainAppScaffold(
+                    rootNavController = rootNavController,
+                    sessionManager = sessionManager)
             }
         }
     }

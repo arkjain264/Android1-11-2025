@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
+import com.example.byosync_merchant.SessionManager
 import com.example.byosync_merchant.common.ViewModel.LinkedDevicesViewModel
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.common.ViewModel.LogoutViewModel
@@ -40,6 +41,7 @@ import com.example.byosync_merchant.user.viewmodels.UserProfileDataState
 import com.example.byosync_merchant.user.viewmodels.UserProfileViewModel
 import com.google.accompanist.swiperefresh.SwipeRefresh
 import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,10 +50,13 @@ fun HomeScreen(
     rootNavController: NavController,
     logoutViewModel: LogoutViewModel,
     userProfileViewModel: UserProfileViewModel,
-    linkedDevicesViewModel: LinkedDevicesViewModel // ✅ added
+    linkedDevicesViewModel: LinkedDevicesViewModel, // ✅ added
+    sessionManager: SessionManager
 ) {
     val TAG = "UserHomeScreen"
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
 
     val logoutMessage by logoutViewModel.logoutMessage.collectAsState()
     val isLoggedOut by logoutViewModel.isLoggedOut.collectAsState()
@@ -91,9 +96,13 @@ fun HomeScreen(
     // 🟥 Handle logout success
     LaunchedEffect(isLoggedOut) {
         if (isLoggedOut) {
+            scope.launch {
+                sessionManager.clearSession()  // ✅ ADD THIS
+                AppLogger.i(TAG, "[SESSION] Cleared on logout")
+            }
             Toast.makeText(context, "Logged out successfully", Toast.LENGTH_SHORT).show()
-            rootNavController.navigate(Screen_User.Auth.route) {
-                popUpTo(Screen_User.Main.route) { inclusive = true }
+            rootNavController.navigate("role_selection") {  // ✅ CHANGE THIS
+                popUpTo(0) { inclusive = true }
             }
         }
     }

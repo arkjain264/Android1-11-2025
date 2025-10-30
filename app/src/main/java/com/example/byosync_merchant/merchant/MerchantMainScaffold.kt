@@ -23,12 +23,14 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.byosync_merchant.SessionManager
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.common.ViewModel.LinkedDevicesViewModel
 import com.example.byosync_merchant.common.ViewModel.LogoutViewModel
 import com.example.byosync_merchant.common.ViewModel.ProfileUpdateViewModel
 import com.example.byosync_merchant.common.presentation.LinkedDevicesScreen
 import com.example.byosync_merchant.common.presentation.TransactionHistoryScreen
+import com.example.byosync_merchant.common.utils.dataStore
 import com.example.byosync_merchant.merchant.ViewModels.*
 import com.example.byosync_merchant.merchant.components.MerchantBottomNavBar
 import com.example.byosync_merchant.merchant.navigation.Screen
@@ -43,6 +45,8 @@ fun MerchantMainScaffold(rootNavController: NavHostController) {
     val currentRoute = navBackStackEntry?.destination?.route
     var backPressedTime by remember { mutableStateOf(0L) }
     val tag = "MerchantMainScaffold"
+
+    val sessionManager = remember { SessionManager(context.dataStore) }
 
     AppLogger.screen(tag, "MerchantMainScaffold", "Opened")
 
@@ -115,7 +119,8 @@ fun MerchantMainScaffold(rootNavController: NavHostController) {
                     rootNavController = rootNavController,
                     logoutViewModel = logoutViewModel,
                     merchantProfileViewModel = merchantProfileVM,
-                    linkedDevicesViewModel = linkedDevicesVM
+                    linkedDevicesViewModel = linkedDevicesVM,
+                    sessionManager = sessionManager  // ✅ ADD THIS
                 )
             }
 

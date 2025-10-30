@@ -2,18 +2,24 @@ package com.example.byosync_merchant.user.navigation
 
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
+import com.example.byosync_merchant.MyApp.Companion.context
+import com.example.byosync_merchant.SessionManager
 import com.example.byosync_merchant.common.ViewModel.LinkedDevicesViewModel
 import com.example.byosync_merchant.common.ViewModel.LoginViewModel
 import com.example.byosync_merchant.common.ViewModel.PhoneOtpViewModel
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.common.presentation.FaceRegistrationScreen
+import com.example.byosync_merchant.common.utils.dataStore
 import com.example.byosync_merchant.user.presentation.*
 import com.example.byosync_merchant.user.viewmodels.UserRegisterViewModel
+import kotlinx.coroutines.launch
 
 @RequiresApi(Build.VERSION_CODES.O)
 fun NavGraphBuilder.userNavGraph(
@@ -42,7 +48,8 @@ fun NavGraphBuilder.userNavGraph(
             val userRegisterVM: UserRegisterViewModel = hiltViewModel()
             val loginVM: LoginViewModel = hiltViewModel()
             val linkedDevicesVM: LinkedDevicesViewModel = hiltViewModel()
-
+            val sessionManager = remember { SessionManager(context.dataStore) }
+            val scope = rememberCoroutineScope()
 
             AuthScreen(
                 navController = rootNavController,
@@ -50,22 +57,25 @@ fun NavGraphBuilder.userNavGraph(
                 userRegisterViewModel = userRegisterVM,
                 loginViewModel = loginVM,
                 onRegisterSuccess = {
-                    // ⚠️ not used here — handled via RegisterFlow
+                    // Not used
                 },
                 onLoginSuccess = {
                     AppLogger.screen(tag, "AuthScreen", "Login success → Navigating to Main")
+                    scope.launch {
+                        sessionManager.markLoggedIn() // ✅ Mark logged in
+                    }
                     rootNavController.navigate(Screen_User.Main.route) {
                         AppLogger.screen(tag, "Navigation", "Auth → Main")
                         popUpTo(Screen_User.Auth.route) { inclusive = true }
                     }
                 },
-                // 🆕 onRegisterRequested — go to Consent
                 onRegisterRequested = {
                     AppLogger.screen(tag, "AuthScreen", "Register clicked → UserConsentScreen")
                     rootNavController.navigate(Screen_User.Consent.route)
                 }
             )
         }
+
 
         // 🟨 User Consent Screen (after clicking Register)
         composable(Screen_User.Consent.route) {
@@ -80,11 +90,16 @@ fun NavGraphBuilder.userNavGraph(
             val phoneOtpVM: PhoneOtpViewModel = hiltViewModel()
             val userRegisterVM: UserRegisterViewModel = hiltViewModel()
             val linkedDevicesVM: LinkedDevicesViewModel = hiltViewModel()
+            val sessionManager = remember { SessionManager(context.dataStore) }
+            val scope = rememberCoroutineScope()
 
             RegisterFlow_User(
                 onBack = { rootNavController.popBackStack() },
                 onRegisterSuccess = {
                     AppLogger.screen(tag, "RegisterFlow_User", "Register success → FaceRegistration")
+                    scope.launch {
+                        sessionManager.markRegistered() // ✅ Mark registered
+                    }
                     linkedDevicesVM.fetchDevices()
 
                     rootNavController.navigate(Screen_User.FaceRegistration.route) {

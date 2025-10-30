@@ -20,24 +20,27 @@ data class LoginData(
 )
 
 data class LoginUser(
+    val address: Address,
     val _id: String,
     val email: String,
     val firstName: String,
     val lastName: String,
     val phoneNumber: String,
-    val address: Address?,
-    val pattern: List<String>?,
-    val profilePic: String?,
-    val devices: List<String>?,
-    val faceId: List<String>?,
-    val createdAt: String?,
-    val updatedAt: String?,
-    val emailVerified: Boolean?,
-    val role: String?,
-    val faceToken: String?,
-    val salt: String?,
-    val __v: Int?
+    val pattern: List<String>,
+    val salt: String,
+    val faceToken: String,
+    val role: String,
+    val merchantName: String,
+    val gstNumber: String,
+    val profilePic: String,
+    val devices: List<String>,
+    val emailVerified: Boolean,
+    val faceId: List<String>,
+    val createdAt: String,
+    val updatedAt: String,
+    val __v: Int
 )
+
 
 data class LoginDevice(
     val _id: String,

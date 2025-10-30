@@ -52,4 +52,18 @@ class SessionManager @Inject constructor(
             it.clear()
         }
     }
+
+    suspend fun canLoginAs(expectedRole: String): Boolean {
+        val savedRole = getUserRole()
+        // Allow login if:
+        // 1. No role saved yet (first time)
+        // 2. Or the saved role matches the expected role
+        return savedRole == null || savedRole == expectedRole
+    }
+
+    suspend fun clearRole() {
+        dataStore.edit { prefs ->
+            prefs.remove(KEY_ROLE)
+        }
+    }
 }

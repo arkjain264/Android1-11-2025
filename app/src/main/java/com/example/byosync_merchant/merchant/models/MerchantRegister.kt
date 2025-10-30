@@ -28,17 +28,21 @@ data class MerchantDataWrapper(
     val newDevice: DeviceData
 )
 
-data class MerchantData(    
+data class MerchantData(
     val email: String,
     val firstName: String,
     val lastName: String,
     val phoneNumber: String,
     val pattern: List<String>,
-    val isMerchant: Boolean,
+    val salt: String,
+    val faceToken: String,
+    val role: String,
+    val merchantName: String,
     val gstNumber: String,
     val address: Address,
     val profilePic: String,
     val devices: List<String>,
+    val emailVerified: Boolean,
     val _id: String,
     val faceId: List<String>,
     val createdAt: String,

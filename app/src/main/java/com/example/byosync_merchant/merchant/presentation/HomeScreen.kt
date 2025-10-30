@@ -48,9 +48,11 @@ import com.example.byosync_merchant.merchant.utility.PersistentCookieJar
 import com.example.byosync_merchant.merchant.utility.SampleLineChart
 import kotlinx.coroutines.delay
 import com.example.byosync_merchant.R
+import com.example.byosync_merchant.SessionManager
 import com.example.byosync_merchant.common.ViewModel.LinkedDevicesViewModel
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.merchant.models.MerchantProfileData
+import kotlinx.coroutines.launch
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -60,10 +62,12 @@ fun HomeScreen(
     rootNavController: NavController,
     logoutViewModel: LogoutViewModel,
     merchantProfileViewModel: MerchantProfileViewModel,
-    linkedDevicesViewModel: LinkedDevicesViewModel // ✅ add this if not already injected
+    linkedDevicesViewModel: LinkedDevicesViewModel,
+    sessionManager: SessionManager  // ✅ ADD THIS PARAMETER
 ) {
     val TAG = "HomeScreen"
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()  // ✅ ADD THIS
 
     var amount by remember { mutableStateOf("") }
     var selectedFilter by remember { mutableStateOf(context.getString(R.string.analytics_filter_today)) }
@@ -108,9 +112,13 @@ fun HomeScreen(
 
     LaunchedEffect(isLoggedOut) {
         if (isLoggedOut) {
+            scope.launch {
+                sessionManager.clearSession()  // ✅ ADD THIS
+                AppLogger.i(TAG, "[SESSION] Cleared on logout")
+            }
             Toast.makeText(context, "Logout successful", Toast.LENGTH_SHORT).show()
-            rootNavController.navigate("role_selection") {
-                popUpTo("merchant_nav") { inclusive = true }
+            rootNavController.navigate("role_selection") {  // ✅ CHANGE THIS
+                popUpTo(0) { inclusive = true }
             }
         }
     }

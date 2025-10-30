@@ -91,7 +91,7 @@ fun UserConsentScreen(navController: NavController) {
                 }
 
                 Text(
-                    text = stringResource(R.string.consent_screen_title),
+                    text = "ByoSync - User",
                     color = Color.White,
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     modifier = Modifier

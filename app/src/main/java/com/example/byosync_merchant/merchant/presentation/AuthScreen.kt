@@ -17,7 +17,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -45,16 +45,13 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,18 +67,17 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.byosync_merchant.R
-import com.example.byosync_merchant.common.ViewModel.LoginState
+import com.example.byosync_merchant.SessionManager
 import com.example.byosync_merchant.common.ViewModel.LoginViewModel
 import com.example.byosync_merchant.common.ViewModel.PhoneOtpViewModel
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.common.presentation.CameraLoginScreen
+import com.example.byosync_merchant.common.utils.dataStore
 import com.example.byosync_merchant.merchant.ViewModels.MerchantRegisterViewModel
 import com.example.byosync_merchant.merchant.ViewModels.RegisterState
-import com.example.byosync_merchant.merchant.utility.CameraXPreview
 import com.example.byosync_merchant.ui.theme.primaryBlue
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
@@ -108,12 +104,21 @@ fun AuthScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.White)
+            .padding(horizontal = 5.dp)
+            .statusBarsPadding()
     ) {
         // Back button at top left
         IconButton(
             onClick = {
-                AppLogger.i(TAG, "[UI] AuthScreen back clicked → popBackStack()")
-                navController.popBackStack()
+                if (showLogin) {
+                    // 👈 inside login flow → go back to AuthChoiceSection
+                    AppLogger.i(TAG, "[UI] AuthScreen back clicked while in login → show choice section")
+                    showLogin = false
+                } else {
+                    // 👈 on main choice screen → go back to RoleSelection
+                    AppLogger.i(TAG, "[UI] AuthScreen back clicked → popBackStack()")
+                    navController.popBackStack()
+                }
             },
             modifier = Modifier
                 .align(Alignment.TopStart)
@@ -229,7 +234,8 @@ fun AuthScreen(
                         AppLogger.i(TAG, "[NAV] Login success → HomeScreen")
                         onLoginSuccess()
                     },
-                    loginViewModel = loginViewModel
+                    loginViewModel = loginViewModel,
+                    expectedRole = "MERCHANT"
                 )
             }
         }
@@ -324,99 +330,109 @@ fun AuthChoiceSection(onLoginClick: () -> Unit, onRegisterClick: () -> Unit) {
 fun LoginSection(
     onBack: () -> Unit,
     onLoginSuccess: () -> Unit,
-    loginViewModel: LoginViewModel
+    loginViewModel: LoginViewModel,
+    expectedRole: String   // 👈 add this param
 ) {
     val TAG = "LoginSection"
     val cameraPermissionState = rememberPermissionState(Manifest.permission.CAMERA)
+    val context = LocalContext.current
+    val sessionManager = remember { SessionManager(context.dataStore) }
+    var allowed by remember { mutableStateOf<Boolean?>(null) }
 
-    LaunchedEffect(Unit) { AppLogger.screen(TAG, "LoginSection", "Opened") }
-    DisposableEffect(Unit) { onDispose { AppLogger.screen(TAG, "LoginSection", "Closed") } }
+    // 🔍 check saved role before showing camera screen
+    LaunchedEffect(Unit) {
+        val storedRole = sessionManager.getUserRole()
+        AppLogger.d(TAG, "StoredRole=$storedRole ExpectedRole=$expectedRole")
+        allowed = when (storedRole) {
+            null -> true                      // no role stored yet
+            expectedRole -> true               // allowed
+            else -> false                      // mismatch
+        }
+    }
 
-    if (cameraPermissionState.status.isGranted) {
-        AppLogger.i(TAG, "[PERMISSION] Camera granted")
-        CameraLoginScreen(onBack, onLoginSuccess, loginViewModel)
-    } else {
-        AppLogger.i(TAG, "[PERMISSION] Camera not granted")
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+    when (allowed) {
+        null -> Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
         ) {
-            // Permission icon
-            Box(
-                modifier = Modifier
-                    .size(100.dp)
-                    .clip(CircleShape)
-                    .background(primaryBlue.copy(alpha = 0.1f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Lock,
-                    contentDescription = null,
-                    tint = primaryBlue,
-                    modifier = Modifier.size(48.dp)
-                )
-            }
+            CircularProgressIndicator(color = primaryBlue)
+        }
 
-            Spacer(modifier = Modifier.height(32.dp))
-
-            Text(
-                text = stringResource(R.string.login_permission_title),
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF1F2937),
-                textAlign = TextAlign.Center
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                text = stringResource(R.string.login_permission_description),
-                fontSize = 15.sp,
-                textAlign = TextAlign.Center,
-                color = Color(0xFF6B7280),
-                lineHeight = 22.sp
-            )
-            Spacer(modifier = Modifier.height(40.dp))
-            Button(
-                onClick = {
-                    AppLogger.i(TAG, "[UI] Requesting camera permission")
-                    cameraPermissionState.launchPermissionRequest()
-                },
+        false -> {
+            // 🚫 Wrong-role block
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = primaryBlue,
-                    contentColor = Color.White
-                ),
-                elevation = ButtonDefaults.buttonElevation(
-                    defaultElevation = 0.dp,
-                    pressedElevation = 2.dp
-                )
+                    .fillMaxSize()
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = stringResource(R.string.login_permission_grant_button),
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold
+                    text = "You’re registered as a different role.",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color(0xFF1F2937),
+                    textAlign = TextAlign.Center
                 )
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-            TextButton(onClick = {
-                AppLogger.i(TAG, "[UI] Go Back clicked")
-                onBack
-            }) {
+                Spacer(Modifier.height(12.dp))
                 Text(
-                    text = stringResource(R.string.login_permission_go_back_button),
-                    color = primaryBlue,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 15.sp
+                    text = "Please switch to the correct app or choose your role again.",
+                    color = Color(0xFF6B7280),
+                    fontSize = 14.sp,
+                    textAlign = TextAlign.Center
                 )
+                Spacer(Modifier.height(24.dp))
+                Button(onClick = onBack) {
+                    Text("Go Back")
+                }
+            }
+        }
+
+        true -> {
+            // ✅ Allowed to proceed
+            if (cameraPermissionState.status.isGranted) {
+                CameraLoginScreen(
+                    onBack = onBack,
+                    onLoginSuccess = onLoginSuccess,
+                    loginViewModel = loginViewModel,
+                    expectedRole = expectedRole
+                )
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Lock,
+                        contentDescription = null,
+                        tint = primaryBlue,
+                        modifier = Modifier.size(48.dp)
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    Text(
+                        text = "Camera permission required to continue",
+                        color = Color(0xFF1F2937),
+                        fontSize = 16.sp,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(Modifier.height(24.dp))
+                    Button(onClick = {
+                        AppLogger.i(TAG, "Requesting camera permission")
+                        cameraPermissionState.launchPermissionRequest()
+                    }) {
+                        Text("Grant Permission")
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    TextButton(onClick = onBack) { Text("Go Back", color = primaryBlue) }
+                }
             }
         }
     }
 }
+
 
 @Composable
 fun RegisterFlow(

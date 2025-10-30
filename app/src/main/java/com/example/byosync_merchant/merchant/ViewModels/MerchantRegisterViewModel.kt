@@ -3,6 +3,7 @@ package com.example.byosync_merchant.merchant.ViewModels
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.byosync_merchant.SessionManager
 import com.example.byosync_merchant.common.InformationStore
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.common.utils.DeviceUtils
@@ -26,7 +27,8 @@ sealed class RegisterState {
 @HiltViewModel
 class MerchantRegisterViewModel @Inject constructor(
     private val repository: MerchantRegistrationRepository,
-    private val informationStore: InformationStore,                     // ✅ Add this line
+    private val informationStore: InformationStore,
+    private val sessionManager: SessionManager,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
@@ -175,14 +177,13 @@ class MerchantRegisterViewModel @Inject constructor(
                 val time = System.currentTimeMillis() - start
                 val deviceMongoId = response.data.newDevice._id
                 val userMongoId = response.data.newMerchant._id
+                val role = response.data.newMerchant.role
                 viewModelScope.launch {
-
                     informationStore.saveDeviceMongoId(deviceMongoId)
-                    AppLogger.d(tag, "Saved Device MongoId → ${deviceMongoId}")
-
                     informationStore.saveUserMongoId(userMongoId)
-                    AppLogger.d(tag, "Saving User Mongo _id: $userMongoId")
-
+                    sessionManager.saveUserRole(role)
+                    sessionManager.markRegistered() // 🔧 mark as registered as well
+                    AppLogger.d(tag, "Saved MongoIds & Role → $role")
                 }
                 AppLogger.api(tag, "/merchant/register", null, "Success: ${response.message}", time)
                 _registerState.value = RegisterState.Success("✅ Registration success: ${response.message}")
