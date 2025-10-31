@@ -111,6 +111,7 @@ fun ProfileScreen(
                 "${it.address1}, ${it.city}, ${it.state} - ${it.pincode}"
             } ?: "No address available"
 
+            val phoneNumber by remember { mutableStateOf(user.phoneNumber) }
             var firstName by remember { mutableStateOf(user.firstName) }
             var lastName by remember { mutableStateOf(user.lastName) }
             var email by remember { mutableStateOf(user.email) }
@@ -133,6 +134,7 @@ fun ProfileScreen(
                 firstName = firstName,
                 lastName = lastName,
                 email = email,
+                phoneNumber = phoneNumber,
                 emailVerified = emailVerified,
                 isEditing = isEditing,
                 onFirstNameChange = { firstName = it },
@@ -208,7 +210,8 @@ private fun ProfileContent(
     onSaveChanges: () -> Unit,
     onCancelEdit: () -> Unit,
     onSendOtp: () -> Unit,
-    isUploading: Boolean
+    isUploading: Boolean,
+    phoneNumber: String
 ) {
     val TAG = "ProfileContent"
     val scope = rememberCoroutineScope()
@@ -293,6 +296,16 @@ private fun ProfileContent(
                         ModernTextField(firstName, onFirstNameChange, stringResource(R.string.profile_label_first_name), Modifier.weight(1f), isEditing)
                         ModernTextField(lastName, onLastNameChange, stringResource(R.string.profile_label_last_name), Modifier.weight(1f), isEditing)
                     }
+
+                    Spacer(Modifier.height(16.dp))
+                    // Phone Number Field (Non-editable)
+                    ModernTextField(
+                        value = phoneNumber,
+                        onValueChange = {},
+                        label = stringResource(R.string.profile_label_phone_number),
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = false // Always non-editable
+                    )
 
                     Spacer(Modifier.height(16.dp))
                     ModernTextField(

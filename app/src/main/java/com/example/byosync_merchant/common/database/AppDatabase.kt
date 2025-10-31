@@ -61,12 +61,12 @@ object DatabaseModule {
         return AppDatabase.getInstance(context)
     }
 
-    @dagger.Provides
+    @Provides
     fun provideMerchantProfileDao(database: AppDatabase): MerchantProfileDao {
         return database.merchantProfileDao()
     }
 
-    @dagger.Provides
+    @Provides
     fun provideUserProfileDao(database: AppDatabase): UserProfileDao {
         return database.userProfileDao()
     }

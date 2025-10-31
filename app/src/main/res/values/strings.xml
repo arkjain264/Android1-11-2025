@@ -281,6 +281,7 @@
     <string name="profile_label_merchant_name">Merchant Name</string>
     <string name="profile_label_gst_number">GST Number</string>
     <string name="profile_label_address">Address</string>
+    <string name="profile_label_phone_number">Phone Number</string>
 
     <string name="profile_status_email_verified">Email Verified</string>
     <string name="profile_status_email_not_verified">Email Not Verified</string>

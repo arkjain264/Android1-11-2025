@@ -54,7 +54,7 @@ import com.example.byosync_merchant.common.ViewModel.ReconsViewModel
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.common.models.ReconsUiState
 import com.example.byosync_merchant.merchant.models.MerchantProfileData
-import com.example.byosync_merchant.merchant.utility.LineChart
+import com.example.byosync_merchant.merchant.utility.BarChart
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
@@ -716,9 +716,8 @@ fun AnalyticsCard(
     onFilterSelected: (String) -> Unit
 ) {
     val chartData by reconsVM.chartDataFlow.collectAsState()
-    val state by reconsVM.state.collectAsState() // ✅ Observe loading state
+    val state by reconsVM.state.collectAsState()
     val context = LocalContext.current
-    val primaryBlue = Color(0xFF4B548D)
 
     LaunchedEffect(selectedFilter) {
         when (selectedFilter) {
@@ -735,17 +734,17 @@ fun AnalyticsCard(
     }
 
     Card(
-        modifier = Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(20.dp)),
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column(Modifier.padding(24.dp)) {
+        Column(Modifier.padding(20.dp)) {
             Text(
-                stringResource(R.string.analytics_card_title),
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontWeight = FontWeight.Bold,
-                    color = primaryBlue
-                )
+                "Analytics",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF1E293B)
             )
             Spacer(Modifier.height(16.dp))
 
@@ -754,41 +753,111 @@ fun AnalyticsCard(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 FilterChip(
-                    text = stringResource(R.string.analytics_filter_today),
+                    text = context.getString(R.string.analytics_filter_today),
                     isSelected = selectedFilter == context.getString(R.string.analytics_filter_today),
                     onClick = { onFilterSelected(context.getString(R.string.analytics_filter_today)) }
                 )
                 FilterChip(
-                    text = stringResource(R.string.analytics_filter_week),
+                    text = context.getString(R.string.analytics_filter_week),
                     isSelected = selectedFilter == context.getString(R.string.analytics_filter_week),
                     onClick = { onFilterSelected(context.getString(R.string.analytics_filter_week)) }
                 )
             }
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(20.dp))
 
-            // ✅ Show loading state
             when (state) {
                 is ReconsUiState.Loading -> {
                     Box(
-                        modifier = Modifier.fillMaxWidth().height(150.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(250.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(color = primaryBlue)
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            CircularProgressIndicator(
+                                color = Color(0xFF4B548D),
+                                strokeWidth = 3.dp,
+                                modifier = Modifier.size(36.dp)
+                            )
+                            Text(
+                                "Loading analytics...",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Color(0xFF64748B)
+                            )
+                        }
                     }
                 }
                 is ReconsUiState.Error -> {
-                    Text(
-                        "Failed to load analytics: ${(state as ReconsUiState.Error).message}",
-                        color = Color.Red,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(200.dp)
+                            .background(
+                                color = Color(0xFFFEF2F2),
+                                shape = RoundedCornerShape(12.dp)
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                "Failed to load analytics",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = Color(0xFFDC2626),
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                (state as ReconsUiState.Error).message,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(0xFF991B1B),
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(horizontal = 24.dp)
+                            )
+                        }
+                    }
                 }
                 else -> {
                     if (chartData.isEmpty()) {
-                        Text("No transaction data yet", color = Color.Gray)
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(200.dp)
+                                .background(
+                                    color = Color(0xFFF8F9FC),
+                                    shape = RoundedCornerShape(12.dp)
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(
+                                    "📊",
+                                    fontSize = 40.sp
+                                )
+                                Text(
+                                    "No transaction data",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = Color(0xFF64748B),
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    "Data will appear here once you have transactions",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color(0xFF94A3B8),
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                        }
                     } else {
-                        LineChart(data = chartData)
+                        BarChart(data = chartData)
                     }
                 }
             }

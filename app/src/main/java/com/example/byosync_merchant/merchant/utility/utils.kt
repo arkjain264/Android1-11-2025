@@ -11,12 +11,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.byosync_merchant.R
 
 
@@ -96,10 +100,10 @@ fun AnimatedCheckmark(
 fun FilterChip(text: String, isSelected: Boolean, onClick: () -> Unit) {
     Surface(
         shape = RoundedCornerShape(24.dp),
-        color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+        color = if (isSelected) Color(0xFF4B548D) else Color(0xFFF1F5F9),
         modifier = Modifier
-            .height(40.dp)
-            .clickable(onClick = onClick)
+            .height(40.dp),
+        onClick = onClick
     ) {
         Box(
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
@@ -107,9 +111,165 @@ fun FilterChip(text: String, isSelected: Boolean, onClick: () -> Unit) {
         ) {
             Text(
                 text = text,
-                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
+                color = if (isSelected) Color.White else Color(0xFF64748B),
+                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                fontSize = 14.sp
             )
+        }
+    }
+}
+
+@Composable
+fun BarChart(data: List<ChartData>) {
+    val animationProgress = remember { Animatable(0f) }
+
+    LaunchedEffect(data) {
+        animationProgress.snapTo(0f)
+        animationProgress.animateTo(
+            targetValue = 1f,
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessLow
+            )
+        )
+    }
+
+    val primaryBlue = Color(0xFF4B548D)
+    val maxValue = data.maxOfOrNull { it.value } ?: 1f
+    val totalAmount = data.sumOf { it.value.toDouble() }
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        // Total Amount Display
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Bottom
+        ) {
+            Column {
+                Text(
+                    text = "₹%.2f".format(totalAmount),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF1E293B)
+                )
+                Text(
+                    text = "Total Earnings",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color(0xFF64748B),
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            }
+
+            // Max value indicator
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = primaryBlue.copy(alpha = 0.1f)
+            ) {
+                Text(
+                    text = "Peak: ₹%.0f".format(maxValue),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = primaryBlue,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // Bar Chart Canvas
+        Canvas(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(200.dp)
+                .padding(start = 20.dp)  // ✅ adds space for Y-axis labels
+        )
+        {
+            val barWidth = (size.width / data.size) * 0.6f
+            val spacing = (size.width / data.size) * 0.4f
+            val chartHeight = size.height - 40.dp.toPx()
+
+            val gridLineCount = 5
+            for (i in 0..gridLineCount) {
+                val y = chartHeight * (i.toFloat() / gridLineCount)
+                val value = maxValue * (1 - i.toFloat() / gridLineCount)
+
+                // Grid line
+                drawLine(
+                    color = Color(0xFFE2E8F0),
+                    start = Offset(0f, y),
+                    end = Offset(size.width, y),
+                    strokeWidth = 1.dp.toPx()
+                )
+
+                // ✅ Use drawContext directly (no package prefix)
+                drawContext.canvas.nativeCanvas.apply {
+                    drawText(
+                        "₹${value.toInt()}",
+                        0f,
+                        y + 5.dp.toPx(),
+                        android.graphics.Paint().apply {
+                            color = android.graphics.Color.parseColor("#94A3B8")
+                            textSize = 11.sp.toPx()
+                            textAlign = android.graphics.Paint.Align.RIGHT
+                        }
+                    )
+                }
+            }
+
+            // Bars
+            data.forEachIndexed { index, chartData ->
+                val barHeight = (chartData.value / maxValue) * chartHeight * animationProgress.value
+                val x = (index * (barWidth + spacing)) + (spacing / 2)
+                val y = chartHeight - barHeight
+
+                // Gradient bar
+                drawRoundRect(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(primaryBlue, primaryBlue.copy(alpha = 0.7f))
+                    ),
+                    topLeft = Offset(x, y),
+                    size = Size(barWidth, barHeight),
+                    cornerRadius = CornerRadius(8.dp.toPx(), 8.dp.toPx())
+                )
+
+                // ✅ Again — use drawContext directly
+                if (animationProgress.value > 0.8f) {
+                    drawContext.canvas.nativeCanvas.apply {
+                        drawText(
+                            "₹${chartData.value.toInt()}",
+                            x + barWidth / 2,
+                            y - 8.dp.toPx(),
+                            android.graphics.Paint().apply {
+                                color = android.graphics.Color.parseColor("#1E293B")
+                                textSize = 11.sp.toPx()
+                                textAlign = android.graphics.Paint.Align.CENTER
+                                isFakeBoldText = true
+                            }
+                        )
+                    }
+                }
+            }
+        }
+
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // X-axis labels
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly
+        ) {
+            data.forEach { chartData ->
+                Text(
+                    text = chartData.label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color(0xFF64748B),
+                    textAlign = TextAlign.Center,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.weight(1f)
+                )
+            }
         }
     }
 }
@@ -120,115 +280,6 @@ data class ChartData(
     val currency: String
 )
 
-@Composable
-fun LineChart(data: List<ChartData>) {
-    val transitionProgress = remember { Animatable(0f) }
 
-    LaunchedEffect(Unit) {
-        transitionProgress.animateTo(
-            targetValue = 1f,
-            animationSpec = tween(durationMillis = 1000, easing = FastOutSlowInEasing)
-        )
-    }
-
-    val primaryBlue = Color(0xFF4B548D)
-    val surfaceColor = Color.White
-
-    Column {
-        val totalAmount = data.sumOf { it.value.toDouble() }.toFloat()
-        Text(
-            text = stringResource(R.string.chart_currency_symbol) + "%.2f".format(totalAmount),
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            color = primaryBlue
-        )
-        Text(
-            text = stringResource(R.string.chart_total_earnings_label),
-            style = MaterialTheme.typography.bodyMedium,
-            color = Color(0xFF6B7280)
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-        Canvas(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(150.dp)
-        ) {
-            val path = Path()
-            val fillPath = Path()
-            val strokeWidth = 6f
-            val pointRadius = 8f
-            val maxValue = data.maxOfOrNull { it.value } ?: 0f
-
-            data.forEachIndexed { index, chartData ->
-                val x = size.width * (index.toFloat() / (data.size - 1))
-                val y = size.height - (size.height * (chartData.value / maxValue) * transitionProgress.value)
-
-                if (index == 0) {
-                    path.moveTo(x, y)
-                    fillPath.moveTo(x, size.height)
-                    fillPath.lineTo(x, y)
-                } else {
-                    val prevX = size.width * ((index - 1).toFloat() / (data.size - 1))
-                    val prevY = size.height - (size.height * (data[index - 1].value / maxValue) * transitionProgress.value)
-                    val controlPoint1 = Offset(prevX + (x - prevX) / 2, prevY)
-                    val controlPoint2 = Offset(prevX + (x - prevX) / 2, y)
-                    path.cubicTo(controlPoint1.x, controlPoint1.y, controlPoint2.x, controlPoint2.y, x, y)
-                    fillPath.cubicTo(controlPoint1.x, controlPoint1.y, controlPoint2.x, controlPoint2.y, x, y)
-                }
-            }
-
-            fillPath.lineTo(size.width, size.height)
-            fillPath.close()
-            drawPath(
-                path = fillPath,
-                brush = Brush.verticalGradient(
-                    colors = listOf(primaryBlue.copy(alpha = 0.15f), Color.Transparent)
-                )
-            )
-
-            drawPath(
-                path = path,
-                color = primaryBlue,
-                style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
-            )
-
-            data.forEachIndexed { index, chartData ->
-                val x = size.width * (index.toFloat() / (data.size - 1))
-                val y = size.height - (size.height * (chartData.value / maxValue) * transitionProgress.value)
-                drawCircle(color = primaryBlue, radius = pointRadius * transitionProgress.value, center = Offset(x, y))
-                drawCircle(color = surfaceColor, radius = (pointRadius * 0.6f) * transitionProgress.value, center = Offset(x, y))
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            data.forEach {
-                Text(
-                    text = it.label,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFF6B7280)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun SampleLineChart() {
-    val data = listOf(
-        ChartData(stringResource(R.string.chart_day_mon), 1220f, stringResource(R.string.chart_currency_symbol)),
-        ChartData(stringResource(R.string.chart_day_tue), 1580f, stringResource(R.string.chart_currency_symbol)),
-        ChartData(stringResource(R.string.chart_day_wed), 1350f, stringResource(R.string.chart_currency_symbol)),
-        ChartData(stringResource(R.string.chart_day_thu), 2150f, stringResource(R.string.chart_currency_symbol)),
-        ChartData(stringResource(R.string.chart_day_fri), 1880f, stringResource(R.string.chart_currency_symbol)),
-        ChartData(stringResource(R.string.chart_day_sat), 2300f, stringResource(R.string.chart_currency_symbol)),
-        ChartData(stringResource(R.string.chart_day_sun), 1750f, stringResource(R.string.chart_currency_symbol))
-    )
-    LineChart(data = data)
-}
 
 
