@@ -698,8 +698,10 @@ private fun VerificationStatus(isVerified: Boolean) {
         )
         Spacer(Modifier.width(6.dp))
         Text(
-            text = if (isVerified) "Email Verified" else "Email Not Verified",
-            color = if (isVerified) Color(0xFF10B981) else Color(0xFFEF4444),
+            text = stringResource(
+                if (isVerified) R.string.profile_email_verified
+                else R.string.profile_email_not_verified
+            ),            color = if (isVerified) Color(0xFF10B981) else Color(0xFFEF4444),
             fontSize = 13.sp,
             fontWeight = FontWeight.Medium
         )

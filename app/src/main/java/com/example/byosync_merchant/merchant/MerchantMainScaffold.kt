@@ -28,6 +28,7 @@ import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.common.ViewModel.LinkedDevicesViewModel
 import com.example.byosync_merchant.common.ViewModel.LogoutViewModel
 import com.example.byosync_merchant.common.ViewModel.ProfileUpdateViewModel
+import com.example.byosync_merchant.common.ViewModel.ReconsViewModel
 import com.example.byosync_merchant.common.presentation.LinkedDevicesScreen
 import com.example.byosync_merchant.common.presentation.TransactionHistoryScreen
 import com.example.byosync_merchant.common.utils.dataStore
@@ -88,7 +89,7 @@ fun MerchantMainScaffold(rootNavController: NavHostController) {
     val merchantProfileVM: MerchantProfileViewModel = hiltViewModel()
     val linkedDevicesVM: LinkedDevicesViewModel = hiltViewModel()
 
-    val createOrderVM: CreateOrderViewModel = hiltViewModel()
+    val reconsVM : ReconsViewModel = hiltViewModel()
 
 
     Scaffold(
@@ -115,12 +116,13 @@ fun MerchantMainScaffold(rootNavController: NavHostController) {
                 AppLogger.screen(tag, "DashboardScreen", "Opened")
                 val logoutViewModel: LogoutViewModel = hiltViewModel()
                 HomeScreen(
+                    reconsVM = reconsVM,
                     navController = innerNavController,
                     rootNavController = rootNavController,
                     logoutViewModel = logoutViewModel,
                     merchantProfileViewModel = merchantProfileVM,
                     linkedDevicesViewModel = linkedDevicesVM,
-                    sessionManager = sessionManager  // ✅ ADD THIS
+                    sessionManager = sessionManager  // ✅ ADD THIS,
                 )
             }
 
@@ -132,13 +134,28 @@ fun MerchantMainScaffold(rootNavController: NavHostController) {
             composable(Screen.Scan.route) { backStackEntry ->
                 val amountString = backStackEntry.arguments?.getString("amount") ?: "0.0"
                 val amount = amountString.toDoubleOrNull() ?: 0.0
+                val scanVM: CreateOrderViewModel = hiltViewModel(backStackEntry) // 🟢 Scoped to this screen
                 AppLogger.screen(tag, "ScanScreen", "Opened with amount=$amount")
                 ScanScreen(
                     navController = innerNavController,
                     amount = amount,
-                    createOrderVM = createOrderVM
+                    createOrderVM = scanVM
                 )
             }
+
+            composable(Screen.ConfirmPayment.route) { backStackEntry ->
+                val amountString = backStackEntry.arguments?.getString("amount") ?: "0.0"
+                val amount = amountString.toDoubleOrNull() ?: 0.0
+                val confirmVM: CreateOrderViewModel = hiltViewModel(backStackEntry) // 🟢 Scoped to this screen
+                AppLogger.screen(tag, "ConfirmPaymentScreen", "Opened with amount=$amount")
+                ConfirmPaymentScreen(
+                    navController = innerNavController,
+                    amount = amount,
+                    createOrderVM = confirmVM
+                )
+            }
+
+
 
             composable(Screen.PaymentSuccess.route) { backStackEntry ->
                 val amount = backStackEntry.arguments?.getString("amount")?.toDoubleOrNull() ?: 0.0

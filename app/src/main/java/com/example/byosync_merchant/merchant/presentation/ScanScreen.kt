@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -36,24 +37,24 @@ fun ScanScreen(
     createOrderVM: CreateOrderViewModel
 ) {
     val TAG = "ScanScreen"
+    val context = LocalContext.current
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val dummyCustomer = stringResource(R.string.scan_screen_dummy_customer)
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    // ✅ Clear previous state when entering screen
+    // ✅ CRITICAL FIX: Reset state immediately when screen is composed
     LaunchedEffect(Unit) {
         AppLogger.screen(TAG, "ScanScreen", "Opened with amount=$amount")
-        createOrderVM.resetState() // ✅ IMPORTANT: Clear previous success state
+        createOrderVM.resetState() // Clear any previous state
     }
 
+    // ✅ Also clear on dispose
     DisposableEffect(Unit) {
         onDispose {
             AppLogger.screen(TAG, "ScanScreen", "Closed")
-            createOrderVM.resetState() // ✅ Also clear on exit
+            createOrderVM.resetState()
         }
     }
-
-    val orderState by createOrderVM.state.collectAsState()
 
     Box(
         modifier = Modifier
@@ -84,6 +85,7 @@ fun ScanScreen(
                 navigationIcon = {
                     IconButton(onClick = {
                         AppLogger.i(TAG, "[NAV] Back pressed → popBackStack()")
+                        createOrderVM.resetState() // Clear before going back
                         navController.popBackStack()
                     }) {
                         Icon(
@@ -100,7 +102,7 @@ fun ScanScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // ✅ Camera Preview (replaces icon placeholder)
+            // ✅ Camera Preview
             Box(
                 modifier = Modifier
                     .fillMaxWidth(0.8f)
@@ -111,16 +113,6 @@ fun ScanScreen(
                     lifecycleOwner = lifecycleOwner,
                     modifier = Modifier.fillMaxSize()
                 )
-
-                // Optional: Overlay guide for face positioning
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(32.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    // You can add face guide overlay here if needed
-                }
             }
 
             Spacer(modifier = Modifier.height(32.dp))
@@ -134,7 +126,7 @@ fun ScanScreen(
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "₹${String.format("%.2f", amount)}",
+                text = context.getString(R.string.scan_screen_amount_format, String.format("%.2f", amount)),
                 fontSize = 40.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFF4B548D)
@@ -153,20 +145,16 @@ fun ScanScreen(
 
             Spacer(modifier = Modifier.height(28.dp))
 
-            // 🔹 Complete Scan Button
+            // 🔹 Complete Scan Button - Just navigate to confirm, don't create order here
             Button(
                 onClick = {
-                    AppLogger.i(TAG, "[UI] Complete Scan clicked → createOrder() called")
-                    createOrderVM.createOrder(
-                        amount = amount,
-                        currency = "INR"
-                    )
+                    AppLogger.i(TAG, "[UI] Complete Scan clicked → Navigate to ConfirmPayment")
+                    navController.navigate(Screen.ConfirmPayment.createRoute(amount))
                 },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp)
                     .height(56.dp),
-                enabled = orderState !is CreateOrderState.Loading,
                 colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
                 contentPadding = PaddingValues(),
                 shape = RoundedCornerShape(16.dp)
@@ -181,48 +169,13 @@ fun ScanScreen(
                         ),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (orderState is CreateOrderState.Loading) {
-                        CircularProgressIndicator(
-                            color = Color.White,
-                            strokeWidth = 2.dp,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    } else {
-                        Text(
-                            text = stringResource(R.string.scan_screen_button_text),
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color.White
-                        )
-                    }
-                }
-            }
-
-            // 🔹 Handle Success / Error State
-            when (val state = orderState) {
-                is CreateOrderState.Success -> {
-                    LaunchedEffect(state) {
-                        AppLogger.i(TAG, "[SUCCESS] Order created → Navigating to PaymentSuccessScreen")
-                        navController.navigate(Screen.PaymentSuccess.createRoute(amount, dummyCustomer)) {
-                            // ✅ Remove ScanScreen from backstack
-                            popUpTo(Screen.Scan.route) { inclusive = true }
-                        }
-                    }
-                }
-                is CreateOrderState.Error -> {
-                    LaunchedEffect(state) {
-                        AppLogger.e(TAG, "[ERROR] Order creation failed → ${state.error}")
-                    }
-                    Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        text = state.error,
-                        color = MaterialTheme.colorScheme.error,
-                        fontSize = 14.sp,
-                        modifier = Modifier.padding(horizontal = 20.dp),
-                        textAlign = TextAlign.Center
+                        text = stringResource(R.string.scan_screen_button_text),
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White
                     )
                 }
-                else -> Unit
             }
         }
     }

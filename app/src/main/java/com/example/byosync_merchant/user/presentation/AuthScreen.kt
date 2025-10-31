@@ -328,7 +328,7 @@ private fun UserRegisterForm(
         SimpleTextField(
             value = upiId,
             onValueChange = { userRegisterViewModel.onUpiChange(it) },
-            label = "UPI ID (e.g. name@okaxis)",
+            label = stringResource(R.string.user_register_form_upi_label),
             keyboardType = KeyboardType.Email,
             isError = upiError != null,
             errorMessage = upiError

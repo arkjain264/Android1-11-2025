@@ -11,8 +11,23 @@
          👤 Role Selection
          ========================================================= -->
     <string name="role_select_title">Select Your Role</string>
+    <string name="role_select_subtitle">Choose your account type to continue</string>
     <string name="role_merchant">Merchant</string>
     <string name="role_user">User</string>
+    <string name="role_user_subtitle">Access your account and make payments</string>
+    <string name="role_merchant_subtitle">Manage your business and accept payments</string>
+    <string name="role_footer_tagline">Face • Pay • Sync — Securely</string>
+    <string name="language_close">Close</string>
+    <!-- 🌐 Language Names -->
+    <string name="language_english">English</string>
+    <string name="language_hindi">हिन्दी</string>
+    <string name="language_bengali">বাংলা</string>
+    <string name="language_tamil">தமிழ்</string>
+    <string name="language_marathi">मराठी</string>
+    <string name="language_malayalam">മലയാളം</string>
+
+
+
 
     <!-- =========================================================
          🧾 Merchant Consent & Terms
@@ -101,8 +116,6 @@
 
     <!-- Camera Login Screen -->
     <string name="camera_login_back_button">← Back</string>
-    <string name="camera_login_title">Face Scan Login</string>
-    <string name="camera_login_subtitle">Align your face with the frame</string>
     <string name="camera_login_enter_name_label">Enter Name</string>
     <string name="camera_login_empty_name_toast">Please enter your name</string>
     <string name="camera_login_success_toast">Login Successful</string>
@@ -134,6 +147,25 @@
     <string name="register_form_pincode_label">Pincode *</string>
     <string name="register_form_button_text">Register</string>
     <string name="register_form_success_toast">Merchant registered successfully!</string>
+    <string name="user_register_form_upi_label">UPI ID (e.g. name@okaxis)</string>
+    <string name="register_form_upi_label">UPI ID</string>
+
+
+
+
+    <!-- 🚫 Wrong Role -->
+    <string name="role_mismatch_title">You’re registered as a different role.</string>
+    <string name="role_mismatch_message">Please switch to the correct app or choose your role again.</string>
+
+    <!-- 📷 Camera Permission -->
+    <string name="camera_permission_rationale">We need camera access to enable Face Login securely.</string>
+    <string name="camera_permission_required">Camera permission required to continue.\nPlease allow it in Settings.</string>
+    <string name="camera_permission_grant">Grant Permission</string>
+    <string name="camera_permission_open_settings">Open Settings</string>
+    <string name="camera_permission_go_back">Go Back</string>
+
+
+
 
 
     <!-- =========================================================
@@ -150,6 +182,17 @@
     <string name="otp_screen_placeholder_verification_code">000000</string>
     <string name="otp_screen_button_send_otp">Send OTP</string>
     <string name="otp_screen_button_verify_code">Verify Code</string>
+
+    <!-- OTP Screen - Resend OTP -->
+    <string name="otp_screen_resend_otp">Resend OTP</string>
+    <string name="otp_screen_resend_otp_timer">Resend OTP in %ds</string>
+
+    <!-- Camera Login Screen -->
+    <string name="camera_login_title">Face Login</string>
+    <string name="camera_login_name_label">Enter your name</string>
+    <string name="camera_login_name_placeholder">Type your name here</string>
+    <string name="camera_login_button">Login</string>
+
 
     <!-- =========================================================
      🧠 Face Registration Screen
@@ -229,7 +272,7 @@
 
     <string name="profile_button_edit">Edit</string>
     <string name="profile_button_cancel">Cancel</string>
-    <string name="profile_button_save_changes">Save Changes</string>
+    <string name="profile_button_save_changes">Save</string>
     <string name="profile_button_verify_email">Verify Email Address</string>
 
     <string name="profile_label_first_name">First Name</string>
@@ -246,6 +289,12 @@
     <string name="profile_error_generic">Something went wrong</string>
     <string name="profile_error_icon_description">Error Icon</string>
     <string name="profile_uploading_photo">Uploading photo...</string>
+
+    <!-- Strings for Email Verification Status (Profile Screen) -->
+
+    <string name="profile_email_verified">Email Verified</string>
+    <string name="profile_email_not_verified">Email Not Verified</string>
+
 
 
     <!-- =========================================================
@@ -357,9 +406,166 @@
     <string name="user_register_form_button_text">Register</string>
 
     <!-- ========== CONSENT SCREEN (optional) ========== -->
-    <string name="user_consent_title">User Consent</string>
     <string name="user_consent_description">By continuing, you agree to ByoSync’s Terms of Service and Privacy Policy under DPDP compliance.</string>
     <string name="user_consent_button_accept">I Agree and Continue</string>
+
+
+    <!-- Strings for LinkedDevicesScreen -->
+
+    <!-- Top Bar -->
+    <string name="linked_devices_title">Linked Devices</string>
+    <string name="linked_devices_back">Back</string>
+
+    <!-- Info Card -->
+    <string name="linked_devices_info">Manage your connected devices and change the primary device if needed.</string>
+
+    <!-- Empty State -->
+    <string name="linked_devices_empty">No linked devices found.</string>
+
+    <!-- Device Card -->
+    <string name="linked_devices_device_icon">Device</string>
+    <string name="linked_devices_last_active">Last active: %s</string>
+    <string name="linked_devices_unlink">Unlink</string>
+    <string name="linked_devices_primary_chip">Primary Device</string>
+    <string name="linked_devices_current_chip">This Device</string>
+    <string name="linked_devices_make_primary">Make Primary</string>
+
+    <!-- Strings for ConfirmPaymentScreen -->
+
+    <!-- Header -->
+    <string name="confirm_payment_title">Confirm Payment</string>
+
+    <!-- Amount Section -->
+    <string name="confirm_payment_about_to_pay">You are about to pay</string>
+    <string name="confirm_payment_amount">₹%s</string>
+
+    <!-- Buttons -->
+    <string name="confirm_payment_cancel">Cancel</string>
+    <string name="confirm_payment_confirm">Confirm &amp; Pay</string>
+
+    <!-- Navigation parameter (used in route) -->
+    <string name="confirm_payment_customer_param">Customer</string>
+
+    <!-- Strings for ScanScreen -->
+
+    <!-- Amount Display -->
+    <string name="scan_screen_amount_format">₹%s</string>
+
+
+    <!-- Strings for UserConsentScreen -->
+
+    <!-- Top Bar -->
+    <string name="user_consent_back">Back</string>
+    <string name="user_consent_title">ByoSync - User</string>
+    <string name="user_consent_change_language">Change Language</string>
+
+    <!-- Main Content -->
+    <string name="user_consent_header">ByoSync – User Registration Consent &amp; Terms</string>
+    <string name="user_consent_subtitle">Your trusted app for secure face-based UPI payments.</string>
+
+    <!-- Section Titles -->
+    <string name="user_consent_before_begin">Before You Begin</string>
+    <string name="user_consent_eligibility">Eligibility</string>
+    <string name="user_consent_what_agree">What You Agree To</string>
+    <string name="user_consent_rights_storage">Your Rights &amp; Data Storage</string>
+    <string name="user_consent_security_breach">Security &amp; Breach Notice</string>
+    <string name="user_consent_data_localization">Data Localization</string>
+    <string name="user_consent_quick_summary">Quick Summary</string>
+
+    <!-- Section Content -->
+    <string name="user_consent_before_begin_text">Please review and accept our Terms of Service and Data Consent to continue.</string>
+    <string name="user_consent_eligibility_text">You confirm that you are 18 years or older and legally competent to use ByoSync.</string>
+
+    <string name="user_consent_agree_1">We collect and process your name, mobile number, UPI ID, and device information to enable payments.</string>
+    <string name="user_consent_agree_2">If you enable face recognition, we process your biometric data for verification and payment authorization.</string>
+    <string name="user_consent_agree_3">Your data is encrypted in transit and at rest, and stored only in India per RBI, NPCI, and government policies.</string>
+
+    <string name="user_consent_rights_1">You can access, correct, or delete your data anytime.</string>
+    <string name="user_consent_rights_2">You can withdraw consent anytime, but doing so will deactivate your account.</string>
+    <string name="user_consent_rights_3">Legally required data will be retained for 7 years before deletion or anonymization.</string>
+
+    <string name="user_consent_security_1">We use end-to-end encryption, device binding, and audit logs to protect your data.</string>
+    <string name="user_consent_security_2">Any data breach will be reported per CERT-In/RBI/NPCI guidelines.</string>
+
+    <string name="user_consent_localization_1">All payment, KYC, and biometric data are stored and processed only in India.</string>
+    <string name="user_consent_localization_2">Any third-party processors are India-based and DPDP Act compliant.</string>
+
+    <string name="user_consent_summary_1">We process your biometrics and KYC to enable secure face-based UPI payments.</string>
+    <string name="user_consent_summary_2">Your data stays in India.</string>
+    <string name="user_consent_summary_3">You can view, correct, or delete it anytime.</string>
+    <string name="user_consent_summary_4">Withdrawing consent disables your account.</string>
+
+    <!-- Checkbox -->
+    <string name="user_consent_checkbox">I am 18 years or older and I give explicit consent to ByoSync to process my biometric and KYC data as per the Terms &amp; Conditions.</string>
+
+    <!-- Buttons -->
+    <string name="user_consent_decline">Decline</string>
+    <string name="user_consent_accept">Accept</string>
+
+    <!-- Language Dialog -->
+    <string name="user_consent_lang_dialog_title">Select Language</string>
+    <string name="user_consent_lang_dialog_close">Close</string>
+
+    <!-- Languages -->
+    <string name="user_consent_lang_english">English</string>
+    <string name="user_consent_lang_hindi">हिन्दी</string>
+    <string name="user_consent_lang_bengali">বাংলা</string>
+    <string name="user_consent_lang_tamil">தமிழ்</string>
+    <string name="user_consent_lang_marathi">मराठी</string>
+    <string name="user_consent_lang_malayalam">മലയാളം</string>
+
+
+
+
+
+    <!-- Strings for User ScanScreen -->
+
+    <!-- Top Bar -->
+    <string name="user_scan_back">Back</string>
+    <string name="user_scan_title">Scan Bill</string>
+
+    <!-- Status Text -->
+    <string name="user_scan_status">Scanning for bill…</string>
+
+
+
+
+    <!-- Strings for UserProfileScreen -->
+
+    <!-- Toast Messages -->
+    <string name="user_profile_uploading_photo">Uploading profile photo…</string>
+
+    <!-- Profile Picture -->
+    <string name="user_profile_picture_desc">Profile Picture</string>
+
+    <!-- Personal Details Section -->
+    <string name="user_profile_personal_details">Personal Details</string>
+    <string name="user_profile_first_name">First Name</string>
+    <string name="user_profile_last_name">Last Name</string>
+    <string name="user_profile_email">Email</string>
+    <string name="user_profile_phone_number">Phone Number</string>
+
+    <!-- Email Verification Status -->
+    <string name="user_profile_email_verified">Email Verified</string>
+    <string name="user_profile_email_not_verified">Email Not Verified</string>
+
+    <!-- Buttons -->
+    <string name="user_profile_cancel">Cancel</string>
+    <string name="user_profile_save_changes">Save Changes</string>
+    <string name="user_profile_verify_email">Verify Email</string>
+
+    <!-- OTP Dialog -->
+    <string name="user_profile_otp_dialog_title">Verify Email</string>
+    <string name="user_profile_otp_dialog_message">Enter the OTP sent to your email.</string>
+    <string name="user_profile_otp_label">OTP</string>
+    <string name="user_profile_otp_verify">Verify</string>
+    <string name="user_profile_otp_cancel">Cancel</string>
+
+    <!-- Header -->
+    <string name="user_profile_back_desc">Back</string>
+    <string name="user_profile_title">Profile</string>
+
+
 
 
 </resources>

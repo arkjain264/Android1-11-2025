@@ -1,7 +1,9 @@
 package com.example.byosync_merchant.merchant.presentation
 
 
+import android.os.Build
 import android.widget.Toast
+import androidx.annotation.RequiresApi
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
@@ -44,17 +46,20 @@ import com.example.byosync_merchant.merchant.ViewModels.MerchantProfileDataState
 import com.example.byosync_merchant.merchant.ViewModels.MerchantProfileViewModel
 import com.example.byosync_merchant.merchant.navigation.Screen
 import com.example.byosync_merchant.merchant.utility.FilterChip
-import com.example.byosync_merchant.merchant.utility.PersistentCookieJar
-import com.example.byosync_merchant.merchant.utility.SampleLineChart
 import kotlinx.coroutines.delay
 import com.example.byosync_merchant.R
 import com.example.byosync_merchant.SessionManager
 import com.example.byosync_merchant.common.ViewModel.LinkedDevicesViewModel
+import com.example.byosync_merchant.common.ViewModel.ReconsViewModel
 import com.example.byosync_merchant.common.logging.AppLogger
+import com.example.byosync_merchant.common.models.ReconsUiState
 import com.example.byosync_merchant.merchant.models.MerchantProfileData
+import com.example.byosync_merchant.merchant.utility.LineChart
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 
+@RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
@@ -63,7 +68,8 @@ fun HomeScreen(
     logoutViewModel: LogoutViewModel,
     merchantProfileViewModel: MerchantProfileViewModel,
     linkedDevicesViewModel: LinkedDevicesViewModel,
-    sessionManager: SessionManager  // ✅ ADD THIS PARAMETER
+    sessionManager: SessionManager,  // ✅ ADD THIS PARAMETER
+    reconsVM: ReconsViewModel
 ) {
     val TAG = "HomeScreen"
     val context = LocalContext.current
@@ -187,7 +193,7 @@ fun HomeScreen(
                     .verticalScroll(rememberScrollState())
             ) {
                 Spacer(Modifier.height(16.dp))
-                PaymentCard(amount = amount, onAmountChange = {
+                PaymentCard(navController ,amount = amount, onAmountChange = {
                     AppLogger.i(TAG, "[UI] Payment amount changed: $it")
                     amount = it
                 }) {
@@ -196,7 +202,7 @@ fun HomeScreen(
                     navController.navigate(Screen.Scan.createRoute(parsedAmount.toString()))
                 }
                 Spacer(Modifier.height(20.dp))
-                AnalyticsCard(selectedFilter = selectedFilter, onFilterSelected = {
+                AnalyticsCard(reconsVM =reconsVM ,selectedFilter = selectedFilter, onFilterSelected = {
                     AppLogger.i(TAG, "[UI] Filter changed to: $it")
                     selectedFilter = it
                 })
@@ -557,6 +563,7 @@ fun DrawerMenuItem(
    ============================ */
 @Composable
 fun PaymentCard(
+    navController: NavController,
     amount: String,
     onAmountChange: (String) -> Unit,
     onProceed: () -> Unit
@@ -608,7 +615,11 @@ fun PaymentCard(
                 text = stringResource(R.string.payment_card_button),
                 onClick = {
                     AppLogger.i(TAG, "[UI] Proceed payment clicked")
-                    onProceed() // <- properly calling
+                    val parsedAmount = amount.toDoubleOrNull() ?: 0.0
+                    // clear possible old VM state
+                    navController.navigate(Screen.Scan.createRoute(parsedAmount.toString())) {
+                        popUpTo(Screen.Dashboard.route)
+                    }
                 }
             )
         }
@@ -697,36 +708,49 @@ fun GradientButton(
 /* ============================
    ANALYTICS CARD
    ============================ */
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun AnalyticsCard(
+    reconsVM: ReconsViewModel,
     selectedFilter: String,
     onFilterSelected: (String) -> Unit
 ) {
+    val chartData by reconsVM.chartDataFlow.collectAsState()
+    val state by reconsVM.state.collectAsState() // ✅ Observe loading state
+    val context = LocalContext.current
     val primaryBlue = Color(0xFF4B548D)
-    val context = LocalContext.current   // ✅ Fix: added context
+
+    LaunchedEffect(selectedFilter) {
+        when (selectedFilter) {
+            context.getString(R.string.analytics_filter_today) ->
+                reconsVM.getDailyReport(LocalDate.now().toString(), "VIEW")
+
+            context.getString(R.string.analytics_filter_week) ->
+                reconsVM.getMonthlyReport(
+                    LocalDate.now().monthValue.toString(),
+                    LocalDate.now().year.toString(),
+                    "VIEW"
+                )
+        }
+    }
 
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .shadow(
-                elevation = 8.dp,
-                shape = RoundedCornerShape(20.dp),
-                spotColor = primaryBlue.copy(alpha = 0.1f)
-            ),
+        modifier = Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(20.dp)),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
-        Column(modifier = Modifier.padding(24.dp)) {
+        Column(Modifier.padding(24.dp)) {
             Text(
-                text = stringResource(R.string.analytics_card_title),
+                stringResource(R.string.analytics_card_title),
                 style = MaterialTheme.typography.titleLarge.copy(
                     fontWeight = FontWeight.Bold,
                     color = primaryBlue
                 )
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(Modifier.height(16.dp))
+
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 FilterChip(
@@ -740,10 +764,38 @@ fun AnalyticsCard(
                     onClick = { onFilterSelected(context.getString(R.string.analytics_filter_week)) }
                 )
             }
-            Spacer(modifier = Modifier.height(24.dp))
-            SampleLineChart()
+
+            Spacer(Modifier.height(24.dp))
+
+            // ✅ Show loading state
+            when (state) {
+                is ReconsUiState.Loading -> {
+                    Box(
+                        modifier = Modifier.fillMaxWidth().height(150.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(color = primaryBlue)
+                    }
+                }
+                is ReconsUiState.Error -> {
+                    Text(
+                        "Failed to load analytics: ${(state as ReconsUiState.Error).message}",
+                        color = Color.Red,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+                else -> {
+                    if (chartData.isEmpty()) {
+                        Text("No transaction data yet", color = Color.Gray)
+                    } else {
+                        LineChart(data = chartData)
+                    }
+                }
+            }
         }
     }
 }
+
+
 
 

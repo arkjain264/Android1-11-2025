@@ -16,10 +16,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.byosync_merchant.R
 import com.example.byosync_merchant.common.ViewModel.LinkedDevicesViewModel
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.google.accompanist.swiperefresh.SwipeRefresh
@@ -33,6 +36,7 @@ fun LinkedDevicesScreen(
     viewModel: LinkedDevicesViewModel
 ) {
     val TAG = "LinkedDevicesScreen"
+    val context = LocalContext.current
 
     val devices by viewModel.devices.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
@@ -81,7 +85,7 @@ fun LinkedDevicesScreen(
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        text = "Linked Devices",
+                        text = stringResource(R.string.linked_devices_title),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.White
@@ -92,7 +96,11 @@ fun LinkedDevicesScreen(
                         AppLogger.i(TAG, "[UI] Back pressed → navigateUp()")
                         navController.navigateUp()
                     }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
+                        Icon(
+                            Icons.Default.ArrowBack,
+                            contentDescription = stringResource(R.string.linked_devices_back),
+                            tint = Color.White
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color(0xFF1E3A8A))
@@ -124,7 +132,7 @@ fun LinkedDevicesScreen(
                     Icon(Icons.Default.Info, contentDescription = null, tint = Color(0xFF1E3A8A))
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        text = "Manage your connected devices and change the primary device if needed.",
+                        text = stringResource(R.string.linked_devices_info),
                         fontSize = 14.sp,
                         color = Color(0xFF1E3A8A)
                     )
@@ -160,7 +168,7 @@ fun LinkedDevicesScreen(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text("No linked devices found.", color = Color.Gray)
+                            Text(stringResource(R.string.linked_devices_empty), color = Color.Gray)
                         }
                     }
 
@@ -204,6 +212,7 @@ fun DeviceCard(
     onUnlink: () -> Unit
 ) {
     val TAG = "DeviceCard"
+    val context = LocalContext.current
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -215,14 +224,18 @@ fun DeviceCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Default.PhoneAndroid,
-                    contentDescription = "Device",
+                    contentDescription = stringResource(R.string.linked_devices_device_icon),
                     tint = if (isPrimary) Color(0xFF1E3A8A) else Color.Gray,
                     modifier = Modifier.size(28.dp)
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(deviceName, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                    Text("Last active: $lastActive", color = Color.Gray, fontSize = 12.sp)
+                    Text(
+                        context.getString(R.string.linked_devices_last_active, lastActive),
+                        color = Color.Gray,
+                        fontSize = 12.sp
+                    )
                 }
 
                 if (!isPrimary) {
@@ -230,7 +243,11 @@ fun DeviceCard(
                         AppLogger.i(TAG, "[UI] Unlink clicked → $deviceId")
                         onUnlink()
                     }) {
-                        Icon(Icons.Default.Delete, contentDescription = "Unlink", tint = Color(0xFFEF4444))
+                        Icon(
+                            Icons.Default.Delete,
+                            contentDescription = stringResource(R.string.linked_devices_unlink),
+                            tint = Color(0xFFEF4444)
+                        )
                     }
                 }
             }
@@ -244,11 +261,17 @@ fun DeviceCard(
             ) {
                 Row {
                     if (isPrimary) {
-                        ChipLabel("Primary Device", Color(0xFF10B981))
+                        ChipLabel(
+                            stringResource(R.string.linked_devices_primary_chip),
+                            Color(0xFF10B981)
+                        )
                         Spacer(modifier = Modifier.width(8.dp))
                     }
                     if (isCurrent) {
-                        ChipLabel("This Device", Color(0xFF2563EB))
+                        ChipLabel(
+                            stringResource(R.string.linked_devices_current_chip),
+                            Color(0xFF2563EB)
+                        )
                     }
                 }
 
@@ -257,7 +280,11 @@ fun DeviceCard(
                         AppLogger.i(TAG, "[UI] Make Primary clicked → $deviceId")
                         onChangePrimary()
                     }) {
-                        Text("Make Primary", color = Color(0xFF1E3A8A), fontSize = 13.sp)
+                        Text(
+                            stringResource(R.string.linked_devices_make_primary),
+                            color = Color(0xFF1E3A8A),
+                            fontSize = 13.sp
+                        )
                     }
                 }
             }

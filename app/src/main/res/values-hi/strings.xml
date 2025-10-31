@@ -101,7 +101,6 @@
     <!-- Camera Login Screen -->
     <string name="camera_login_back_button">← वापस</string>
     <string name="camera_login_title">फेस स्कैन लॉगिन</string>
-    <string name="camera_login_subtitle">अपने चेहरे को फ्रेम के साथ संरेखित करें</string>
     <string name="camera_login_enter_name_label">नाम दर्ज करें</string>
     <string name="camera_login_empty_name_toast">कृपया अपना नाम दर्ज करें</string>
     <string name="camera_login_success_toast">लॉगिन सफल</string>
@@ -223,7 +222,7 @@
 
     <string name="profile_button_edit">एडिट करें</string>
     <string name="profile_button_cancel">रद्द करें</string>
-    <string name="profile_button_save_changes">बदलाव सेव करें</string>
+    <string name="profile_button_save_changes">सेव करें</string>
     <string name="profile_button_verify_email">ईमेल पता सत्यापित करें</string>
 
     <string name="profile_label_first_name">पहला नाम</string>
@@ -293,5 +292,194 @@
 
     <!-- 💸 Transaction Item -->
     <string name="transaction_credit_desc">क्रेडिट</string>
+
+
+
+    <!-- Role Selection -->
+    <string name="role_select_subtitle">जारी रखने के लिए अपना अकाउंट टाइप चुनें</string>
+    <string name="role_user_subtitle">अपने अकाउंट में जाएं और पेमेंट करें</string>
+    <string name="role_merchant_subtitle">अपना बिजनेस मैनेज करें और पेमेंट स्वीकार करें</string>
+    <string name="role_footer_tagline">चेहरा • पेमेंट • सिंक — सुरक्षित तरीके से</string>
+    <string name="language_close">बंद करें</string>
+
+    <!-- Language Names -->
+    <string name="language_english">English</string>
+    <string name="language_hindi">हिन्दी</string>
+    <string name="language_bengali">বাংলা</string>
+    <string name="language_tamil">தமிழ்</string>
+    <string name="language_marathi">मराठी</string>
+    <string name="language_malayalam">മലയാളം</string>
+
+    <!-- UPI Labels -->
+    <string name="user_register_form_upi_label">UPI ID (जैसे name@okaxis)</string>
+    <string name="register_form_upi_label">UPI ID</string>
+
+    <!-- Wrong Role -->
+    <string name="role_mismatch_title">आप एक अलग रोल से रजिस्टर्ड हैं।</string>
+    <string name="role_mismatch_message">कृपया सही ऐप पर जाएं या फिर से अपना रोल चुनें।</string>
+
+    <!-- Camera Permission -->
+    <string name="camera_permission_rationale">हमें फेस लॉगिन को सुरक्षित रूप से चालू करने के लिए कैमरा एक्सेस चाहिए।</string>
+    <string name="camera_permission_required">जारी रखने के लिए कैमरा परमिशन जरूरी है।\nकृपया इसे सेटिंग्स में अनुमति दें।</string>
+    <string name="camera_permission_grant">परमिशन दें</string>
+    <string name="camera_permission_open_settings">सेटिंग्स खोलें</string>
+    <string name="camera_permission_go_back">वापस जाएं</string>
+
+    <!-- OTP Screen - Resend -->
+    <string name="otp_screen_resend_otp">OTP दोबारा भेजें</string>
+    <string name="otp_screen_resend_otp_timer">%ds में OTP दोबारा भेजें</string>
+
+    <!-- Camera Login Screen -->
+    <string name="camera_login_name_label">अपना नाम दर्ज करें</string>
+    <string name="camera_login_name_placeholder">यहां अपना नाम लिखें</string>
+    <string name="camera_login_button">लॉगिन करें</string>
+
+    <!-- Profile Email Verification Status -->
+    <string name="profile_email_verified">ईमेल वेरिफाई हो गया</string>
+    <string name="profile_email_not_verified">ईमेल वेरिफाई नहीं हुआ</string>
+
+    <!-- Auth Entry Screen -->
+    <string name="user_auth_welcome_to">स्वागत है</string>
+    <string name="user_auth_app_name">ByoSync</string>
+    <string name="user_auth_get_started">शुरू करें</string>
+    <string name="user_auth_choose_continue">आगे बढ़ने का तरीका चुनें</string>
+    <string name="user_auth_login_button">फेस से लॉगिन करें</string>
+    <string name="user_auth_register_button">नए यूजर के रूप में रजिस्टर करें</string>
+
+    <!-- OTP Screen -->
+    <string name="user_otp_screen_back_button">वापस</string>
+    <string name="user_otp_screen_title_phone_verification">फोन वेरिफिकेशन</string>
+    <string name="user_otp_screen_title_enter_otp">OTP दर्ज करें</string>
+    <string name="user_otp_screen_subtitle_request">OTP पाने के लिए अपना फोन नंबर डालें।</string>
+    <string name="user_otp_screen_subtitle_verify">अपने नंबर पर आया OTP दर्ज करें।</string>
+    <string name="user_otp_screen_label_phone_number">फोन नंबर</string>
+    <string name="user_otp_screen_placeholder_phone_number">जैसे 9876543210</string>
+    <string name="user_otp_screen_label_verification_code">वेरिफिकेशन कोड</string>
+    <string name="user_otp_screen_placeholder_verification_code">6-अंकों का OTP</string>
+    <string name="user_otp_screen_button_send_otp">OTP भेजें</string>
+    <string name="user_otp_screen_button_verify_code">OTP वेरिफाई करें</string>
+
+    <!-- Camera Login Screen -->
+    <string name="user_camera_login_back_button">वापस</string>
+    <string name="user_camera_login_title">फेस से लॉगिन करें</string>
+    <string name="user_camera_login_subtitle">पहचान के लिए अपना चेहरा फ्रेम में रखें।</string>
+    <string name="user_camera_login_enter_name_label">अपना नाम दर्ज करें</string>
+    <string name="user_camera_login_empty_name_toast">कृपया पहले अपना नाम दर्ज करें</string>
+    <string name="user_camera_login_success_toast">लॉगिन सफल रहा</string>
+
+    <!-- Register Form -->
+    <string name="user_register_form_title">अपना अकाउंट बनाएं</string>
+    <string name="user_register_form_subtitle">जारी रखने के लिए अपनी बेसिक जानकारी भरें</string>
+    <string name="user_register_form_first_name_label">पहला नाम</string>
+    <string name="user_register_form_last_name_label">अंतिम नाम</string>
+    <string name="user_register_form_email_label">ईमेल एड्रेस</string>
+    <string name="user_register_form_phone_label">वेरिफाइड फोन नंबर</string>
+    <string name="user_register_form_button_text">रजिस्टर करें</string>
+
+    <!-- Consent Screen -->
+    <string name="user_consent_title">यूजर सहमति</string>
+    <string name="user_consent_description">आगे बढ़ने से, आप ByoSync की सेवा की शर्तें और प्राइवेसी पॉलिसी को DPDP अनुपालन के तहत स्वीकार करते हैं।</string>
+    <string name="user_consent_button_accept">मैं सहमत हूं और जारी रखें</string>
+
+    <!-- Linked Devices Screen -->
+    <string name="linked_devices_title">लिंक किए गए डिवाइस</string>
+    <string name="linked_devices_back">वापस</string>
+    <string name="linked_devices_info">अपने कनेक्टेड डिवाइस मैनेज करें और जरूरत पड़ने पर प्राइमरी डिवाइस बदलें।</string>
+    <string name="linked_devices_empty">कोई लिंक किया गया डिवाइस नहीं मिला।</string>
+    <string name="linked_devices_device_icon">डिवाइस</string>
+    <string name="linked_devices_last_active">आखिरी बार सक्रिय: %s</string>
+    <string name="linked_devices_unlink">अनलिंक करें</string>
+    <string name="linked_devices_primary_chip">प्राइमरी डिवाइस</string>
+    <string name="linked_devices_current_chip">यह डिवाइस</string>
+    <string name="linked_devices_make_primary">प्राइमरी बनाएं</string>
+
+    <!-- Confirm Payment Screen -->
+    <string name="confirm_payment_title">पेमेंट की पुष्टि करें</string>
+    <string name="confirm_payment_about_to_pay">आप भुगतान करने वाले हैं</string>
+    <string name="confirm_payment_amount">₹%s</string>
+    <string name="confirm_payment_cancel">रद्द करें</string>
+    <string name="confirm_payment_confirm">पुष्टि करें और भुगतान करें</string>
+    <string name="confirm_payment_customer_param">कस्टमर</string>
+
+    <!-- Scan Screen -->
+    <string name="scan_screen_amount_format">₹%s</string>
+
+    <!-- User Consent Screen -->
+    <string name="user_consent_back">वापस</string>
+    <string name="user_consent_change_language">भाषा बदलें</string>
+    <string name="user_consent_header">ByoSync – यूजर रजिस्ट्रेशन सहमति और शर्तें</string>
+    <string name="user_consent_subtitle">सुरक्षित फेस-आधारित UPI पेमेंट के लिए आपका भरोसेमंद ऐप।</string>
+
+    <string name="user_consent_before_begin">शुरू करने से पहले</string>
+    <string name="user_consent_eligibility">योग्यता</string>
+    <string name="user_consent_what_agree">आप किस बात से सहमत हैं</string>
+    <string name="user_consent_rights_storage">आपके अधिकार और डेटा स्टोरेज</string>
+    <string name="user_consent_security_breach">सुरक्षा और उल्लंघन नोटिस</string>
+    <string name="user_consent_data_localization">डेटा लोकलाइजेशन</string>
+    <string name="user_consent_quick_summary">संक्षिप्त सारांश</string>
+
+    <string name="user_consent_before_begin_text">कृपया जारी रखने के लिए हमारी सेवा की शर्तें और डेटा सहमति को पढ़ें और स्वीकार करें।</string>
+    <string name="user_consent_eligibility_text">आप पुष्टि करते हैं कि आप 18 वर्ष या उससे अधिक उम्र के हैं और ByoSync का उपयोग करने के लिए कानूनी रूप से सक्षम हैं।</string>
+
+    <string name="user_consent_agree_1">हम पेमेंट को सक्षम करने के लिए आपका नाम, मोबाइल नंबर, UPI ID और डिवाइस की जानकारी एकत्र और प्रोसेस करते हैं।</string>
+    <string name="user_consent_agree_2">यदि आप फेस रिकग्निशन सक्षम करते हैं, तो हम वेरिफिकेशन और पेमेंट ऑथराइजेशन के लिए आपका बायोमेट्रिक डेटा प्रोसेस करते हैं।</string>
+    <string name="user_consent_agree_3">आपका डेटा ट्रांजिट और रेस्ट में एन्क्रिप्ट किया गया है, और RBI, NPCI और सरकारी नीतियों के अनुसार केवल भारत में स्टोर किया गया है।</string>
+
+    <string name="user_consent_rights_1">आप कभी भी अपने डेटा को एक्सेस, सही या डिलीट कर सकते हैं।</string>
+    <string name="user_consent_rights_2">आप कभी भी सहमति वापस ले सकते हैं, लेकिन ऐसा करने से आपका अकाउंट निष्क्रिय हो जाएगा।</string>
+    <string name="user_consent_rights_3">कानूनी रूप से आवश्यक डेटा को डिलीट या गुमनाम करने से पहले 7 वर्षों तक रखा जाएगा।</string>
+
+    <string name="user_consent_security_1">हम आपके डेटा की सुरक्षा के लिए एंड-टू-एंड एन्क्रिप्शन, डिवाइस बाइंडिंग और ऑडिट लॉग का उपयोग करते हैं।</string>
+    <string name="user_consent_security_2">किसी भी डेटा उल्लंघन की रिपोर्ट CERT-In/RBI/NPCI दिशानिर्देशों के अनुसार की जाएगी।</string>
+
+    <string name="user_consent_localization_1">सभी पेमेंट, KYC और बायोमेट्रिक डेटा केवल भारत में स्टोर और प्रोसेस किए जाते हैं।</string>
+    <string name="user_consent_localization_2">कोई भी थर्ड-पार्टी प्रोसेसर भारत-आधारित और DPDP एक्ट के अनुरूप हैं।</string>
+
+    <string name="user_consent_summary_1">हम सुरक्षित फेस-आधारित UPI पेमेंट को सक्षम करने के लिए आपके बायोमेट्रिक्स और KYC को प्रोसेस करते हैं।</string>
+    <string name="user_consent_summary_2">आपका डेटा भारत में रहता है।</string>
+    <string name="user_consent_summary_3">आप इसे कभी भी देख, सही या डिलीट कर सकते हैं।</string>
+    <string name="user_consent_summary_4">सहमति वापस लेने से आपका अकाउंट निष्क्रिय हो जाता है।</string>
+
+    <string name="user_consent_checkbox">मैं 18 वर्ष या उससे अधिक उम्र का हूं और मैं ByoSync को नियम और शर्तों के अनुसार अपने बायोमेट्रिक और KYC डेटा को प्रोसेस करने के लिए स्पष्ट सहमति देता हूं।</string>
+
+    <string name="user_consent_decline">अस्वीकार करें</string>
+    <string name="user_consent_accept">स्वीकार करें</string>
+
+    <string name="user_consent_lang_dialog_title">भाषा चुनें</string>
+    <string name="user_consent_lang_dialog_close">बंद करें</string>
+
+    <string name="user_consent_lang_english">English</string>
+    <string name="user_consent_lang_hindi">हिन्दी</string>
+    <string name="user_consent_lang_bengali">বাংলা</string>
+    <string name="user_consent_lang_tamil">தமிழ்</string>
+    <string name="user_consent_lang_marathi">मराठी</string>
+    <string name="user_consent_lang_malayalam">മലയാളം</string>
+
+    <!-- User Scan Screen -->
+    <string name="user_scan_back">वापस</string>
+    <string name="user_scan_title">बिल स्कैन करें</string>
+    <string name="user_scan_status">बिल स्कैन हो रहा है…</string>
+
+    <!-- User Profile Screen -->
+    <string name="user_profile_uploading_photo">प्रोफाइल फोटो अपलोड हो रही है…</string>
+    <string name="user_profile_picture_desc">प्रोफाइल पिक्चर</string>
+    <string name="user_profile_personal_details">व्यक्तिगत विवरण</string>
+    <string name="user_profile_first_name">पहला नाम</string>
+    <string name="user_profile_last_name">अंतिम नाम</string>
+    <string name="user_profile_email">ईमेल</string>
+    <string name="user_profile_phone_number">फोन नंबर</string>
+    <string name="user_profile_email_verified">ईमेल वेरिफाइड</string>
+    <string name="user_profile_email_not_verified">ईमेल वेरिफाइड नहीं</string>
+    <string name="user_profile_cancel">रद्द करें</string>
+    <string name="user_profile_save_changes">बदलाव सेव करें</string>
+    <string name="user_profile_verify_email">ईमेल वेरिफाई करें</string>
+    <string name="user_profile_otp_dialog_title">ईमेल वेरिफाई करें</string>
+    <string name="user_profile_otp_dialog_message">अपने ईमेल पर भेजा गया OTP दर्ज करें।</string>
+    <string name="user_profile_otp_label">OTP</string>
+    <string name="user_profile_otp_verify">वेरिफाई करें</string>
+    <string name="user_profile_otp_cancel">रद्द करें</string>
+    <string name="user_profile_back_desc">वापस</string>
+    <string name="user_profile_title">प्रोफाइल</string>
+
 
 </resources>

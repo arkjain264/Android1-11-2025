@@ -4,9 +4,15 @@ import android.content.Context
 import android.os.Environment
 import android.util.Log
 import com.example.byosync_merchant.common.models.ReconsReportResponse
+import com.example.byosync_merchant.common.models.ReconsTransaction
 import com.example.byosync_merchant.common.retro.CommonApiService
+import com.example.byosync_merchant.merchant.ReconsTransactionDeserializer
 import com.google.gson.Gson
+import com.google.gson.GsonBuilder
+import com.google.gson.reflect.TypeToken
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import okhttp3.ResponseBody
 import retrofit2.Response
 import java.io.File
@@ -17,6 +23,14 @@ class ReconsRepository @Inject constructor(
     private val api: CommonApiService,
     @ApplicationContext private val context: Context
 ) {
+
+    private val _transactionsFlow = MutableStateFlow<List<ReconsTransaction>>(emptyList())
+    val transactionsFlow: StateFlow<List<ReconsTransaction>> = _transactionsFlow
+
+    private val gson = GsonBuilder()
+        .registerTypeAdapter(ReconsTransaction::class.java, ReconsTransactionDeserializer())
+        .create()
+
 
     suspend fun getDailyReport(date: String, type: String): Result<Any> =
         safeApiCall { api.getDailyReport(date, type) }
@@ -41,7 +55,11 @@ class ReconsRepository @Inject constructor(
                     Result.success(file)
                 } else {
                     val json = body.string()
-                    val parsed = Gson().fromJson(json, ReconsReportResponse::class.java)
+                    Log.d("ReconsRepo", "API Response: $json") // ✅ Add this
+                    val type = object : TypeToken<ReconsReportResponse>() {}.type
+                    val parsed: ReconsReportResponse = gson.fromJson(json, type) // ✅ Use custom gson
+                    Log.d("ReconsRepo", "Parsed ${parsed.data.size} transactions") // ✅ Add this
+                    _transactionsFlow.value = parsed.data
                     Result.success(parsed)
                 }
             } else {

@@ -92,7 +92,7 @@ fun CameraLoginScreen(
 
             // 🧭 Title
             Text(
-                text = "Face Login",
+                text = stringResource(R.string.camera_login_title),
                 fontSize = 26.sp,
                 fontWeight = FontWeight.Bold,
                 color = primaryBlue
@@ -101,14 +101,7 @@ fun CameraLoginScreen(
             Spacer(modifier = Modifier.height(6.dp))
 
             // 📝 Subtitle
-            Text(
-                text = "Look into the camera and enter your name to continue",
-                color = Color(0xFF6B7280),
-                fontSize = 15.sp,
-                textAlign = TextAlign.Center,
-                lineHeight = 20.sp,
-                modifier = Modifier.padding(horizontal = 12.dp)
-            )
+
 
             Spacer(modifier = Modifier.height(32.dp))
 
@@ -133,8 +126,8 @@ fun CameraLoginScreen(
             OutlinedTextField(
                 value = userName,
                 onValueChange = { userName = it },
-                label = { Text("Enter your name") },
-                placeholder = { Text("Type your name here") },
+                label = { Text(stringResource(R.string.camera_login_name_label)) },
+                placeholder = { Text(stringResource(R.string.camera_login_name_placeholder)) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 56.dp),
@@ -184,7 +177,7 @@ fun CameraLoginScreen(
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = "Login",
+                    text = stringResource(R.string.camera_login_button),
                     fontSize = 17.sp,
                     fontWeight = FontWeight.SemiBold
                 )

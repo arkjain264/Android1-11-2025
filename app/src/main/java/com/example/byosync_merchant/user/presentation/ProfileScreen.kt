@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -68,7 +69,11 @@ fun UserProfileScreen(
 
     LaunchedEffect(updateState) {
         when (val state = updateState) {
-            is ProfileUpdateState.Uploading -> Toast.makeText(context, "Uploading profile photo...", Toast.LENGTH_SHORT).show()
+            is ProfileUpdateState.Uploading -> Toast.makeText(
+                context,
+                context.getString(R.string.user_profile_uploading_photo),
+                Toast.LENGTH_SHORT
+            ).show()
             is ProfileUpdateState.Success -> {
                 Toast.makeText(context, state.message, Toast.LENGTH_SHORT).show()
                 userProfileViewModel.fetchUserData()
@@ -170,6 +175,7 @@ private fun UserProfileContent(
     onSendOtp: () -> Unit,
     isUploading: Boolean
 ) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var isRefreshing by remember { mutableStateOf(false) }
     val refreshState = rememberSwipeRefreshState(isRefreshing)
@@ -208,10 +214,18 @@ private fun UserProfileContent(
             ) {
                 Column(modifier = Modifier.padding(24.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Personal Details", fontWeight = FontWeight.Bold, fontSize = 22.sp, color = deepSkyBlue, modifier = Modifier.weight(1f))
+                        Text(
+                            stringResource(R.string.user_profile_personal_details),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 22.sp,
+                            color = deepSkyBlue,
+                            modifier = Modifier.weight(1f)
+                        )
                         IconButton(
                             onClick = onEditToggle,
-                            modifier = Modifier.size(40.dp).background(Color(0xFFEFF6FF), RoundedCornerShape(10.dp))
+                            modifier = Modifier
+                                .size(40.dp)
+                                .background(Color(0xFFEFF6FF), RoundedCornerShape(10.dp))
                         ) {
                             Icon(Icons.Default.Edit, null, tint = skyBlue)
                         }
@@ -219,33 +233,77 @@ private fun UserProfileContent(
 
                     Spacer(Modifier.height(20.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        ModernTextField(firstName, onFirstNameChange, "First Name", Modifier.weight(1f), isEditing)
-                        ModernTextField(lastName, onLastNameChange, "Last Name", Modifier.weight(1f), isEditing)
+                        ModernTextField(
+                            firstName,
+                            onFirstNameChange,
+                            stringResource(R.string.user_profile_first_name),
+                            Modifier.weight(1f),
+                            isEditing
+                        )
+                        ModernTextField(
+                            lastName,
+                            onLastNameChange,
+                            stringResource(R.string.user_profile_last_name),
+                            Modifier.weight(1f),
+                            isEditing
+                        )
                     }
 
                     Spacer(Modifier.height(16.dp))
-                    ModernTextField(email, onEmailChange, "Email", Modifier.fillMaxWidth(), isEditing)
+                    ModernTextField(
+                        email,
+                        onEmailChange,
+                        stringResource(R.string.user_profile_email),
+                        Modifier.fillMaxWidth(),
+                        isEditing
+                    )
                     Spacer(Modifier.height(6.dp))
                     VerificationStatus(emailVerified)
 
                     Spacer(Modifier.height(16.dp))
-                    ModernTextField(phoneNumber, {}, "Phone Number", Modifier.fillMaxWidth(), enabled = false)
+                    ModernTextField(
+                        phoneNumber,
+                        {},
+                        stringResource(R.string.user_profile_phone_number),
+                        Modifier.fillMaxWidth(),
+                        enabled = false
+                    )
 
                     if (isEditing) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth().padding(top = 20.dp)) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 20.dp)
+                        ) {
                             OutlinedButton(
                                 onClick = onCancelEdit,
-                                modifier = Modifier.weight(1f).height(48.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp),
                                 shape = RoundedCornerShape(12.dp),
                                 colors = ButtonDefaults.outlinedButtonColors(contentColor = skyBlue)
-                            ) { Text("Cancel", fontWeight = FontWeight.SemiBold) }
+                            ) {
+                                Text(
+                                    stringResource(R.string.user_profile_cancel),
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
 
                             Button(
                                 onClick = onSaveChanges,
-                                modifier = Modifier.weight(1f).height(48.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp),
                                 shape = RoundedCornerShape(12.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = skyBlue)
-                            ) { Text("Save Changes", color = Color.White, fontWeight = FontWeight.SemiBold) }
+                            ) {
+                                Text(
+                                    stringResource(R.string.user_profile_save_changes),
+                                    color = Color.White,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
                         }
                     }
 
@@ -253,13 +311,24 @@ private fun UserProfileContent(
                         Spacer(Modifier.height(16.dp))
                         Button(
                             onClick = onSendOtp,
-                            modifier = Modifier.fillMaxWidth().height(48.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFBBF24))
                         ) {
-                            Icon(Icons.Default.Warning, null, tint = Color.White, modifier = Modifier.size(18.dp))
+                            Icon(
+                                Icons.Default.Warning,
+                                null,
+                                tint = Color.White,
+                                modifier = Modifier.size(18.dp)
+                            )
                             Spacer(Modifier.width(8.dp))
-                            Text("Verify Email", color = Color.White, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                stringResource(R.string.user_profile_verify_email),
+                                color = Color.White,
+                                fontWeight = FontWeight.SemiBold
+                            )
                         }
                     }
                 }
@@ -285,24 +354,36 @@ private fun UserProfileContent(
     }
 
 @Composable private fun VerificationStatus(isVerified: Boolean) {
+    val context = LocalContext.current
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp)) {
         Box(Modifier.size(8.dp).background(if (isVerified) Color(0xFF10B981) else Color(0xFFEF4444), CircleShape))
         Spacer(Modifier.width(6.dp))
         Text(
-            if (isVerified) "Email Verified" else "Email Not Verified",
+            context.getString(
+                if (isVerified) R.string.user_profile_email_verified
+                else R.string.user_profile_email_not_verified
+            ),
             color = if (isVerified) Color(0xFF10B981) else Color(0xFFEF4444),
-            fontSize = 13.sp, fontWeight = FontWeight.Medium
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium
         )
     }
 }
 
 @Composable private fun ProfilePhotoSection(profilePicUrl: String?, onPickImage: () -> Unit, isUploading: Boolean) {
+    val context = LocalContext.current
     val skyBlue = Color(0xFF60A5FA)
     val lightSkyBlue = Color(0xFF93C5FD)
     Box(Modifier.fillMaxWidth(), Alignment.Center) {
         Box(Modifier.offset(y = (-50).dp)) {
             Box(
-                Modifier.size(130.dp).background(brush = Brush.linearGradient(listOf(lightSkyBlue, skyBlue)), shape = CircleShape).padding(4.dp),
+                Modifier
+                    .size(130.dp)
+                    .background(
+                        brush = Brush.linearGradient(listOf(lightSkyBlue, skyBlue)),
+                        shape = CircleShape
+                    )
+                    .padding(4.dp),
                 contentAlignment = Alignment.Center
             ) {
                 val painter = rememberAsyncImagePainter(model = profilePicUrl ?: R.drawable.byosync)
@@ -315,13 +396,15 @@ private fun UserProfileContent(
                 ) {
                     Image(
                         painter = painter,
-                        contentDescription = "Profile Picture",
+                        contentDescription = context.getString(R.string.user_profile_picture_desc),
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop
                     )
                     if (isUploading) {
                         Box(
-                            modifier = Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.4f)),
+                            modifier = Modifier
+                                .matchParentSize()
+                                .background(Color.Black.copy(alpha = 0.4f)),
                             contentAlignment = Alignment.Center
                         ) {
                             CircularProgressIndicator(color = Color.White, strokeWidth = 3.dp)
@@ -332,29 +415,50 @@ private fun UserProfileContent(
             }
             IconButton(
                 onClick = { if (!isUploading) onPickImage() },
-                modifier = Modifier.align(Alignment.BottomEnd).offset(x = (-4).dp, y = (-4).dp).size(42.dp)
-                    .shadow(8.dp, CircleShape).background(if (isUploading) Color.Gray else skyBlue, CircleShape),
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .offset(x = (-4).dp, y = (-4).dp)
+                    .size(42.dp)
+                    .shadow(8.dp, CircleShape)
+                    .background(if (isUploading) Color.Gray else skyBlue, CircleShape),
                 enabled = !isUploading
             ) { Icon(Icons.Default.Edit, null, tint = Color.White, modifier = Modifier.size(20.dp)) }
         }
     }
 }
 
-@Composable private fun OtpDialog(otpInput: String, onOtpChange: (String) -> Unit, onVerifyClick: () -> Unit, onDismiss: () -> Unit) {
+@Composable private fun OtpDialog(
+    otpInput: String,
+    onOtpChange: (String) -> Unit,
+    onVerifyClick: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
     val skyBlue = Color(0xFF60A5FA)
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(20.dp),
         containerColor = Color.White,
-        title = { Text("Verify Email", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = skyBlue) },
+        title = {
+            Text(
+                stringResource(R.string.user_profile_otp_dialog_title),
+                fontWeight = FontWeight.Bold,
+                fontSize = 20.sp,
+                color = skyBlue
+            )
+        },
         text = {
             Column {
-                Text("Enter the OTP sent to your email.", color = Color(0xFF6B7280), fontSize = 14.sp)
+                Text(
+                    stringResource(R.string.user_profile_otp_dialog_message),
+                    color = Color(0xFF6B7280),
+                    fontSize = 14.sp
+                )
                 Spacer(Modifier.height(16.dp))
                 OutlinedTextField(
                     value = otpInput,
                     onValueChange = onOtpChange,
-                    label = { Text("OTP") },
+                    label = { Text(stringResource(R.string.user_profile_otp_label)) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -367,28 +471,64 @@ private fun UserProfileContent(
             }
         },
         confirmButton = {
-            Button(onClick = onVerifyClick, shape = RoundedCornerShape(10.dp), colors = ButtonDefaults.buttonColors(containerColor = skyBlue)) {
-                Text("Verify", color = Color.White, fontWeight = FontWeight.SemiBold)
+            Button(
+                onClick = onVerifyClick,
+                shape = RoundedCornerShape(10.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = skyBlue)
+            ) {
+                Text(
+                    stringResource(R.string.user_profile_otp_verify),
+                    color = Color.White,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = Color(0xFF6B7280)) } }
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(
+                    stringResource(R.string.user_profile_otp_cancel),
+                    color = Color(0xFF6B7280)
+                )
+            }
+        }
     )
 }
 
 @Composable private fun HeaderSection(navController: NavController) {
+    val context = LocalContext.current
     val skyBlue = Color(0xFF60A5FA)
     val lightSkyBlue = Color(0xFF93C5FD)
     Box(
-        Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(lightSkyBlue, skyBlue)))
+        Modifier
+            .fillMaxWidth()
+            .background(Brush.verticalGradient(listOf(lightSkyBlue, skyBlue)))
             .padding(vertical = 50.dp, horizontal = 20.dp)
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(
                     onClick = { navController.popBackStack() },
-                    modifier = Modifier.size(40.dp).background(Color.White.copy(alpha = 0.3f), RoundedCornerShape(10.dp))
-                ) { Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White) }
-                Text("Profile", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 12.dp))
+                    modifier = Modifier
+                        .size(40.dp)
+                        .background(Color.White.copy(alpha = 0.3f), RoundedCornerShape(10.dp))
+                ) {
+                    Icon(
+                        Icons.Default.ArrowBack,
+                        contentDescription = context.getString(R.string.user_profile_back_desc),
+                        tint = Color.White
+                    )
+                }
+                Text(
+                    stringResource(R.string.user_profile_title),
+                    color = Color.White,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(start = 12.dp)
+                )
             }
         }
     }

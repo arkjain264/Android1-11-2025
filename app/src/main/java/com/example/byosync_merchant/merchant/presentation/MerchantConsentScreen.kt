@@ -255,9 +255,8 @@ fun MerchantConsentScreen(navController: NavController) {
                                 disabledContainerColor = Color.LightGray
                             )
                         ) {
-                            Text("Accept & Continue", color = Color.White)
+                            Text("Accept", color = Color.White)
                         }
-
                     }
                 }
             }

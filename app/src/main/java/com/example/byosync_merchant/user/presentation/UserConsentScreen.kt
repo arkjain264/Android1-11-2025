@@ -49,12 +49,12 @@ fun UserConsentScreen(navController: NavController) {
     var showLangDialog by remember { mutableStateOf(false) }
 
     val languages = listOf(
-        "English" to "en",
-        "हिन्दी" to "hi",
-        "বাংলা" to "bn",
-        "தமிழ்" to "ta",
-        "मराठी" to "mr",
-        "മലയാളം" to "ml"
+        stringResource(R.string.user_consent_lang_english) to "en",
+        stringResource(R.string.user_consent_lang_hindi) to "hi",
+        stringResource(R.string.user_consent_lang_bengali) to "bn",
+        stringResource(R.string.user_consent_lang_tamil) to "ta",
+        stringResource(R.string.user_consent_lang_marathi) to "mr",
+        stringResource(R.string.user_consent_lang_malayalam) to "ml"
     )
 
     // 🔹 Lifecycle logs
@@ -85,13 +85,13 @@ fun UserConsentScreen(navController: NavController) {
                 }) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.user_consent_back),
                         tint = Color.White
                     )
                 }
 
                 Text(
-                    text = "ByoSync - User",
+                    text = stringResource(R.string.user_consent_title),
                     color = Color.White,
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     modifier = Modifier
@@ -103,7 +103,7 @@ fun UserConsentScreen(navController: NavController) {
                 IconButton(onClick = { showLangDialog = true }) {
                     Icon(
                         imageVector = Icons.Default.Language,
-                        contentDescription = "Change Language",
+                        contentDescription = stringResource(R.string.user_consent_change_language),
                         tint = Color.White
                     )
                 }
@@ -130,52 +130,52 @@ fun UserConsentScreen(navController: NavController) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
 
                     Text(
-                        "ByoSync – User Registration Consent & Terms",
+                        stringResource(R.string.user_consent_header),
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF1C1F3B)
                         )
                     )
-                    Text("Your trusted app for secure face-based UPI payments.", color = Color.Gray)
+                    Text(stringResource(R.string.user_consent_subtitle), color = Color.Gray)
 
                     Spacer(Modifier.height(10.dp))
 
                     // --- Content sections (condensed into bullets like Merchant) ---
-                    ConsentSection("Before You Begin") {
-                        Bullet("Please review and accept our Terms of Service and Data Consent to continue.")
+                    ConsentSection(stringResource(R.string.user_consent_before_begin)) {
+                        Bullet(stringResource(R.string.user_consent_before_begin_text))
                     }
 
-                    ConsentSection("Eligibility") {
-                        Bullet("You confirm that you are 18 years or older and legally competent to use ByoSync.")
+                    ConsentSection(stringResource(R.string.user_consent_eligibility)) {
+                        Bullet(stringResource(R.string.user_consent_eligibility_text))
                     }
 
-                    ConsentSection("What You Agree To") {
-                        Bullet("We collect and process your name, mobile number, UPI ID, and device information to enable payments.")
-                        Bullet("If you enable face recognition, we process your biometric data for verification and payment authorization.")
-                        Bullet("Your data is encrypted in transit and at rest, and stored only in India per RBI, NPCI, and government policies.")
+                    ConsentSection(stringResource(R.string.user_consent_what_agree)) {
+                        Bullet(stringResource(R.string.user_consent_agree_1))
+                        Bullet(stringResource(R.string.user_consent_agree_2))
+                        Bullet(stringResource(R.string.user_consent_agree_3))
                     }
 
-                    ConsentSection("Your Rights & Data Storage") {
-                        Bullet("You can access, correct, or delete your data anytime.")
-                        Bullet("You can withdraw consent anytime, but doing so will deactivate your account.")
-                        Bullet("Legally required data will be retained for 7 years before deletion or anonymization.")
+                    ConsentSection(stringResource(R.string.user_consent_rights_storage)) {
+                        Bullet(stringResource(R.string.user_consent_rights_1))
+                        Bullet(stringResource(R.string.user_consent_rights_2))
+                        Bullet(stringResource(R.string.user_consent_rights_3))
                     }
 
-                    ConsentSection("Security & Breach Notice") {
-                        Bullet("We use end-to-end encryption, device binding, and audit logs to protect your data.")
-                        Bullet("Any data breach will be reported per CERT-In/RBI/NPCI guidelines.")
+                    ConsentSection(stringResource(R.string.user_consent_security_breach)) {
+                        Bullet(stringResource(R.string.user_consent_security_1))
+                        Bullet(stringResource(R.string.user_consent_security_2))
                     }
 
-                    ConsentSection("Data Localization") {
-                        Bullet("All payment, KYC, and biometric data are stored and processed only in India.")
-                        Bullet("Any third-party processors are India-based and DPDP Act compliant.")
+                    ConsentSection(stringResource(R.string.user_consent_data_localization)) {
+                        Bullet(stringResource(R.string.user_consent_localization_1))
+                        Bullet(stringResource(R.string.user_consent_localization_2))
                     }
 
-                    ConsentSection("Quick Summary") {
-                        Bullet("We process your biometrics and KYC to enable secure face-based UPI payments.")
-                        Bullet("Your data stays in India.")
-                        Bullet("You can view, correct, or delete it anytime.")
-                        Bullet("Withdrawing consent disables your account.")
+                    ConsentSection(stringResource(R.string.user_consent_quick_summary)) {
+                        Bullet(stringResource(R.string.user_consent_summary_1))
+                        Bullet(stringResource(R.string.user_consent_summary_2))
+                        Bullet(stringResource(R.string.user_consent_summary_3))
+                        Bullet(stringResource(R.string.user_consent_summary_4))
                     }
 
                     Spacer(Modifier.height(10.dp))
@@ -202,7 +202,7 @@ fun UserConsentScreen(navController: NavController) {
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "I am 18 years or older and I give explicit consent to ByoSync to process my biometric and KYC data as per the Terms & Conditions.",
+                            text = stringResource(R.string.user_consent_checkbox),
                             fontSize = 13.sp,
                             color = Color(0xFF1F2937)
                         )
@@ -223,7 +223,7 @@ fun UserConsentScreen(navController: NavController) {
                             border = BorderStroke(1.dp, Color(0xFF1C1F3B)),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("Decline")
+                            Text(stringResource(R.string.user_consent_decline))
                         }
 
                         Button(
@@ -243,7 +243,7 @@ fun UserConsentScreen(navController: NavController) {
                             ),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("Accept & Continue", color = Color.White)
+                            Text(stringResource(R.string.user_consent_accept), color = Color.White)
                         }
                     }
                 }
@@ -255,7 +255,7 @@ fun UserConsentScreen(navController: NavController) {
     if (showLangDialog) {
         AlertDialog(
             onDismissRequest = { showLangDialog = false },
-            title = { Text("Select Language") },
+            title = { Text(stringResource(R.string.user_consent_lang_dialog_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     languages.forEach { (name, code) ->
@@ -284,7 +284,7 @@ fun UserConsentScreen(navController: NavController) {
             },
             confirmButton = {
                 TextButton(onClick = { showLangDialog = false }) {
-                    Text("Close")
+                    Text(stringResource(R.string.user_consent_lang_dialog_close))
                 }
             }
         )

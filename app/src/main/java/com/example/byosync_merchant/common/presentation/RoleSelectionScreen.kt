@@ -55,18 +55,6 @@ fun RoleSelectionScreen(navController: NavController) {
     var showLangDialog by remember { mutableStateOf(false) }
     val sessionManager = remember { SessionManager(context.dataStore) }
 
-    // Subtle animation for background logo
-    val infiniteTransition = rememberInfiniteTransition(label = "logo_pulse")
-//    val logoAlpha by infiniteTransition.animateFloat(
-//        initialValue = 0.03f,
-//        targetValue = 0.08f,
-//        animationSpec = infiniteRepeatable(
-//            animation = tween(4000, easing = LinearEasing),
-//            repeatMode = RepeatMode.Reverse
-//        ),
-//        label = "logo_alpha"
-//    )
-
     LaunchedEffect(Unit) {
         AppLogger.screen(TAG, "RoleSelectionScreen", "Loaded")
     }
@@ -178,7 +166,7 @@ fun RoleSelectionScreen(navController: NavController) {
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Choose your account type to continue",
+                text = stringResource(R.string.role_select_subtitle),
                 color = Color(0xFF6B7280),
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Normal,
@@ -190,7 +178,7 @@ fun RoleSelectionScreen(navController: NavController) {
             // User Button
             RoleButton(
                 title = stringResource(R.string.role_user),
-                subtitle = "Access your account and make payments",
+                subtitle = stringResource(R.string.role_user_subtitle),
                 icon = Icons.Default.Person,
                 onClick = {
                     scope.launch {
@@ -210,7 +198,7 @@ fun RoleSelectionScreen(navController: NavController) {
             // Merchant Button
             RoleButton(
                 title = stringResource(R.string.role_merchant),
-                subtitle = "Manage your business and accept payments",
+                subtitle = stringResource(R.string.role_merchant_subtitle),
                 icon = Icons.Default.Store,
                 onClick = {
                     scope.launch {
@@ -229,7 +217,7 @@ fun RoleSelectionScreen(navController: NavController) {
 
             // Footer tagline
             Text(
-                text = "Face • Pay • Sync — Securely",
+                text = stringResource(R.string.role_footer_tagline),
                 color = Color(0xFF9CA3AF),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Normal
@@ -254,12 +242,12 @@ fun RoleSelectionScreen(navController: NavController) {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     val languages = listOf(
-                        "en" to "English",
-                        "hi" to "हिन्दी",
-                        "bn" to "বাংলা",
-                        "ta" to "தமிழ்",
-                        "mr" to "मराठी",
-                        "ml" to "മലയാളം"
+                        "en" to stringResource(R.string.language_english),
+                        "hi" to stringResource(R.string.language_hindi),
+                        "bn" to stringResource(R.string.language_bengali),
+                        "ta" to stringResource(R.string.language_tamil),
+                        "mr" to stringResource(R.string.language_marathi),
+                        "ml" to stringResource(R.string.language_malayalam)
                     )
                     languages.forEach { (code, name) ->
                         TextButton(
@@ -286,7 +274,7 @@ fun RoleSelectionScreen(navController: NavController) {
             },
             confirmButton = {
                 TextButton(onClick = { showLangDialog = false }) {
-                    Text("Close", color = primaryBlue)
+                    Text(stringResource(R.string.language_close), color = primaryBlue)
                 }
             },
             shape = RoundedCornerShape(20.dp)

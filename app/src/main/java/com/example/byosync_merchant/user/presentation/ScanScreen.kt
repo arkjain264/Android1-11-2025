@@ -16,12 +16,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
+import com.example.byosync_merchant.R
 import com.example.byosync_merchant.common.logging.AppLogger
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -47,7 +49,7 @@ fun ScanScreen(
         CameraXPreview(
             lifecycleOwner = lifecycleOwner,
             cameraSelector = CameraSelector.Builder()
-                .requireLensFacing(CameraSelector.LENS_FACING_FRONT)
+                .requireLensFacing(CameraSelector.LENS_FACING_BACK)
                 .build(),
             modifier = Modifier.fillMaxSize()
         )
@@ -81,13 +83,13 @@ fun ScanScreen(
             }) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = stringResource(R.string.user_scan_back),
                     tint = Color.White
                 )
             }
 
             Text(
-                text = "Scan Bill",
+                text = stringResource(R.string.user_scan_title),
                 color = Color.White,
                 fontWeight = FontWeight.Bold,
                 fontSize = 20.sp
@@ -104,7 +106,7 @@ fun ScanScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Scanning for bill...",
+                text = stringResource(R.string.user_scan_status),
                 color = Color.White.copy(alpha = 0.9f),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium

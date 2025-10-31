@@ -36,6 +36,7 @@ import com.example.byosync_merchant.common.ViewModel.LinkedDevicesViewModel
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.common.ViewModel.LogoutViewModel
 import com.example.byosync_merchant.merchant.presentation.DrawerMenuItem
+import com.example.byosync_merchant.ui.theme.primaryBlue
 import com.example.byosync_merchant.user.navigation.Screen_User
 import com.example.byosync_merchant.user.viewmodels.UserProfileDataState
 import com.example.byosync_merchant.user.viewmodels.UserProfileViewModel
@@ -75,7 +76,7 @@ fun HomeScreen(
 
 
     var drawerOpen by remember { mutableStateOf(false) }
-    val primaryBlue = Color(0xFF4B548D)
+    val primaryBlue = primaryBlue
 
     // 🟦 Lifecycle
     LaunchedEffect(Unit) {

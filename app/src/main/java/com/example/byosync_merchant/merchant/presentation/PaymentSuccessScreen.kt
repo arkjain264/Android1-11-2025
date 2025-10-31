@@ -42,7 +42,8 @@ fun PaymentSuccessScreen(
         AppLogger.i(TAG, "[NAV] Redirecting to Dashboard after success")
 
         navController.navigate(Screen.Dashboard.route) {
-            popUpTo(Screen.Main.route)
+            popUpTo(Screen.Scan.route) { inclusive = true }  // ✅ clears old flow
+            launchSingleTop = true
         }
     }
 

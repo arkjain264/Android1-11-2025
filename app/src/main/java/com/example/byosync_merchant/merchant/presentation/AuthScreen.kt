@@ -1,6 +1,9 @@
 package com.example.byosync_merchant.merchant.presentation
 
 import android.Manifest
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -82,6 +85,7 @@ import com.example.byosync_merchant.ui.theme.primaryBlue
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
+import com.google.accompanist.permissions.shouldShowRationale
 import kotlinx.coroutines.delay
 
 @Composable
@@ -339,6 +343,15 @@ fun LoginSection(
     val sessionManager = remember { SessionManager(context.dataStore) }
     var allowed by remember { mutableStateOf<Boolean?>(null) }
 
+    LaunchedEffect(Unit) {
+        if (!cameraPermissionState.status.isGranted &&
+            !cameraPermissionState.status.shouldShowRationale
+        ) {
+            AppLogger.i(TAG, "[Permission] First-time request → showing Android dialog")
+            cameraPermissionState.launchPermissionRequest()
+        }
+    }
+
     // 🔍 check saved role before showing camera screen
     LaunchedEffect(Unit) {
         val storedRole = sessionManager.getUserRole()
@@ -349,6 +362,7 @@ fun LoginSection(
             else -> false                      // mismatch
         }
     }
+
 
     when (allowed) {
         null -> Box(
@@ -368,69 +382,118 @@ fun LoginSection(
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = "You’re registered as a different role.",
+                    text = stringResource(R.string.role_mismatch_title),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = Color(0xFF1F2937),
                     textAlign = TextAlign.Center
                 )
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    text = "Please switch to the correct app or choose your role again.",
-                    color = Color(0xFF6B7280),
-                    fontSize = 14.sp,
-                    textAlign = TextAlign.Center
-                )
                 Spacer(Modifier.height(24.dp))
                 Button(onClick = onBack) {
-                    Text("Go Back")
+                    Text(stringResource(R.string.camera_permission_go_back))
                 }
             }
         }
 
         true -> {
             // ✅ Allowed to proceed
-            if (cameraPermissionState.status.isGranted) {
-                CameraLoginScreen(
-                    onBack = onBack,
-                    onLoginSuccess = onLoginSuccess,
-                    loginViewModel = loginViewModel,
-                    expectedRole = expectedRole
-                )
-            } else {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Lock,
-                        contentDescription = null,
-                        tint = primaryBlue,
-                        modifier = Modifier.size(48.dp)
+            when {
+                // ✅ Permission granted → proceed
+                cameraPermissionState.status.isGranted -> {
+                    CameraLoginScreen(
+                        onBack = onBack,
+                        onLoginSuccess = onLoginSuccess,
+                        loginViewModel = loginViewModel,
+                        expectedRole = expectedRole
                     )
-                    Spacer(Modifier.height(16.dp))
-                    Text(
-                        text = "Camera permission required to continue",
-                        color = Color(0xFF1F2937),
-                        fontSize = 16.sp,
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(Modifier.height(24.dp))
-                    Button(onClick = {
-                        AppLogger.i(TAG, "Requesting camera permission")
-                        cameraPermissionState.launchPermissionRequest()
-                    }) {
-                        Text("Grant Permission")
+                }
+
+                // 🧠 Denied once → show rationale UI (you can re-request)
+                cameraPermissionState.status.shouldShowRationale -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Lock,
+                            contentDescription = null,
+                            tint = primaryBlue,
+                            modifier = Modifier.size(48.dp)
+                        )
+                        Spacer(Modifier.height(16.dp))
+                        Text(
+                            text = stringResource(R.string.camera_permission_rationale),
+                            color = Color(0xFF1F2937),
+                            fontSize = 16.sp,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(Modifier.height(24.dp))
+                        Button(
+                            onClick = {
+                                AppLogger.i(TAG, "[Permission] Re-requesting CAMERA permission after denial")
+                                cameraPermissionState.launchPermissionRequest()
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = primaryBlue)
+                        ) {
+                            Text(stringResource(R.string.camera_permission_grant), color = Color.White)
+                        }
+                        Spacer(Modifier.height(16.dp))
+                        TextButton(onClick = onBack) {
+                            Text(stringResource(R.string.camera_permission_go_back), color = primaryBlue)
+                        }
                     }
-                    Spacer(Modifier.height(16.dp))
-                    TextButton(onClick = onBack) { Text("Go Back", color = primaryBlue) }
+                }
+
+                // 🚫 Permanently denied → guide user to Settings
+                else -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Lock,
+                            contentDescription = null,
+                            tint = primaryBlue,
+                            modifier = Modifier.size(48.dp)
+                        )
+                        Spacer(Modifier.height(16.dp))
+                        Text(
+                            text = stringResource(R.string.camera_permission_required),
+                            color = Color(0xFF1F2937),
+                            fontSize = 16.sp,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(Modifier.height(24.dp))
+                        Button(
+                            onClick = {
+                                AppLogger.i(TAG, "[Permission] Opening Settings for CAMERA permission")
+                                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                intent.data = Uri.fromParts("package", context.packageName, null)
+                                context.startActivity(intent)
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = primaryBlue)
+                        ) {
+                            Text(stringResource(R.string.camera_permission_open_settings), color = Color.White)
+                        }
+                        Spacer(Modifier.height(16.dp))
+                        TextButton(onClick = onBack) {
+                            Text(stringResource(R.string.camera_permission_go_back), color = primaryBlue)
+                        }
+                    }
                 }
             }
+
         }
     }
+
 }
 
 
@@ -524,6 +587,7 @@ fun OtpScreen(
     isLoading: Boolean
 ) {
     val TAG = "OtpScreen"
+    val context = LocalContext.current
 
     var resendTimer by remember { mutableStateOf(60) }
     var isResendEnabled by remember { mutableStateOf(false) }
@@ -692,9 +756,9 @@ fun OtpScreen(
                 ) {
                     Text(
                         text = if (isResendEnabled)
-                            "Resend OTP"
+                            stringResource(R.string.otp_screen_resend_otp)
                         else
-                            "Resend OTP in ${resendTimer}s",
+                            context.getString(R.string.otp_screen_resend_otp_timer, resendTimer),
                         color = if (isResendEnabled) primaryBlue else Color(0xFF9CA3AF),
                         fontWeight = FontWeight.Medium,
                         fontSize = 15.sp
@@ -876,7 +940,7 @@ fun RegisterForm(
                     AppLogger.i(TAG, "[UI] UpiId changed → $it")
                     merchantRegisterViewModel.onUpiChange(it)
                 },
-                label = "UPI ID",
+                label = stringResource(R.string.register_form_upi_label),
                 isError = upiError != null,
                 errorMessage = upiError
             )

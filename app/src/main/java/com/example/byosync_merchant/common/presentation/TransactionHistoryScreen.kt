@@ -1,19 +1,19 @@
 package com.example.byosync_merchant.common.presentation
 
 import android.content.Intent
-import com.example.byosync_merchant.common.models.ReconsTransaction
 import android.os.Build
 import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -21,21 +21,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.example.byosync_merchant.common.models.ReconsTransaction
 import com.example.byosync_merchant.common.models.ReconsUiState
 import com.example.byosync_merchant.common.ViewModel.ReconsViewModel
+import com.example.byosync_merchant.common.utils.DateTimeUtils
 import kotlinx.coroutines.launch
 import java.io.File
 import java.time.LocalDate
-import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
-import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @RequiresApi(Build.VERSION_CODES.O)
@@ -46,38 +47,35 @@ fun TransactionHistoryScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val state: ReconsUiState by viewModel.state.collectAsState(initial = ReconsUiState.Idle)
+    val state by viewModel.state.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
 
-    // 🔘 Report type selector (VIEW / EMAIL / DOWNLOAD)
     var selectedType by remember { mutableStateOf("VIEW") }
-
-    // 📆 Time filter selector (Today / This Month / Custom)
-    var selectedFilter by remember { mutableStateOf("Today") }
-
-    // 📅 Custom date range (for Custom filter)
+    var selectedFilter by remember { mutableStateOf("This Month") }
     var startDate by remember { mutableStateOf(LocalDate.now()) }
     var endDate by remember { mutableStateOf(LocalDate.now()) }
     var showDatePicker by remember { mutableStateOf(false) }
-    var selectingStart by remember { mutableStateOf(true) }
-    val snackbarHostState = remember { SnackbarHostState() }
-
-
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+    LaunchedEffect(Unit) {
+        viewModel.getMonthlyReport(
+            LocalDate.now().monthValue.toString(),
+            LocalDate.now().year.toString(),
+            selectedType
+        )
+    }
 
     if (state is ReconsUiState.Downloaded) {
         val file = File((state as ReconsUiState.Downloaded).filePath)
-
         LaunchedEffect(file) {
             val result = snackbarHostState.showSnackbar(
                 message = "Report downloaded: ${file.name}",
-                actionLabel = "Open"
+                actionLabel = "Open",
+                duration = SnackbarDuration.Long
             )
-
             if (result == SnackbarResult.ActionPerformed) {
                 val uri = FileProvider.getUriForFile(
-                    context,
-                    "${context.packageName}.provider",
-                    file
+                    context, "${context.packageName}.provider", file
                 )
                 val intent = Intent(Intent.ACTION_VIEW).apply {
                     setDataAndType(uri, "application/pdf")
@@ -95,139 +93,263 @@ fun TransactionHistoryScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFFF0F7FF), Color.White)))
+            .background(Color(0xFFF8F9FC))
             .statusBarsPadding()
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = bottomInset + 32.dp)
+            contentPadding = PaddingValues(bottom = bottomInset + 16.dp)
         ) {
-
-            // --- HEADER ---
+            // Clean Header
             item {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(24.dp)
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(Color(0xFF4B548D), Color(0xFF5B6DAF))
+                            )
+                        )
+                        .padding(horizontal = 20.dp, vertical = 20.dp)
                 ) {
                     Text(
-                        "Reconciliation Reports",
+                        "Transaction Reports",
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF2D3748)
+                        color = Color.White
                     )
                     Text(
                         when (state) {
-                            is ReconsUiState.Loading -> "Loading..."
-                            is ReconsUiState.Success ->
-                                "${(state as ReconsUiState.Success).data.size} transactions"
-                            is ReconsUiState.Error ->
-                                (state as ReconsUiState.Error).message
-                            else -> "Choose filters below"
+                            is ReconsUiState.Success -> "${(state as ReconsUiState.Success).totalCount} transactions"
+                            else -> "View reconciliation reports"
                         },
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color(0xFF64748B)
+                        color = Color.White.copy(alpha = 0.9f),
+                        modifier = Modifier.padding(top = 4.dp)
                     )
                 }
             }
 
-            // --- FILTERS (Today / Month / Custom) ---
+            // Summary Cards
+            if (state is ReconsUiState.Success) {
+                item {
+                    val data = (state as ReconsUiState.Success)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp)
+                            .padding(top = 16.dp, bottom = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        CompactSummaryCard(
+                            title = "Total Amount",
+                            value = "₹%.2f".format(data.totalAmount),
+                            icon = Icons.Default.AccountBalanceWallet,
+                            modifier = Modifier.weight(1f)
+                        )
+                        CompactSummaryCard(
+                            title = "Transactions",
+                            value = data.totalCount.toString(),
+                            icon = Icons.Default.ReceiptLong,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+            }
+
+            // Filters Section
             item {
-                val filters = listOf("Today", "This Month", "Custom")
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 24.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 8.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                 ) {
-                    items(filters) { filter ->
-                        GlassmorphicChip(
-                            label = filter,
-                            selected = selectedFilter == filter,
-                            onClick = {
-                                selectedFilter = filter
-                                if (filter == "Custom") showDatePicker = true
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            "Time Period",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color(0xFF1E293B)
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            listOf("Today", "This Month", "Custom").forEach { filter ->
+                                FilterChipCompact(
+                                    label = filter,
+                                    selected = selectedFilter == filter,
+                                    onClick = {
+                                        selectedFilter = filter
+                                        if (filter == "Custom") showDatePicker = true
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                )
                             }
+                        }
+
+                        if (selectedFilter == "Custom") {
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Surface(
+                                onClick = { showDatePicker = true },
+                                shape = RoundedCornerShape(12.dp),
+                                color = Color(0xFFF1F5F9)
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(12.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column {
+                                        Text(
+                                            "Selected Range",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Color(0xFF64748B)
+                                        )
+                                        Text(
+                                            "$startDate to $endDate",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = FontWeight.Medium,
+                                            color = Color(0xFF1E293B)
+                                        )
+                                    }
+                                    Icon(
+                                        imageVector = Icons.Default.CalendarToday,
+                                        contentDescription = null,
+                                        tint = Color(0xFF4B548D),
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            "Report Action",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color(0xFF1E293B)
                         )
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            ActionChip(
+                                label = "View",
+                                icon = Icons.Default.Visibility,
+                                selected = selectedType == "VIEW",
+                                onClick = { selectedType = "VIEW" },
+                                modifier = Modifier.weight(1f)
+                            )
+                            ActionChip(
+                                label = "Email",
+                                icon = Icons.Outlined.Email,
+                                selected = selectedType == "EMAIL",
+                                onClick = { selectedType = "EMAIL" },
+                                modifier = Modifier.weight(1f)
+                            )
+                            ActionChip(
+                                label = "Download",
+                                icon = Icons.Outlined.Download,
+                                selected = selectedType == "DOWNLOAD",
+                                onClick = { selectedType = "DOWNLOAD" },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                     }
                 }
             }
 
-            // --- TYPE SELECTOR (VIEW / EMAIL / DOWNLOAD) ---
-            item {
-                val types = listOf("VIEW", "EMAIL", "DOWNLOAD")
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 24.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    items(types) { type ->
-                        GlassmorphicChip(
-                            label = type,
-                            selected = selectedType == type,
-                            onClick = { selectedType = type }
-                        )
-                    }
-                }
-            }
-
-            // --- FETCH BUTTON ---
+            // Generate Button
             item {
                 Button(
                     onClick = {
                         scope.launch {
                             when (selectedFilter) {
-                                "Today" -> viewModel.getDailyReport(
-                                    date = LocalDate.now().toString(),
-                                    type = selectedType
-                                )
+                                "Today" -> viewModel.getDailyReport(LocalDate.now().toString(), selectedType)
                                 "This Month" -> viewModel.getMonthlyReport(
-                                    month = LocalDate.now().monthValue.toString(),
-                                    year = LocalDate.now().year.toString(),
-                                    type = selectedType
+                                    LocalDate.now().monthValue.toString(),
+                                    LocalDate.now().year.toString(),
+                                    selectedType
                                 )
-                                "Custom" -> viewModel.getCustomReport(
-                                    startDate = startDate.toString(),
-                                    endDate = endDate.toString(),
-                                    type = selectedType
-                                )
+                                "Custom" -> {
+                                    if (startDate.isAfter(endDate)) {
+                                        Toast.makeText(context, "Start date must be before end date", Toast.LENGTH_SHORT).show()
+                                    } else {
+                                        viewModel.getCustomReport(
+                                            startDate.toString(),
+                                            endDate.toString(),
+                                            selectedType
+                                        )
+                                    }
+                                }
                             }
                         }
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4B548D))
+                        .padding(horizontal = 20.dp, vertical = 12.dp)
+                        .height(52.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF2DD4BF)
+                    ),
+                    shape = RoundedCornerShape(14.dp),
+                    elevation = ButtonDefaults.buttonElevation(
+                        defaultElevation = 0.dp,
+                        pressedElevation = 2.dp
+                    )
                 ) {
-                    Text("Fetch ${selectedFilter} Report ($selectedType)", color = Color.White)
+                    Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        "Generate Report",
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 15.sp,
+                        color = Color.White
+                    )
                 }
             }
 
-            val currentState = state  // 👈 copy the delegated value to a local variable
-
-            when (currentState) {
-
-
+            // Transactions List
+            when (state) {
                 is ReconsUiState.Success -> {
-                    val grouped = currentState.data.groupBy { it.createdAt.substring(0, 10) }
-                    grouped.forEach { (date, transactions) ->
-                        item {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .background(Color(0xFFF0F7FF))
-                                    .padding(horizontal = 24.dp, vertical = 8.dp)
-                            ) {
+                    val data = (state as ReconsUiState.Success)
+                    val grouped = data.data.groupBy {
+                        DateTimeUtils.formatDate(it.createdAt)
+                    }
+
+                    if (grouped.isEmpty()) {
+                        item { EmptyState() }
+                    } else {
+                        grouped.forEach { (date, transactions) ->
+                            item {
                                 Text(
                                     text = date,
-                                    style = MaterialTheme.typography.titleSmall,
+                                    style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = Color(0xFF4B548D)
+                                    color = Color(0xFF64748B),
+                                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
                                 )
                             }
-                        }
-                        items(transactions, key = { it._id }) { txn ->
-                            TransactionItem(
-                                txn,
-                                Modifier.padding(horizontal = 24.dp, vertical = 6.dp)
-                            )
+                            items(transactions, key = { it._id }) { txn ->
+                                TransactionCard(
+                                    transaction = txn,
+                                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
+                                )
+                            }
                         }
                     }
                 }
@@ -237,32 +359,70 @@ fun TransactionHistoryScreen(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(32.dp),
+                                .padding(48.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            CircularProgressIndicator(color = Color(0xFF4B548D))
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                CircularProgressIndicator(
+                                    color = Color(0xFF4B548D),
+                                    strokeWidth = 3.dp,
+                                    modifier = Modifier.size(36.dp)
+                                )
+                                Text(
+                                    "Loading transactions...",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = Color(0xFF64748B)
+                                )
+                            }
                         }
                     }
                 }
 
                 is ReconsUiState.Error -> {
                     item {
-                        Box(
+                        Card(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(32.dp),
-                            contentAlignment = Alignment.Center
+                                .padding(horizontal = 20.dp, vertical = 12.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFFEF2F2))
                         ) {
-                            Text(
-                                text = currentState.message,
-                                color = Color(0xFFD32F2F),
-                                style = MaterialTheme.typography.bodyMedium
-                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                verticalAlignment = Alignment.Top
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.ErrorOutline,
+                                    contentDescription = null,
+                                    tint = Color(0xFFDC2626),
+                                    modifier = Modifier.size(22.dp)
+                                )
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column {
+                                    Text(
+                                        "Error",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Color(0xFFDC2626)
+                                    )
+                                    Text(
+                                        (state as ReconsUiState.Error).message,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = Color(0xFF991B1B),
+                                        modifier = Modifier.padding(top = 2.dp)
+                                    )
+                                }
+                            }
                         }
                     }
                 }
 
-                is ReconsUiState.Idle -> {
+                else -> {
                     item {
                         Box(
                             modifier = Modifier
@@ -271,39 +431,33 @@ fun TransactionHistoryScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = "Select filters and tap Fetch Report",
-                                color = Color(0xFF64748B),
+                                "Select filters and generate report",
+                                color = Color(0xFF94A3B8),
                                 style = MaterialTheme.typography.bodyMedium
                             )
                         }
-                    }
-                }
-
-                is ReconsUiState.Downloaded -> {
-                    item {
-                        val file = File((state as ReconsUiState.Downloaded).filePath)
-                        Text(
-                            "Report downloaded successfully: ${file.name}",
-                            modifier = Modifier.fillMaxWidth(),
-                            textAlign = TextAlign.Center,
-                            color = Color(0xFF4B548D)
-                        )
                     }
                 }
             }
-
         }
+
         SnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 24.dp)
-        )
+                .padding(16.dp)
+        ) { data ->
+            Snackbar(
+                snackbarData = data,
+                shape = RoundedCornerShape(12.dp),
+                containerColor = Color(0xFF1E293B),
+                contentColor = Color.White
+            )
+        }
     }
 
-    // --- Custom Date Picker Dialog ---
     if (showDatePicker) {
-        DateRangePickerDialog(
+        SimpleDateRangeDialog(
             startDate = startDate,
             endDate = endDate,
             onDismiss = { showDatePicker = false },
@@ -311,93 +465,229 @@ fun TransactionHistoryScreen(
                 startDate = s
                 endDate = e
                 showDatePicker = false
-            },
-            selectingStart = selectingStart
+            }
         )
     }
 }
 
 @Composable
-fun GlassmorphicChip(label: String, selected: Boolean, onClick: () -> Unit) {
+fun CompactSummaryCard(
+    title: String,
+    value: String,
+    icon: ImageVector,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier.height(95.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top
+            ) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Color(0xFF64748B),
+                    fontWeight = FontWeight.Medium
+                )
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = Color(0xFF4B548D).copy(alpha = 0.5f),
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            Text(
+                value,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF1E293B)
+            )
+        }
+    }
+}
+
+@Composable
+fun FilterChipCompact(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
-        color = if (selected) Color(0xFF4B548D) else Color.White,
-        tonalElevation = if (selected) 3.dp else 1.dp
+        modifier = modifier.height(40.dp),
+        shape = RoundedCornerShape(10.dp),
+        color = if (selected) Color(0xFF4B548D) else Color(0xFFF1F5F9)
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-            color = if (selected) Color.White else Color(0xFF64748B),
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)
-        )
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                label,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                color = if (selected) Color.White else Color(0xFF64748B)
+            )
+        }
+    }
+}
+
+@Composable
+fun ActionChip(
+    label: String,
+    icon: ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.height(56.dp),
+        shape = RoundedCornerShape(12.dp),
+        color = if (selected) Color(0xFF4B548D) else Color(0xFFF1F5F9)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = if (selected) Color.White else Color(0xFF64748B),
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                label,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                color = if (selected) Color.White else Color(0xFF64748B)
+            )
+        }
     }
 }
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun TransactionItem(transaction: ReconsTransaction, modifier: Modifier = Modifier) {
-    val zonedDateTime = ZonedDateTime.parse(transaction.createdAt)
-    val formattedTime = zonedDateTime.format(DateTimeFormatter.ofPattern("hh:mm a", Locale.ENGLISH))
+fun TransactionCard(
+    transaction: ReconsTransaction,
+    modifier: Modifier = Modifier
+) {
+    val formattedTime = DateTimeUtils.formatTime(transaction.createdAt)
 
-    Surface(
+    Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = Color.White,
-        tonalElevation = 2.dp,
-        shadowElevation = 1.dp
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(48.dp)
+                    .size(44.dp)
                     .clip(CircleShape)
-                    .background(
-                        brush = Brush.linearGradient(
-                            colors = listOf(
-                                Color(0xFF4B548D).copy(alpha = 0.15f),
-                                Color(0xFF5B6DAF).copy(alpha = 0.25f)
-                            )
-                        )
-                    ),
+                    .background(Color(0xFF10B981).copy(alpha = 0.12f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Default.ArrowUpward,
-                    contentDescription = "Transaction",
-                    tint = Color(0xFF4B548D),
+                    imageVector = Icons.Default.CallReceived,
+                    contentDescription = "Received",
+                    tint = Color(0xFF10B981),
                     modifier = Modifier.size(22.dp)
                 )
             }
 
-            Spacer(modifier = Modifier.width(14.dp))
+            Spacer(modifier = Modifier.width(12.dp))
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = transaction.user.firstName + " " + transaction.user.lastName,
+                    "${transaction.user.firstName} ${transaction.user.lastName}",
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF2D3748)
+                    color = Color(0xFF1E293B)
                 )
-                Text(
-                    text = formattedTime,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Color(0xFF64748B),
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(top = 2.dp)
-                )
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Schedule,
+                        contentDescription = null,
+                        tint = Color(0xFF94A3B8),
+                        modifier = Modifier.size(13.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        formattedTime,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFF64748B)
+                    )
+                }
             }
 
             Text(
                 text = "₹${transaction.amount}",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFF4B548D)
+                color = Color(0xFF10B981)
+            )
+        }
+    }
+}
+
+@Composable
+fun EmptyState() {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 24.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Icon(
+                imageVector = Icons.Default.ReceiptLong,
+                contentDescription = null,
+                tint = Color(0xFFCBD5E1),
+                modifier = Modifier.size(56.dp)
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                "No transactions found",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = Color(0xFF1E293B)
+            )
+            Text(
+                "Try a different time period",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color(0xFF64748B),
+                modifier = Modifier.padding(top = 4.dp)
             )
         }
     }
@@ -406,78 +696,165 @@ fun TransactionItem(transaction: ReconsTransaction, modifier: Modifier = Modifie
 @OptIn(ExperimentalMaterial3Api::class)
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun DateRangePickerDialog(
+fun SimpleDateRangeDialog(
     startDate: LocalDate,
     endDate: LocalDate,
     onDismiss: () -> Unit,
-    onConfirm: (LocalDate, LocalDate) -> Unit,
-    selectingStart: Boolean
+    onConfirm: (LocalDate, LocalDate) -> Unit
 ) {
     var tempStart by remember { mutableStateOf(startDate) }
     var tempEnd by remember { mutableStateOf(endDate) }
-    var showStartPicker by remember { mutableStateOf(selectingStart) }
-    var showEndPicker by remember { mutableStateOf(!selectingStart) }
+    var showStartPicker by remember { mutableStateOf(false) }
+    var showEndPicker by remember { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(onClick = { onConfirm(tempStart, tempEnd) }) {
-                Text("OK", color = Color(0xFF4B548D))
+                Text("Apply", color = Color(0xFF4B548D), fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel", color = Color.Gray) }
+            TextButton(onClick = onDismiss) {
+                Text("Cancel", color = Color.Gray)
+            }
         },
-        title = { Text("Select Date Range") },
+        title = {
+            Text(
+                "Select Date Range",
+                color = Color(0xFF1E293B),
+                fontWeight = FontWeight.SemiBold
+            )
+        },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                // Start Date Picker
-                OutlinedButton(onClick = { showStartPicker = true }) {
-                    Text("Start Date: $tempStart")
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Surface(
+                    onClick = { showStartPicker = true },
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color(0xFFF1F5F9),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text(
+                                "Start Date",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color(0xFF64748B)
+                            )
+                            Text(
+                                tempStart.toString(),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color(0xFF1E293B)
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.Default.CalendarToday,
+                            contentDescription = null,
+                            tint = Color(0xFF4B548D),
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                 }
 
-                // End Date Picker
-                OutlinedButton(onClick = { showEndPicker = true }) {
-                    Text("End Date: $tempEnd")
+                Surface(
+                    onClick = { showEndPicker = true },
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color(0xFFF1F5F9),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text(
+                                "End Date",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color(0xFF64748B)
+                            )
+                            Text(
+                                tempEnd.toString(),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color(0xFF1E293B)
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.Default.CalendarToday,
+                            contentDescription = null,
+                            tint = Color(0xFF4B548D),
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                 }
             }
-        }
+        },
+        shape = RoundedCornerShape(20.dp),
+        containerColor = Color.White
     )
 
     if (showStartPicker) {
+        val startPickerState = rememberDatePickerState(
+            initialSelectedDateMillis = tempStart.toEpochDay() * 86_400_000
+        )
         DatePickerDialog(
             onDismissRequest = { showStartPicker = false },
             confirmButton = {
-                TextButton(onClick = { showStartPicker = false }) {
+                TextButton(onClick = {
+                    startPickerState.selectedDateMillis?.let {
+                        tempStart = LocalDate.ofEpochDay(it / 86_400_000)
+                    }
+                    showStartPicker = false
+                }) {
                     Text("OK", color = Color(0xFF4B548D))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showStartPicker = false }) {
+                    Text("Cancel", color = Color.Gray)
                 }
             }
         ) {
-            DatePicker(
-                state = rememberDatePickerState(
-                    initialSelectedDateMillis = tempStart.toEpochDay() * 86_400_000
-                ),
-                showModeToggle = false
-            )
+            DatePicker(state = startPickerState, showModeToggle = false)
         }
     }
 
     if (showEndPicker) {
+        val endPickerState = rememberDatePickerState(
+            initialSelectedDateMillis = tempEnd.toEpochDay() * 86_400_000
+        )
         DatePickerDialog(
             onDismissRequest = { showEndPicker = false },
             confirmButton = {
-                TextButton(onClick = { showEndPicker = false }) {
+                TextButton(onClick = {
+                    endPickerState.selectedDateMillis?.let {
+                        tempEnd = LocalDate.ofEpochDay(it / 86_400_000)
+                    }
+                    showEndPicker = false
+                }) {
                     Text("OK", color = Color(0xFF4B548D))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showEndPicker = false }) {
+                    Text("Cancel", color = Color.Gray)
                 }
             }
         ) {
-            DatePicker(
-                state = rememberDatePickerState(
-                    initialSelectedDateMillis = tempEnd.toEpochDay() * 86_400_000
-                ),
-                showModeToggle = false
-            )
+            DatePicker(state = endPickerState, showModeToggle = false)
         }
     }
 }
-

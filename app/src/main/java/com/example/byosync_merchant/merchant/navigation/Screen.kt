@@ -32,4 +32,9 @@ sealed class Screen(val route: String) {
         fun createRoute(amount: Double, userName: String) =
             "merchant_payment_success/$amount/$userName"
     }
+
+    object ConfirmPayment : Screen("confirm_payment/{amount}") {
+        fun createRoute(amount: Double) = "confirm_payment/$amount"
+    }
+
 }
