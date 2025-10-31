@@ -1,5 +1,6 @@
 package com.example.byosync_merchant.merchant.presentation
 
+import android.media.MediaPlayer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -10,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -20,6 +22,7 @@ import com.example.byosync_merchant.R
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.merchant.navigation.Screen
 import com.example.byosync_merchant.merchant.utility.AnimatedCheckmark
+import com.example.byosync_merchant.merchant.utility.SoundPlayer
 import kotlinx.coroutines.delay
 
 @Composable
@@ -31,21 +34,31 @@ fun PaymentSuccessScreen(
     val TAG = "PaymentSuccessScreen"
     var animationPlayed by remember { mutableStateOf(false) }
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val context = LocalContext.current
+
 
     // 🔹 Lifecycle logging
     LaunchedEffect(Unit) {
         AppLogger.screen(TAG, "PaymentSuccessScreen", "Opened")
+
+        // 🎵 Play payment success sound immediately
+        SoundPlayer.playPaymentSuccessSound(context)
+        AppLogger.i(TAG, "[SOUND] Payment success sound played")
+
+        // ✅ Start animation
         animationPlayed = true
         AppLogger.i(TAG, "[UI] Animated checkmark started")
 
+        // ⏳ Wait for animation + sound
         delay(2500L)
-        AppLogger.i(TAG, "[NAV] Redirecting to Dashboard after success")
 
+        // 🔁 Redirect to Dashboard
+        AppLogger.i(TAG, "[NAV] Redirecting to Dashboard after success")
         navController.navigate(Screen.Dashboard.route) {
-            popUpTo(Screen.Scan.route) { inclusive = true }  // ✅ clears old flow
-            launchSingleTop = true
+            popUpTo(Screen.Main.route)
         }
     }
+
 
     DisposableEffect(Unit) {
         onDispose { AppLogger.screen(TAG, "PaymentSuccessScreen", "Closed") }
