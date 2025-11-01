@@ -30,15 +30,35 @@ android {
         buildConfigField("String", "CLOUDINARY_API_KEY", "\"${localProps["CLOUDINARY_API_KEY"] ?: ""}\"")
         buildConfigField("String", "CLOUDINARY_API_SECRET", "\"${localProps["CLOUDINARY_API_SECRET"] ?: ""}\"")
         buildConfigField("String", "HMAC_SECRET_KEY", "\"${localProps["HMAC_SECRET_KEY"] ?: ""}\"")
+        
+        // Base URL configuration - HTTPS for production, HTTP for development only
+        buildConfigField("String", "BASE_URL_PROD", "\"https://api.byosync.com\"")
+        buildConfigField("String", "BASE_URL_DEV", "\"http://192.168.1.10:7000\"")
+        
+        // Cleartext traffic - disabled by default, enabled only in debug builds
+        manifestPlaceholders["useCleartextTraffic"] = "false"
     }
 
     buildTypes {
-        release {
+        debug {
+            // Debug build configuration
             isMinifyEnabled = false
+            // Allow cleartext traffic in debug for local development
+            manifestPlaceholders["useCleartextTraffic"] = "true"
+            manifestPlaceholders["allowBackup"] = "true"
+        }
+        release {
+            // ✅ SECURITY: Enable code obfuscation in production
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // ✅ SECURITY: Disable cleartext traffic in production
+            manifestPlaceholders["useCleartextTraffic"] = "false"
+            // ✅ SECURITY: Disable backup in production
+            manifestPlaceholders["allowBackup"] = "false"
         }
     }
 
@@ -99,6 +119,8 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(libs.mockwebserver)
+    androidTestImplementation(libs.okhttp-tls)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)

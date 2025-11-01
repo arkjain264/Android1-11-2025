@@ -4,10 +4,12 @@ import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.common.models.OtpVerify
 import com.example.byosync_merchant.common.models.Phone
 import com.example.byosync_merchant.common.retro.CommonApiService
+import com.example.byosync_merchant.common.utils.CertificatePinningErrorHandler
 import com.example.byosync_merchant.merchant.retro.MerchantApiService
 import retrofit2.HttpException
 import java.io.IOException
 import javax.inject.Inject
+import javax.net.ssl.SSLPeerUnverifiedException
 
 class PhoneOtpRepository @Inject constructor(
     private val api: CommonApiService
@@ -28,15 +30,30 @@ class PhoneOtpRepository @Inject constructor(
                 AppLogger.e(tag, "OTP request failed: $msg")
                 Result.failure(Exception(msg))
             }
+        } catch (e: SSLPeerUnverifiedException) {
+            // Certificate pinning failure
+            val errorMessage = CertificatePinningErrorHandler.handleCertificatePinningFailure(e, tag)
+            Result.failure(Exception(errorMessage))
         } catch (e: IOException) {
-            AppLogger.e(tag, "Network error", e)
-            Result.failure(Exception("Network Error: Please check your connection."))
+            // Check if it's a certificate pinning error wrapped in IOException
+            if (CertificatePinningErrorHandler.isCertificatePinningFailure(e)) {
+                val errorMessage = CertificatePinningErrorHandler.handleCertificatePinningFailure(e, tag)
+                Result.failure(Exception(errorMessage))
+            } else {
+                AppLogger.e(tag, "Network error", e)
+                Result.failure(Exception("Network Error: Please check your connection."))
+            }
         } catch (e: HttpException) {
             AppLogger.e(tag, "Server error", e)
             Result.failure(Exception("Server Error: Please try again later."))
         } catch (e: Exception) {
-            AppLogger.e(tag, "Unexpected exception during OTP request", e)
-            Result.failure(e)
+            if (CertificatePinningErrorHandler.isCertificatePinningFailure(e)) {
+                val errorMessage = CertificatePinningErrorHandler.handleCertificatePinningFailure(e, tag)
+                Result.failure(Exception(errorMessage))
+            } else {
+                AppLogger.e(tag, "Unexpected exception during OTP request", e)
+                Result.failure(e)
+            }
         }
     }
 
@@ -54,15 +71,30 @@ class PhoneOtpRepository @Inject constructor(
                 AppLogger.e(tag, "OTP verification failed: $msg")
                 Result.failure(Exception(msg))
             }
+        } catch (e: SSLPeerUnverifiedException) {
+            // Certificate pinning failure
+            val errorMessage = CertificatePinningErrorHandler.handleCertificatePinningFailure(e, tag)
+            Result.failure(Exception(errorMessage))
         } catch (e: IOException) {
-            AppLogger.e(tag, "Network error during OTP verify", e)
-            Result.failure(Exception("Network Error"))
+            // Check if it's a certificate pinning error wrapped in IOException
+            if (CertificatePinningErrorHandler.isCertificatePinningFailure(e)) {
+                val errorMessage = CertificatePinningErrorHandler.handleCertificatePinningFailure(e, tag)
+                Result.failure(Exception(errorMessage))
+            } else {
+                AppLogger.e(tag, "Network error during OTP verify", e)
+                Result.failure(Exception("Network Error"))
+            }
         } catch (e: HttpException) {
             AppLogger.e(tag, "Server error during OTP verify", e)
             Result.failure(Exception("Server Error"))
         } catch (e: Exception) {
-            AppLogger.e(tag, "Unexpected error during OTP verification", e)
-            Result.failure(e)
+            if (CertificatePinningErrorHandler.isCertificatePinningFailure(e)) {
+                val errorMessage = CertificatePinningErrorHandler.handleCertificatePinningFailure(e, tag)
+                Result.failure(Exception(errorMessage))
+            } else {
+                AppLogger.e(tag, "Unexpected error during OTP verification", e)
+                Result.failure(e)
+            }
         }
     }
 }

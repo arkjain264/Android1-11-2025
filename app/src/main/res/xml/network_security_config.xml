@@ -1,6 +1,85 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- ✅ Allow all local network IPs for dev/testing -->
+    <!--
+        ===================================================================
+        TLS 1.3 ENFORCEMENT & CERTIFICATE PINNING CONFIGURATION
+        ===================================================================
+        
+        IMPORTANT NOTES:
+        1. TLS Protocol Version Enforcement:
+           - TLS 1.3 is enforced programmatically in NetworkModule.kt via OkHttp ConnectionSpec
+           - TLS 1.0 and TLS 1.1 are DISABLED (only TLS 1.3 allowed)
+           - This XML file configures certificate pinning and trust anchors
+           - Protocol version enforcement must be done programmatically (OkHttp level)
+        
+        2. Security Policies:
+           - Cleartext HTTP is DISABLED for production domains
+           - Only HTTPS connections are allowed for production
+           - Certificate pinning is enforced for production domain
+           - Older TLS versions (1.0, 1.1) are blocked via programmatic enforcement
+    -->
+    
+    <!-- ✅ Production Domain: TLS 1.3 + Certificate Pinning + HTTPS Only -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">api.byosync.com</domain>
+        
+        <!-- Certificate Pinning: SPKI-based pinning for security -->
+        <!-- 
+            ⚠️ IMPORTANT: Replace placeholder hashes with actual SPKI hashes before production deployment!
+            Generate using: python scripts/generate_spki_hash.py --host api.byosync.com
+            
+            The app will FAIL to start in production if these hashes are not configured.
+            See CertificatePinningConfig.kt for programmatic pinning configuration.
+            
+            CERTIFICATE PIN ROTATION:
+            - Always maintain at least 2 pins (current + backup) for rotation
+            - During rotation: Add new pin alongside existing pin (both active)
+            - After validation: Remove old pin, keep new pin as primary
+            - See TASK6_README.md for detailed rotation procedures
+            - Use scripts/rotate_certificate_pin.py for rotation assistance
+        -->
+        <pin-set expiration="2025-12-31">
+            <!-- 
+                Primary SPKI hash - Current active certificate
+                Replace with your actual hash from generate_spki_hash.py
+                Generate using: python scripts/generate_spki_hash.py --host api.byosync.com
+                
+                Expected format: Base64-encoded SHA-256 hash (44 characters including padding)
+                Example: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+                
+                ROTATION: During rotation, this becomes the new certificate after old pin is removed
+            -->
+            <pin digest="SHA-256">YOUR_PRODUCTION_SPKI_HASH_HERE</pin>
+            
+            <!-- 
+                Backup SPKI hash for certificate rotation
+                This allows certificate rotation without app update
+                Recommended: Always configure backup hash for seamless certificate rotation
+                
+                ROTATION STRATEGY:
+                1. Before rotation: Keep current certificate hash here
+                2. During rotation: Add new certificate hash here (both pins active)
+                3. After rotation: Old hash removed, new hash moved to primary position
+                
+                Always maintain backup hash for next rotation cycle
+            -->
+            <pin digest="SHA-256">YOUR_BACKUP_SPKI_HASH_HERE</pin>
+        </pin-set>
+        
+        <!-- 
+            Trust Anchors: Only trust system certificates
+            Combined with pinning, this ensures only valid pinned certificates are accepted
+        -->
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </domain-config>
+
+    <!-- ✅ Development/Testing Domains: Cleartext allowed for local testing -->
+    <!-- 
+        Note: These domains allow HTTP for local development only.
+        TLS version enforcement still applies via OkHttp (TLS 1.3 only for HTTPS connections).
+    -->
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="true">192.168.1.10</domain>
         <domain includeSubdomains="true">192.168.0.0/16</domain>
@@ -8,4 +87,19 @@
         <domain includeSubdomains="true">10.0.2.2</domain>
         <domain includeSubdomains="true">127.0.0.1</domain>
     </domain-config>
+
+    <!-- ✅ Base Configuration: HTTPS Only for All Other Domains -->
+    <!-- 
+        Default policy for all domains not explicitly configured above.
+        - Cleartext HTTP: DISABLED
+        - HTTPS: REQUIRED
+        - TLS 1.3: Enforced programmatically in NetworkModule.kt
+        - TLS 1.0/1.1: Blocked programmatically in NetworkModule.kt
+    -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <!-- Trust Android system certificate store -->
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
 </network-security-config>

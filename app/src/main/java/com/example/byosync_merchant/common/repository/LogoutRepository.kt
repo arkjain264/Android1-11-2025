@@ -5,10 +5,12 @@ import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import com.example.byosync_merchant.common.logging.AppLogger
 import com.example.byosync_merchant.common.retro.CommonApiService
+import com.example.byosync_merchant.common.utils.CertificatePinningErrorHandler
 import com.example.byosync_merchant.merchant.utility.PersistentCookieJar
 import retrofit2.HttpException
 import java.io.IOException
 import javax.inject.Inject
+import javax.net.ssl.SSLPeerUnverifiedException
 
 class LogoutRepository @Inject constructor(
     private val apiService: CommonApiService
@@ -31,15 +33,30 @@ class LogoutRepository @Inject constructor(
                 AppLogger.e(tag, "Logout failed: $errorMsg")
                 Result.failure(Exception("Logout failed: $errorMsg"))
             }
+        } catch (e: SSLPeerUnverifiedException) {
+            // Certificate pinning failure
+            val errorMessage = CertificatePinningErrorHandler.handleCertificatePinningFailure(e, tag)
+            Result.failure(Exception(errorMessage))
         } catch (e: IOException) {
-            AppLogger.e(tag, "Network error during logout", e)
-            Result.failure(Exception("Network error: Please check your connection."))
+            // Check if it's a certificate pinning error wrapped in IOException
+            if (CertificatePinningErrorHandler.isCertificatePinningFailure(e)) {
+                val errorMessage = CertificatePinningErrorHandler.handleCertificatePinningFailure(e, tag)
+                Result.failure(Exception(errorMessage))
+            } else {
+                AppLogger.e(tag, "Network error during logout", e)
+                Result.failure(Exception("Network error: Please check your connection."))
+            }
         } catch (e: HttpException) {
             AppLogger.e(tag, "Server error during logout", e)
             Result.failure(Exception("Server error: Please try again later."))
         } catch (e: Exception) {
-            AppLogger.e(tag, "Unexpected error during logout", e)
-            Result.failure(e)
+            if (CertificatePinningErrorHandler.isCertificatePinningFailure(e)) {
+                val errorMessage = CertificatePinningErrorHandler.handleCertificatePinningFailure(e, tag)
+                Result.failure(Exception(errorMessage))
+            } else {
+                AppLogger.e(tag, "Unexpected error during logout", e)
+                Result.failure(e)
+            }
         }
     }
 
